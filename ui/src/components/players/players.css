@@ -346,6 +346,16 @@
 .ps-ranks h4 { margin: 0 0 8px; font-size: var(--fs-small); color: var(--muted); font-weight: 600; }
 .ps-ranks ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .ps-ranks li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-small); }
+/* Wide (your own profile): the bars on the left, the ranks beside them. */
+.ps-card.wide { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 32px; }
+.ps-card.wide:has(.ps-ranks) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.ps-card.wide > * { grid-column: 1; }
+.ps-card.wide > .ps-ranks { grid-column: 2; grid-row: 1 / span 5; margin-top: 0; }
+.ps-card.wide > .ps-rating { margin-top: 0; }
+@media (max-width: 760px) {
+  .ps-card.wide:has(.ps-ranks) { grid-template-columns: minmax(0, 1fr); }
+  .ps-card.wide > .ps-ranks { grid-column: 1; grid-row: auto; margin-top: 14px; }
+}
 .tp-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
 .tp-row { cursor: pointer; }
 .tp-row:hover td { background: var(--raised); }

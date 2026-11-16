@@ -22,6 +22,7 @@ import { Etf2lMark } from "../Etf2lMark";
 import { LogsTfCareer } from "../players/LogsTfCareer";
 import { openLeagueMatch } from "../../lib/goto";
 import "../players/players.css";
+import { PlayerStatsCard } from "../players/PlayerStats";
 import { TeammatesPanel } from "./TeammatesPanel";
 import { LivesOnMapTab } from "../players/LivesOnMap";
 import { capitalize, formatDate, rating, ratingPercent, splitMap } from "../../lib/format";
@@ -172,6 +173,17 @@ export function ProfilePage({
 
       {tab === "rating" && (
         <>
+          {/* The card another player's page shows, on your own too (Flashy,
+              16 Nov 2026): the rating on the league scale, the bars and
+              your ranks per season. Highlander's; 6v6 has its own below. */}
+          {!sixes && ownAccount !== null && active && (
+            <section className="panel own-rating-card">
+              <header>
+                <h2>{t("Rating card")}</h2>
+              </header>
+              <PlayerStatsCard accountId={ownAccount} cls={active} />
+            </section>
+          )}
           {profile && (
             <>
               <Fold id="profile-components">
