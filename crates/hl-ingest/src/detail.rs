@@ -68,7 +68,13 @@ pub async fn match_detail_from(
     me: Option<SteamId>,
     weights: &Weights,
 ) -> Result<MatchDetail> {
-    let log = normalize(log_id, value)?;
+    let mut log = normalize(log_id, value)?;
+    // A combined log's score from its parts, when they are stored: its own
+    // counts rounds by colour (the match-page audit's F1).
+    if let Some((red, blue)) = crate::parts::combined_score(db, log_id, &log).await? {
+        log.red_score = red;
+        log.blue_score = blue;
+    }
     let baseline = crate::rating::load_baseline(db).await?;
     let kills = db.kills_for_log(log_id).await?;
     let windows = db.round_windows(log_id).await?;

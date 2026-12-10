@@ -241,6 +241,12 @@ pub async fn sync_start(app: AppHandle, state: State<'_, AppState>, full: bool) 
                     if p.gave_up {
                         tracing::warn!(failed = p.failed, "logs.tf not answering; parts wait for the next sync");
                     }
+                    // Combined logs' scores from their parts (F1).
+                    match hl_ingest::parts::rescore_combined(&db).await {
+                        Ok(n) if n > 0 => tracing::info!(matches = n, "combined logs scored from their parts"),
+                        Ok(_) => {}
+                        Err(e) => tracing::warn!(error = %format!("{e:#}"), "combined logs not scored from their parts"),
+                    }
                 }
                 Err(e) => {
                     tracing::warn!(error = %format!("{e:#}"), "part fetch failed");

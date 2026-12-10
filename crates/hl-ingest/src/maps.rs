@@ -44,8 +44,10 @@ fn parse_ids(json: Option<&str>) -> Vec<i64> {
     json.and_then(|j| serde_json::from_str(j).ok()).unwrap_or_default()
 }
 
-/// Every part with a real map name behind the kept logs that lack one,
-/// walking through parts that are themselves combined.
+/// Every part with a real map name behind the kept combined logs, walking
+/// through parts that are themselves combined. Every combined log's, not
+/// only those lacking a map name: a combined log's score comes from its
+/// parts (the match-page audit's F1).
 async fn wanted_parts(db: &Db) -> Result<Vec<i64>> {
     let mut wanted = Vec::new();
     let mut seen = HashSet::new();
@@ -53,7 +55,6 @@ async fn wanted_parts(db: &Db) -> Result<Vec<i64>> {
         .resolver_logs()
         .await?
         .into_iter()
-        .filter(|l| !l.map_field.as_deref().is_some_and(is_map_name))
         .flat_map(|l| parse_ids(l.duplicate_of.as_deref()))
         .collect();
     while let Some(id) = stack.pop() {

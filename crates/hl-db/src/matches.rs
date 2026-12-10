@@ -753,6 +753,25 @@ impl Db {
             .is_some())
     }
 
+    /// A stored match's score, set again; whether it changed.
+    pub async fn set_match_score(&self, log_id: i64, red: i64, blue: i64) -> Result<bool> {
+        Ok(sqlx::query("UPDATE match SET red_score = ?2, blue_score = ?3 WHERE log_id = ?1 AND (red_score IS NOT ?2 OR blue_score IS NOT ?3)")
+            .bind(log_id)
+            .bind(red)
+            .bind(blue)
+            .execute(self.pool())
+            .await?
+            .rows_affected()
+            > 0)
+    }
+
+    /// Every stored log that replaced parts of its own: the combined logs.
+    pub async fn combined_log_ids(&self) -> Result<Vec<i64>> {
+        Ok(sqlx::query_scalar("SELECT DISTINCT superseded_by FROM log_index WHERE superseded_by IS NOT NULL AND superseded_by IN (SELECT log_id FROM log_raw) ORDER BY 1")
+            .fetch_all(self.pool())
+            .await?)
+    }
+
     pub async fn raw_log_ids(&self) -> Result<Vec<i64>> {
         Ok(sqlx::query_scalar("SELECT log_id FROM log_raw ORDER BY log_id")
             .fetch_all(self.pool())

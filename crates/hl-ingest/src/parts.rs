@@ -14,6 +14,7 @@ use hl_core::SteamId;
 use hl_db::Db;
 use hl_rating::Weights;
 use serde::Serialize;
+use std::collections::HashSet;
 
 /// One part of a combined log, with its own scoreboard where the data is
 /// stored. `detail` is `None` until the part has been fetched.
@@ -55,6 +56,98 @@ pub async fn scores(db: &Db, log_id: i64, me: Option<SteamId>, w: &Weights) -> R
         });
     }
     Ok(out)
+}
+
+/// A combined log's score from its parts (the match-page audit, 10 Dec
+/// 2026): `(Red's, Blue's)` in the combined log's own team colours.
+///
+/// logs.tf's combined score counts rounds by the colour worn in each, so a
+/// combined log whose teams swapped colours between parts mixes the two
+/// teams: 22 Sept pl_vigil, lost on both maps, read 3-1 won. Each part's own
+/// score is right (in stopwatch it is the map's result); it goes to the
+/// combined team whose players wore that colour in the part. A part whose
+/// rounds another part already covers (a "whole map" log beside its games)
+/// counts once. `None` until every part is stored, or when the parts do not
+/// cover the combined log's rounds.
+pub async fn combined_score(db: &Db, log_id: i64, combined: &hl_core::matchdata::NormalizedLog) -> Result<Option<(i64, i64)>> {
+    let parts = db.parts_of(log_id).await?;
+    if parts.len() < 2 {
+        return Ok(None);
+    }
+    let parent = db.round_spans(log_id).await?;
+    let mut read = Vec::with_capacity(parts.len());
+    for p in &parts {
+        let Some(json) = db.part_raw(p.log_id).await? else { return Ok(None) };
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(&json) else { return Ok(None) };
+        let Ok(log) = crate::normalize::normalize(p.log_id, &value) else { return Ok(None) };
+        let starts: Vec<i64> = log.rounds.iter().filter_map(|r| r.start_time).collect();
+        let covers: Vec<i64> = parent.iter().filter(|(_, start, _)| starts.iter().any(|s| (s - start).abs() <= ROUND_SLACK_S)).map(|(n, ..)| *n).collect();
+        read.push((log, covers));
+    }
+    Ok(score_from_parts(combined, read, parent.len()))
+}
+
+/// [`combined_score`] once the parts are read: each with the combined log's
+/// rounds it covers.
+pub(crate) fn score_from_parts(combined: &hl_core::matchdata::NormalizedLog, mut parts: Vec<(hl_core::matchdata::NormalizedLog, Vec<i64>)>, rounds: usize) -> Option<(i64, i64)> {
+    let team_in = |log: &hl_core::matchdata::NormalizedLog, id| log.players.iter().find(|p| p.id == id).map(|p| p.team);
+    // Every part must be placed on the combined log's rounds: one that
+    // matches none cannot be told from a duplicate (the S36 High final's
+    // "whole map" logs beside their games read 7-6 for a final RED lost).
+    if rounds == 0 || parts.iter().any(|(_, covers)| covers.is_empty()) {
+        return None;
+    }
+    // The fullest parts first, so a part inside another is the one skipped.
+    parts.sort_by_key(|p| std::cmp::Reverse(p.1.len()));
+    let mut covered = HashSet::new();
+    let (mut red, mut blue) = (0, 0);
+    for (part, covers) in &parts {
+        if covers.iter().all(|r| covered.contains(r)) {
+            continue;
+        }
+        // Overlapping another part only in part: neither is the whole.
+        if covers.iter().any(|r| covered.contains(r)) {
+            return None;
+        }
+        covered.extend(covers.iter().copied());
+        // Which combined team wore Red in this part: most of its players say.
+        let (mut same, mut swapped) = (0, 0);
+        for p in &part.players {
+            match team_in(combined, p.id) {
+                Some(t) if t == p.team => same += 1,
+                Some(_) => swapped += 1,
+                None => {}
+            }
+        }
+        if same == 0 && swapped == 0 {
+            return None;
+        }
+        let (r, b) = if swapped > same { (part.blue_score, part.red_score) } else { (part.red_score, part.blue_score) };
+        red += r;
+        blue += b;
+    }
+    if covered.len() < rounds {
+        return None;
+    }
+    Some((red, blue))
+}
+
+/// Every stored combined log's score set from its parts where they are all
+/// stored; how many changed. Run after a sync fetches parts.
+pub async fn rescore_combined(db: &Db) -> Result<usize> {
+    let mut changed = 0;
+    for log_id in db.combined_log_ids().await? {
+        let Some(json) = db.raw_log(log_id).await? else { continue };
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(&json) else { continue };
+        let Ok(log) = crate::normalize::normalize(log_id, &value) else { continue };
+        // The parts' score where they can be trusted, else the log's own:
+        // a score set from parts placed wrongly before goes back.
+        let (red, blue) = combined_score(db, log_id, &log).await?.unwrap_or((log.red_score, log.blue_score));
+        if db.set_match_score(log_id, red, blue).await? {
+            changed += 1;
+        }
+    }
+    Ok(changed)
 }
 
 /// Which of the combined log's rounds came from this part, by start time.
@@ -107,3 +200,56 @@ async fn detail_of(db: &Db, part_id: i64, me: Option<SteamId>, w: &Weights) -> R
         }
     }
 }
+
+#[cfg(test)]
+mod score_tests {
+    use super::score_from_parts;
+    use crate::normalize::normalize;
+    use serde_json::json;
+
+    /// A log of four players, `us` on `our` colour, with its own score.
+    fn log(id: i64, our: &str, red: i64, blue: i64) -> hl_core::matchdata::NormalizedLog {
+        let them = if our == "Red" { "Blue" } else { "Red" };
+        normalize(id, &json!({ "info": { "map": "pl_vigil_rc10", "date": 1_700_000_000 }, "length": 900,
+            "players": { "[U:1:1]": { "team": our }, "[U:1:2]": { "team": our }, "[U:1:3]": { "team": them }, "[U:1:4]": { "team": them } },
+            "teams": { "Red": { "score": red }, "Blue": { "score": blue } } })).unwrap()
+    }
+
+    #[test]
+    fn a_combined_log_whose_colours_swapped_is_scored_from_its_parts() {
+        // 22 Sept 2026, pl_vigil: we were Blue in the combined log, Red in
+        // part 1 (Blue won it 1-0) and Blue in part 2 (Red won it 1-0): two
+        // maps lost. The combined log's own score said Blue 3-1.
+        let combined = log(9, "Blue", 1, 3);
+        let parts = vec![(log(1, "Red", 0, 1), vec![1, 2]), (log(2, "Blue", 1, 0), vec![3, 4])];
+        assert_eq!(score_from_parts(&combined, parts, 4), Some((2, 0)), "Red 2, Blue (us) 0");
+    }
+
+    #[test]
+    fn a_whole_map_log_beside_its_games_counts_once() {
+        let combined = log(9, "Red", 3, 0);
+        let parts = vec![(log(1, "Red", 1, 0), vec![1, 2]), (log(2, "Red", 1, 0), vec![3, 4]), (log(3, "Red", 2, 0), vec![1, 2, 3, 4])];
+        assert_eq!(score_from_parts(&combined, parts, 4), Some((2, 0)), "the whole map, not it and its games");
+    }
+
+    #[test]
+    fn a_part_placed_on_no_round_leaves_the_log_s_own_score() {
+        let combined = log(9, "Red", 3, 10);
+        let parts = vec![(log(1, "Red", 1, 0), vec![1, 2]), (log(2, "Red", 2, 0), vec![])];
+        assert_eq!(score_from_parts(&combined, parts, 2), None, "a part on no round could be a duplicate");
+    }
+
+    #[test]
+    fn parts_that_half_overlap_leave_the_log_s_own_score() {
+        let combined = log(9, "Red", 3, 0);
+        let parts = vec![(log(1, "Red", 1, 0), vec![1, 2, 3]), (log(2, "Red", 1, 0), vec![3, 4])];
+        assert_eq!(score_from_parts(&combined, parts, 4), None);
+    }
+
+    #[test]
+    fn a_part_missing_from_the_rounds_leaves_the_log_s_own_score() {
+        let combined = log(9, "Red", 3, 0);
+        assert_eq!(score_from_parts(&combined, vec![(log(1, "Red", 1, 0), vec![1, 2])], 4), None);
+    }
+}
+
