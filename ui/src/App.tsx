@@ -143,7 +143,7 @@ export default function App() {
   }, [ready, qc]);
 
   // The saved season's dates follow the live ones (see refreshSeason).
-  const seasons = useQuery({ queryKey: ["seasons"], queryFn: api.listSeasons, staleTime: 60_000, enabled: ready });
+  const seasons = useQuery({ queryKey: ["seasons", false], queryFn: () => api.listSeasons(), staleTime: 60_000, enabled: ready });
   useEffect(() => {
     if (seasons.data) refreshSeason(seasons.data);
   }, [seasons.data]);

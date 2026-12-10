@@ -19,7 +19,7 @@ use anyhow::Result;
 use hl_core::{Role, SteamId, TfClass};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 const WEIGHTS: &str = include_str!("weights.sixes.toml");
 /// Performances shorter than this on a main role are not rated.
@@ -1079,19 +1079,64 @@ pub async fn profile(db: &hl_db::Db, me: u32) -> Result<SixesProfile> {
     for r in rated.into_iter().take(5) {
         best.push(BestGame { log_id: r.log_id, role: r.role, rating: r.rating, map: db.match_map(r.log_id).await?, played_at: db.match_played_at(r.log_id).await? });
     }
-    let mine: HashMap<i64, i64> = db
+    let mut mine: HashMap<i64, i64> = db
         .season_officials_of(me, hl_core::GameFormat::Sixes)
         .await?
         .into_iter()
         .filter_map(|o| o.roster.get(&me).map(|t| (o.match_id, *t)))
         .collect();
+    // A merc's side, as the logs put them (the parity pass: the owner's 6v6
+    // Career listed none of their officials as a merc).
+    for ((match_id, account), team) in db.merc_sides(None).await? {
+        if account == i64::from(me) {
+            mine.entry(match_id).or_insert(team);
+        }
+    }
+    // The owner's own: their logs' link to the official, and their team in
+    // it where it can be told; where it cannot (ETF2L's lineup never read),
+    // the official is still listed, its side unknown.
+    let mut unsided: HashSet<i64> = HashSet::new();
+    if db.get_me().await?.is_some_and(|o| o.account_id() == me) {
+        for (match_id, team) in db.own_sixes_officials(me).await? {
+            match team {
+                Some(t) => {
+                    mine.entry(match_id).or_insert(t);
+                }
+                None => {
+                    unsided.insert(match_id);
+                }
+            }
+        }
+    }
     let comps = db.competitions(hl_core::GameFormat::Sixes).await?;
     let season_name = |s: i64| comps.iter().find(|c| c.season == s).map(|c| c.season_name.clone()).unwrap_or_default();
     let mut lines: BTreeMap<(i64, String, i64, String), (u32, u32, u32)> = BTreeMap::new();
     let mut officials = Vec::new();
-    for m in db.season_matches(None, None, hl_core::GameFormat::Sixes).await? {
-        let Some(&team) = mine.get(&m.match_id) else { continue };
-        let ours = team == m.clan1_id;
+    let all = db.season_matches(None, None, hl_core::GameFormat::Sixes).await?;
+    // A season's officials whose side is unknown, two or more, all with one
+    // clan in common: that clan is the player's (seen: three Winter 2026
+    // officials, each with "UNNAMED" on one side).
+    let mut by_season: BTreeMap<i64, Vec<(i64, i64, i64)>> = BTreeMap::new();
+    for m in all.iter().filter(|m| unsided.contains(&m.match_id)) {
+        by_season.entry(m.season).or_default().push((m.match_id, m.clan1_id, m.clan2_id));
+    }
+    for games in by_season.values().filter(|g| g.len() >= 2) {
+        let (_, a, b) = games[0];
+        let common: Vec<i64> = [a, b].into_iter().filter(|c| games.iter().all(|(_, x, y)| x == c || y == c)).collect();
+        if let [team] = common[..] {
+            for (match_id, ..) in games {
+                mine.insert(*match_id, team);
+            }
+        }
+    }
+    for m in all {
+        let team = match mine.get(&m.match_id) {
+            Some(&t) => Some(t),
+            None if unsided.contains(&m.match_id) => None,
+            None => continue,
+        };
+        // Side unknown: listed as ETF2L lists it, home team first, no result.
+        let ours = team.is_none_or(|t| t == m.clan1_id);
         let side = |id: i64, name: &str| OfficialTeam { id, name: name.to_string(), avatar: None };
         let (us, them) = if ours { (side(m.clan1_id, &m.clan1_name), side(m.clan2_id, &m.clan2_name)) } else { (side(m.clan2_id, &m.clan2_name), side(m.clan1_id, &m.clan1_name)) };
         let (score_for, score_against) = if ours { (m.r1, m.r2) } else { (m.r2, m.r1) };
@@ -1109,11 +1154,12 @@ pub async fn profile(db: &hl_db::Db, me: u32) -> Result<SixesProfile> {
             opponent: them,
             score_for,
             score_against,
-            won: match (score_for, score_against) {
-                (Some(a), Some(b)) if a != b => Some(a > b),
+            won: match (team, score_for, score_against) {
+                (Some(_), Some(a), Some(b)) if a != b => Some(a > b),
                 _ => None,
             },
         });
+        let Some(team) = team else { continue };
         let (Some(r1), Some(r2)) = (m.r1, m.r2) else { continue };
         if r1 + r2 == 0 && !m.default_win {
             continue;

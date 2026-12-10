@@ -284,7 +284,7 @@ function Breakdown({ m, left, right, perPct, unit }: { m: Matchup; left: Team; r
               <span key={r.p.component}>
                 {i > 0 && <span className="muted">, </span>}
                 <b>{t(r.p.label)}</b>{" "}
-                <span className={`team-${leader === "left" ? lc : rc}`}>+{Math.abs(r.swing!).toFixed(1)}</span>
+                <span className={`team-${leader === "left" ? lc : rc}`}>+{Math.abs(r.swing!).toFixed(2)}</span>
               </span>
             ))}
           </p>
@@ -357,6 +357,9 @@ function Bar(props: { part: Part | null; team: string; align: "left" | "right"; 
 function fmtRaw(p: Part): string {
   // A 6v6 rating stored before its raw numbers were kept has none.
   if (!Number.isFinite(p.raw)) return "—";
+  // No "-0.00": a value that rounds to nothing is nothing.
+  const raw = Math.abs(p.raw) < 0.005 ? 0 : p.raw;
+  if (raw !== p.raw) return fmtRaw({ ...p, raw });
   if (p.unit.startsWith("%")) return `${p.raw.toFixed(0)}%`;
   if (p.component === "heal" || p.component === "dpm") return p.raw.toFixed(0);
   return p.raw.toFixed(2);

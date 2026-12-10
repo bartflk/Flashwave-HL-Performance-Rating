@@ -28,9 +28,10 @@ const shortDate = (t: number) =>
  * shows them itself: the match list puts them on a divider in its table
  * (Flashy: "the date appears behind the buttons on the right").
  */
-export function PeriodPicker({ range = true }: { range?: boolean }) {
+/** `sixes`: 6v6's seasons, on the 6v6 profile and match list (the parity pass). */
+export function PeriodPicker({ range = true, sixes = false }: { range?: boolean; sixes?: boolean }) {
   const period = usePeriod();
-  const seasons = useQuery({ queryKey: ["seasons"], queryFn: api.listSeasons, staleTime: 60_000 });
+  const seasons = useQuery({ queryKey: ["seasons", sixes], queryFn: () => api.listSeasons(sixes ? "sixes" : null), staleTime: 60_000 });
   const list = seasons.data ?? [];
 
   const value = period.kind === "season" ? `s:${period.key}` : period.kind;

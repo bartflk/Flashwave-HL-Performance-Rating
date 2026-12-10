@@ -1505,7 +1505,11 @@ pub async fn get_owner(state: State<'_, AppState>) -> CmdResult<Option<hl_ingest
 
 /// Seasons from your officials, newest first.
 #[tauri::command]
-pub async fn list_seasons(state: State<'_, AppState>) -> CmdResult<Vec<hl_ingest::seasons::Season>> {
+/// `format` "sixes": 6v6's seasons (the parity pass); else Highlander's.
+pub async fn list_seasons(state: State<'_, AppState>, format: Option<String>) -> CmdResult<Vec<hl_ingest::seasons::Season>> {
+    if format.as_deref() == Some("sixes") {
+        return Ok(hl_ingest::seasons::list_sixes(&state.db).await?);
+    }
     Ok(hl_ingest::seasons::list(&state.db).await?)
 }
 

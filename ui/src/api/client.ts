@@ -263,7 +263,7 @@ const realApi = {
   /** Your name and picture; null before a SteamID is set. */
   getOwner: () => invoke<Owner | null>("get_owner"),
   /** Seasons from your officials, newest first. */
-  listSeasons: () => invoke<Season[]>("list_seasons"),
+  listSeasons: (format: string | null = null) => invoke<Season[]>("list_seasons", { format }),
   getSeasons: (cls: string) => invoke<SeasonsView>("get_seasons", { class: cls }),
   /** `all` includes pugs; otherwise officials and scrims only. */
   getTeammates: (all: boolean, sixes = false) => invoke<Teammates>("get_teammates", { all, sixes }),

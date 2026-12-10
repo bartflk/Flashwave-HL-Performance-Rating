@@ -146,7 +146,7 @@ impl Db {
     pub async fn sixes_deep_rows(&self, version: &str, role: &str) -> Result<Vec<SixesDeepRow>> {
         let rows = sqlx::query(
             "SELECT r.log_id, r.account_id, r.rating, r.minutes,
-                    COALESCE(l.map, i.map) AS map, c.season, c.season_name, c.division
+                    COALESCE(l.map, i.map) AS map, c.season, c.season_name, COALESCE(NULLIF(m.division, ''), NULLIF(c.division, '')) AS division
                FROM sixes_rating r
                LEFT JOIN sixes_league_log l ON l.log_id = r.log_id
                LEFT JOIN log_index i ON i.log_id = r.log_id

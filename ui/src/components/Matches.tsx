@@ -231,7 +231,7 @@ export function Matches({ onOpen, format = "hl" }: { onOpen: (logId: number) => 
             </button>
           ))}
         </div>
-        <PeriodPicker range={false} />
+        <PeriodPicker range={false} sixes={six} />
         {mapRows.length > 0 && (
           <label className="an-field fi-map">
             <span className="an-label">{t("Map")}</span>

@@ -209,6 +209,27 @@ pub async fn list(db: &Db) -> Result<Vec<Season>> {
     Ok(group(&db.officials_played().await?, now))
 }
 
+/// [`list`] for 6v6 (the parity pass: the 6v6 profile's and match list's
+/// period picker listed Highlander's seasons): every ETF2L 6v6 season read,
+/// its window from its officials' times.
+pub async fn list_sixes(db: &Db) -> Result<Vec<Season>> {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+    let comps = db.competitions(hl_core::GameFormat::Sixes).await?;
+    let officials: Vec<SeasonOfficial> = db
+        .season_matches(None, None, hl_core::GameFormat::Sixes)
+        .await?
+        .into_iter()
+        .filter(|m| m.stage != "Cup")
+        .filter_map(|m| {
+            let name = comps.iter().find(|c| c.season == m.season).map(|c| c.season_name.clone()).unwrap_or_default();
+            // An older season's name is only its number: not "Season 42 (Season 42)".
+            let competition = if name.is_empty() || name.starts_with("Season") { format!("Season {}", m.season) } else { format!("Season {} ({name})", m.season) };
+            Some(SeasonOfficial { competition, division: Some(m.division.clone()), time: m.time? })
+        })
+        .collect();
+    Ok(group(&officials, now))
+}
+
 /// One class, season by season, and all time.
 pub async fn by_season(db: &Db, me: SteamId, class: TfClass) -> Result<SeasonsView> {
     let games = db.class_games(me.account_id(), class.as_str(), MODEL_VERSION).await?;

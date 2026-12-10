@@ -428,6 +428,56 @@ impl Db {
         Ok(out)
     }
 
+    /// The owner's 6v6 officials as their own logs link them: `(ETF2L
+    /// match, the owner's team there, if known)`. What finds an official ETF2L
+    /// lists the owner on no team for (a merc) or whose lineup is not read.
+    /// The team, where the context does not say, is the clan of the two whose
+    /// season lineups hold most of the owner's teammates in the log.
+    pub async fn own_sixes_officials(&self, me: u32) -> Result<Vec<(i64, Option<i64>)>> {
+        let rows: Vec<(i64, i64, Option<i64>)> = sqlx::query_as(
+            "SELECT DISTINCT i.log_id, COALESCE(x.etf2l_match_id, i.etf2l_match_id) AS match_id, x.team_id
+               FROM log_index i LEFT JOIN match_context x ON x.log_id = i.log_id
+              WHERE COALESCE(i.format_override, i.format) = 'sixes' AND i.superseded_by IS NULL
+                AND COALESCE(x.etf2l_match_id, i.etf2l_match_id) IS NOT NULL",
+        )
+        .fetch_all(self.pool())
+        .await?;
+        let mut out: Vec<(i64, Option<i64>)> = Vec::new();
+        for (log_id, match_id, team) in rows {
+            if out.iter().any(|(m, t)| *m == match_id && t.is_some()) {
+                continue;
+            }
+            let team = match team {
+                Some(t) => Some(t),
+                None => {
+                    let clans: Option<(i64, i64)> = sqlx::query_as("SELECT clan1_id, clan2_id FROM etf2l_season_match WHERE match_id = ?1")
+                        .bind(match_id)
+                        .fetch_optional(self.pool())
+                        .await?;
+                    match clans {
+                        None => None,
+                        Some((c1, c2)) => sqlx::query_scalar(
+                            "SELECT sp.team_id FROM match_player p
+                               JOIN match_player me ON me.log_id = p.log_id AND me.account_id = ?2 AND me.team = p.team
+                               JOIN etf2l_season_player sp ON sp.account_id = p.account_id AND sp.team_id IN (?3, ?4)
+                              WHERE p.log_id = ?1 AND p.account_id != ?2
+                              GROUP BY sp.team_id ORDER BY COUNT(DISTINCT p.account_id) DESC LIMIT 1",
+                        )
+                        .bind(log_id)
+                        .bind(i64::from(me))
+                        .bind(c1)
+                        .bind(c2)
+                        .fetch_optional(self.pool())
+                        .await?,
+                    }
+                }
+            };
+            out.retain(|(m, _)| *m != match_id);
+            out.push((match_id, team));
+        }
+        Ok(out)
+    }
+
     pub async fn official_rows(&self) -> Result<Vec<OfficialRow>> {
         let matches = sqlx::query(
             "SELECT match_id, time, clan1_id, clan1_name, clan2_id, clan2_name FROM etf2l_match

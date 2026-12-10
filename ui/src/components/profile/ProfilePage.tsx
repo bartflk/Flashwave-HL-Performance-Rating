@@ -163,7 +163,7 @@ export function ProfilePage({
           </nav>
           <div className="profile-filters">
             <KindFilter kind={kind} onChange={setKind} split={lastSplit.current} />
-            <PeriodPicker />
+            <PeriodPicker sixes={sixes} />
           </div>
         </div>
       )}
@@ -356,8 +356,9 @@ function headerOf(s: SixesProfile, role: string | null): HeaderFormat {
       ? { season: newest.season, seasonName: newest.seasonName, division: newest.division, tier: tier(newest.division), team: { id: newest.teamId, name: newest.team, avatar: null }, played: newest.won + newest.drawn + newest.lost, won: newest.won, lost: newest.lost, place: null }
       : null,
     medals: s.medals.map((m) => ({ season: m.season, seasonName: m.seasonName, division: m.division, tier: tier(m.division), place: m.place, team: { id: m.teamId, name: m.team, avatar: null }, how: "" })),
-    officials: s.seasons.reduce((n, l) => n + l.won + l.drawn + l.lost, 0),
-    seasons: new Set(s.seasons.map((l) => l.season)).size,
+    // Every official played, its side known or not (the parity pass).
+    officials: s.officials.length,
+    seasons: new Set(s.officials.map((o) => o.season)).size,
     role,
   };
 }

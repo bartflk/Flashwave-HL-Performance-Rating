@@ -489,11 +489,11 @@ export function LeagueMatchPage({
                 <>
                   <div>
                     <h3 className="e2-lu-team">{head.clan1.name}</h3>
-                    <RecentLineup teamId={head.clan1.id} />
+                    <RecentLineup teamId={head.clan1.id} of={of} onPlayer={onPlayer} />
                   </div>
                   <div>
                     <h3 className="e2-lu-team">{head.clan2.name}</h3>
-                    <RecentLineup teamId={head.clan2.id} />
+                    <RecentLineup teamId={head.clan2.id} of={of} onPlayer={onPlayer} />
                   </div>
                 </>
               )}
@@ -619,14 +619,19 @@ function Joined({ p }: { p: LineupPlayer }) {
 }
 
 /** Who played a team's latest officials: its own page's roster, the last nine seen. */
-function RecentLineup({ teamId }: { teamId: number }) {
+/** `of` 6v6: each player's chip from their 6v6 ratings, not their logs.tf
+ *  Highlander career (the parity pass: seen on a 6v6 official ETF2L had
+ *  not yet listed the players of). */
+function RecentLineup({ teamId, of, onPlayer }: { teamId: number; of?: StrengthSource; onPlayer?: (accountId: number) => void }) {
   const q = useQuery({ queryKey: ["team", teamId], queryFn: () => api.getTeam(teamId) });
   const rows: TeamRosterRow[] = (q.data?.roster ?? []).slice().sort((x, y) => y.lastPlayed - x.lastPlayed);
   if (q.isPending) return <Loading>{t("Loading…")}</Loading>;
   const last = rows[0]?.lastPlayed ?? 0;
   // Everyone in the latest official, else the nine seen most recently.
   const lineup = rows.filter((r) => r.lastPlayed === last).length >= 6 ? rows.filter((r) => r.lastPlayed === last) : rows.slice(0, 9);
-  return <Lineup rows={lineup.map((r) => ({ accountId: r.accountId, name: r.name, teamId, class: r.class, rating: r.rating }))} />;
+  // The roster's class and rating are Highlander's: a 6v6 page shows neither.
+  const sixes = of?.format === "sixes";
+  return <Lineup rows={lineup.map((r) => ({ accountId: r.accountId, name: r.name, teamId, class: sixes ? null : r.class, rating: sixes ? null : r.rating }))} of={of} onPlayer={onPlayer} />;
 }
 
 function Meetings({ m, fx, head }: { m: LeagueMatch | null | undefined; fx?: Fixture; head: ResultRow }) {

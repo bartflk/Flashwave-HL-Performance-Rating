@@ -70,7 +70,9 @@ pub(crate) fn build(rows: &[SixesDeepRow], account: u32, role: &str) -> SixesDee
     // By season: the player's officials, each in its own division.
     let mut seasons: BTreeMap<(i64, String), (String, Vec<f64>)> = BTreeMap::new();
     for r in mine.iter() {
-        if let (Some(s), Some(d)) = (r.season, r.division.clone()) {
+        // A season with no division read is still a season: its own line.
+        if let Some(s) = r.season {
+            let d = r.division.clone().unwrap_or_default();
             seasons.entry((s, d)).or_insert_with(|| (r.season_name.clone().unwrap_or_default(), Vec::new())).1.push(r.rating);
         }
     }
@@ -79,7 +81,7 @@ pub(crate) fn build(rows: &[SixesDeepRow], account: u32, role: &str) -> SixesDee
         .map(|((season, division), (season_name, ratings))| {
             let theirs: Vec<f64> = rows
                 .iter()
-                .filter(|r| r.account_id != account && r.season == Some(season) && r.division.as_deref() == Some(division.as_str()))
+                .filter(|r| r.account_id != account && r.season == Some(season) && r.division.as_deref().unwrap_or("") == division)
                 .map(|r| r.rating)
                 .collect();
             DeepSeason {
@@ -96,15 +98,18 @@ pub(crate) fn build(rows: &[SixesDeepRow], account: u32, role: &str) -> SixesDee
     out_seasons.sort_by(|a, b| b.season.cmp(&a.season).then(a.division.cmp(&b.division)));
 
     // By map: every game of theirs, against the league's officials on it.
+    // A combined log ("cp_snakewater_final1 + cp_metalworks") is rated as a
+    // whole: no one map to put it on.
+    let one_map = |m: &&str| !m.is_empty() && !m.contains(['+', ',', ' ']);
     let mut maps: BTreeMap<String, Vec<f64>> = BTreeMap::new();
     for r in mine.iter() {
-        if let Some(m) = r.map.as_deref().filter(|m| !m.is_empty()) {
+        if let Some(m) = r.map.as_deref().filter(one_map) {
             maps.entry(hl_core::maps::map_base(m)).or_default().push(r.rating);
         }
     }
     let mut league: BTreeMap<String, Vec<f64>> = BTreeMap::new();
     for r in rows.iter().filter(|r| r.account_id != account && r.season.is_some()) {
-        if let Some(m) = r.map.as_deref().filter(|m| !m.is_empty()) {
+        if let Some(m) = r.map.as_deref().filter(one_map) {
             league.entry(hl_core::maps::map_base(m)).or_default().push(r.rating);
         }
     }
@@ -156,6 +161,13 @@ mod tests {
         assert_eq!((process.league_games, process.league_rating), (2, Some(1.1)), "the league's officials on it, every division");
         let product = d.maps.iter().find(|m| m.map == "product").unwrap();
         assert_eq!((product.games, product.league_games), (1, 1), "the scrim counts for the player's maps");
+    }
+
+    #[test]
+    fn a_combined_log_is_on_no_one_map() {
+        let rows = vec![row(7, 1.2, None, None, "cp_snakewater_final1 + cp_metalworks"), row(7, 1.0, None, None, "koth_bagel_rc5 cp_metalworks_f7"), row(7, 0.9, None, None, "cp_process_f12")];
+        let d = build(&rows, 7, "pocket");
+        assert_eq!(d.maps.iter().map(|m| m.map.as_str()).collect::<Vec<_>>(), ["process"]);
     }
 
     #[test]
