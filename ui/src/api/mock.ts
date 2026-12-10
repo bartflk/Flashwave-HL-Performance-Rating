@@ -1661,9 +1661,9 @@ export const mockApi: Api = {
     delay({
       role,
       seasons: [
-        { season: 53, seasonName: "Season 53", division: "Mid", games: 14, rating: 1.08, divisionRating: 1.0, divisionGames: 212 },
-        { season: 52, seasonName: "Season 52", division: "Low", games: 12, rating: 1.17, divisionRating: 0.99, divisionGames: 188 },
-        { season: 51, seasonName: "Season 51", division: "Low", games: 9, rating: 0.94, divisionRating: 1.01, divisionGames: 175 },
+        { season: 53, seasonName: "Season 53", division: "Mid", games: 14, rating: 1.08, divisionRating: 1.0, divisionGames: 212, rank: 4, ranked: 22 },
+        { season: 52, seasonName: "Season 52", division: "Low", games: 12, rating: 1.17, divisionRating: 0.99, divisionGames: 188, rank: 2, ranked: 19 },
+        { season: 51, seasonName: "Season 51", division: "Low", games: 9, rating: 0.94, divisionRating: 1.01, divisionGames: 175, rank: null, ranked: 17 },
       ],
       maps: [
         { map: "process", games: 22, rating: 1.06, leagueRating: 1.0, leagueGames: 1_904 },

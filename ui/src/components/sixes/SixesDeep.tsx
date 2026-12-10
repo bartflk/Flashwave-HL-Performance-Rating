@@ -62,6 +62,7 @@ function BySeason({ d }: { d: SixesDeep }) {
     rating: (s) => s.rating,
     division: (s) => s.divisionRating,
     gap: (s) => (s.divisionRating === null ? null : s.rating - s.divisionRating),
+    rank: (s) => s.rank,
   });
   return (
     <section className="panel">
@@ -82,6 +83,7 @@ function BySeason({ d }: { d: SixesDeep }) {
                 <SortTh k="rating" s={sort} className="num">{t("Rating")}</SortTh>
                 <SortTh k="division" s={sort} className="num">{t("Division's")}</SortTh>
                 <SortTh k="gap" s={sort} className="num">{t("Gap")}</SortTh>
+                <SortTh k="rank" s={sort} className="num">{t("Rank")}</SortTh>
               </tr>
             </thead>
             <tbody>
@@ -100,6 +102,9 @@ function BySeason({ d }: { d: SixesDeep }) {
                   </td>
                   <td className="num">
                     <Gap mine={s.rating} theirs={s.divisionRating} />
+                  </td>
+                  <td className="num nowrap" title={t("Among the division's players in this role that season with 3 maps or more, by average rating.")}>
+                    {s.rank === null ? <span className="muted">–</span> : tx("#{0} of {1}", { "0": s.rank, "1": s.ranked })}
                   </td>
                 </tr>
               ))}

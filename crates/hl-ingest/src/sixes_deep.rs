@@ -24,7 +24,15 @@ pub struct DeepSeason {
     /// Every game in the role in that season and division, the player's own left out.
     pub division_rating: Option<f64>,
     pub division_games: usize,
+    /// Their place among the division's players in the role that season, by
+    /// average rating, of those with [`MIN_RANKED`] maps or more (Highlander's
+    /// ranks per season); `None` with fewer.
+    pub rank: Option<usize>,
+    pub ranked: usize,
 }
+
+/// Maps in the role a season takes to be ranked in it.
+pub const MIN_RANKED: usize = 3;
 
 /// A map's games in the role, and the league's.
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -79,11 +87,16 @@ pub(crate) fn build(rows: &[SixesDeepRow], account: u32, role: &str) -> SixesDee
     let mut out_seasons: Vec<DeepSeason> = seasons
         .into_iter()
         .map(|((season, division), (season_name, ratings))| {
-            let theirs: Vec<f64> = rows
-                .iter()
-                .filter(|r| r.account_id != account && r.season == Some(season) && r.division.as_deref().unwrap_or("") == division)
-                .map(|r| r.rating)
-                .collect();
+            let in_division: Vec<&&SixesDeepRow> = rows.iter().filter(|r| r.season == Some(season) && r.division.as_deref().unwrap_or("") == division).collect();
+            let theirs: Vec<f64> = in_division.iter().filter(|r| r.account_id != account).map(|r| r.rating).collect();
+            // Everyone's average in the division, the player's own included.
+            let mut per: BTreeMap<u32, Vec<f64>> = BTreeMap::new();
+            for r in &in_division {
+                per.entry(r.account_id).or_default().push(r.rating);
+            }
+            let mut table: Vec<(u32, f64)> = per.into_iter().filter(|(_, v)| v.len() >= MIN_RANKED).map(|(a, v)| (a, mean(&v).unwrap_or(0.0))).collect();
+            table.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+            let rank = table.iter().position(|(a, _)| *a == account).map(|i| i + 1);
             DeepSeason {
                 season,
                 season_name,
@@ -92,6 +105,8 @@ pub(crate) fn build(rows: &[SixesDeepRow], account: u32, role: &str) -> SixesDee
                 rating: round2(mean(&ratings).unwrap_or(0.0)),
                 division_rating: mean(&theirs).map(round2),
                 division_games: theirs.len(),
+                rank,
+                ranked: table.len(),
             }
         })
         .collect();
@@ -156,11 +171,25 @@ mod tests {
         let s = &d.seasons[0];
         assert_eq!((s.games, s.rating), (2, 1.1));
         assert_eq!((s.division_games, s.division_rating), (1, Some(0.8)), "Mid only, the player left out");
+        assert_eq!((s.rank, s.ranked), (None, 0), "two maps is too few to rank");
         let process = d.maps.iter().find(|m| m.map == "process").unwrap();
         assert_eq!((process.games, process.rating), (2, 1.1), "both versions of the map are one map");
         assert_eq!((process.league_games, process.league_rating), (2, Some(1.1)), "the league's officials on it, every division");
         let product = d.maps.iter().find(|m| m.map == "product").unwrap();
         assert_eq!((product.games, product.league_games), (1, 1), "the scrim counts for the player's maps");
+    }
+
+    #[test]
+    fn a_season_ranks_the_division_s_players_with_three_maps() {
+        let mut rows = Vec::new();
+        for (a, r) in [(7, 1.1), (8, 1.3), (9, 0.9), (10, 2.0)] {
+            let n = if a == 10 { 2 } else { 3 };
+            for _ in 0..n {
+                rows.push(row(a, r, Some(50), Some("Mid"), "cp_process_f12"));
+            }
+        }
+        let s = &build(&rows, 7, "pocket").seasons[0];
+        assert_eq!((s.rank, s.ranked), (Some(2), 3), "behind 8, ahead of 9; 10 has two maps");
     }
 
     #[test]

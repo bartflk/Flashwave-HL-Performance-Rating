@@ -656,7 +656,8 @@ export interface SixesProfile {
 export interface SixesDeep {
   role: string;
   /** Newest season first. */
-  seasons: Array<{ season: number; seasonName: string; division: string; games: number; rating: number; divisionRating: number | null; divisionGames: number }>;
+  /** `rank` of `ranked`: their place among the division's players in the role, 3 maps or more. */
+  seasons: Array<{ season: number; seasonName: string; division: string; games: number; rating: number; divisionRating: number | null; divisionGames: number; rank: number | null; ranked: number }>;
   /** Most played first. */
   maps: Array<{ map: string; games: number; rating: number; leagueRating: number | null; leagueGames: number }>;
 }
