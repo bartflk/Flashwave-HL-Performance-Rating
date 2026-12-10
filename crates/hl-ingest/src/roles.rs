@@ -95,7 +95,14 @@ pub fn roles_of(json: &Value) -> Vec<RoleRow> {
         let medic = side.iter().find(|p| p.main == TfClass::Medic).map(|p| p.account);
         let healed = |a: u32| medic.and_then(|m| heals.get(&m)).and_then(|h| h.get(&a)).copied();
         for (class, more, less) in [(TfClass::Soldier, Role::Pocket, Role::Roamer), (TfClass::Scout, Role::PocketScout, Role::FlankScout)] {
-            let pair: Vec<&&Player> = side.iter().filter(|p| p.main == class).collect();
+            let mut pair: Vec<&&Player> = side.iter().filter(|p| p.main == class).collect();
+            // A sub mid-match leaves three on the class (the match-page audit,
+            // 10 Dec 2026: BLU's three Scouts on ETF2L bagel, 30 Jan, got no
+            // role and no rating). The two who played it longest are the pair.
+            if pair.len() > 2 {
+                pair.sort_by(|a, b| b.main_secs.cmp(&a.main_secs).then(a.account.cmp(&b.account)));
+                pair.truncate(2);
+            }
             // A team's only Soldier is the one with the Medic: the pocket.
             // Flashy, serveme #1572231: RED ran a Sniper in place of the
             // roamer, its Soldier had no role and so no rating. A lone Scout
@@ -315,8 +322,8 @@ pub async fn set_own_role(db: &hl_db::Db, log_id: i64, me: u32, role: Option<Rol
 /// logs; how many were done. A log whose JSON does not read is skipped.
 /// The rules that work roles out. Raised when they change, so the stored
 /// worked-out roles are worked out again: 2 (0.14.1) makes a team's only
-/// Soldier its pocket.
-pub const RULES: &str = "2";
+/// Soldier its pocket; 3 (0.15.0) splits the two longest of three on a class.
+pub const RULES: &str = "3";
 const RULES_KEY: &str = "roles_rules";
 
 /// Whether the role rules changed since the stored roles were worked out;
@@ -433,6 +440,27 @@ mod tests {
         assert_eq!(main_class(&[(TfClass::Sniper, 800), (TfClass::Scout, 700), (TfClass::Soldier, 300)]), Some((TfClass::Scout, 700)), "44%: still a Scout with Sniper time");
         assert_eq!(main_class(&[(TfClass::Heavy, 300)]), Some((TfClass::Heavy, 300)), "nothing else played");
         assert_eq!(main_class(&[]), None);
+    }
+
+    #[test]
+    fn three_scouts_on_a_side_split_the_two_who_played_longest() {
+        // A sub: a third Red Scout for two minutes (ETF2L bagel, 30 Jan 2026).
+        let mut v = fixture();
+        let players = v["players"].as_object().unwrap().clone();
+        let scout = players
+            .iter()
+            .find(|(_, p)| p["team"] == "Red" && p["class_stats"].as_array().is_some_and(|c| c.first().is_some_and(|c| c["type"] == "scout")))
+            .map(|(_, p)| p.clone())
+            .unwrap();
+        let mut sub = scout.clone();
+        for c in sub["class_stats"].as_array_mut().unwrap() {
+            c["total_time"] = 120.into();
+        }
+        v["players"]["[U:1:999999]"] = sub;
+        let rows = roles_of(&v);
+        let red_scouts: Vec<&RoleRow> = rows.iter().filter(|r| matches!(r.role, Role::PocketScout | Role::FlankScout) && players.get(&SteamId::from_account_id(r.account_id).to_steamid3()).is_some_and(|p| p["team"] == "Red")).collect();
+        assert_eq!(red_scouts.len(), 2, "the two regular Scouts keep their roles: {rows:?}");
+        assert!(!rows.iter().any(|r| r.account_id == 999_999 && !matches!(r.role, Role::OffClass(_))), "the two-minute sub gets none");
     }
 
     #[test]

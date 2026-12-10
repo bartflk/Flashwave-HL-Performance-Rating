@@ -382,7 +382,9 @@ function OwnRole({ logId, role, cls }: { logId: number; role: StoredRole | undef
       title={tr("Your role in this match: correct it if the Medic's heals got it wrong")}
       aria-label={tr("Your role in this match")}
     >
-      <option value="">{role && roleLabel(role.role) ? tx("{0} (worked out)", { "0": roleLabel(role.role)!.short }) as string : tr("Worked out")}</option>
+      {/* Short, as the role tags beside the other names: "Flank (worked
+          out)" crowded the name cell and cut the name (the match-page audit). */}
+      <option value="">{role && roleLabel(role.role) ? roleLabel(role.role)!.short : tr("Role")}</option>
       {pair.map((r) => (
         <option key={r} value={r}>
           {roleLabel(r)!.short}

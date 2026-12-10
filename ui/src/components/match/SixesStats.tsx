@@ -42,7 +42,7 @@ export function SixesStats({ d }: { d: MatchDetail }) {
       <h2>{t("6v6 numbers")}</h2>
       {/* Since s1 the rating is against the league pool, fitted to who won (audit P6). */}
       <p className="hint">
-        {t("What each 6v6 role is judged on that the log records. The rating is by role, against 6v6 league officials from the logs.tf database (ETF2L's, RGL's and other leagues' alike), with weights fitted to who won; round impact joins once it is measured.")}{" "}
+        {t("What each 6v6 role is judged on that the log records. The rating is by role, against 6v6 league officials from the logs.tf database (ETF2L's, RGL's and other leagues' alike), with weights fitted to who won, round impact among them.")}{" "}
         <button className="linkish" onClick={() => openRatingGuide("6s")}>
           {t("How ratings work →")}
         </button>

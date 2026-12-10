@@ -942,7 +942,7 @@
 .sx6-soon-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border: 1px dashed var(--border); border-radius: 4px; color: var(--faint); font-size: var(--fs-small); cursor: help; user-select: none; }
 
 /* Your own role, correctable (the 6v6 plan, question 18). */
-.role-pick { margin-left: 6px; padding: 0 4px; height: 20px; font: 700 var(--fs-micro) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; }
+.role-pick { margin-left: 6px; padding: 0 4px; height: 20px; max-width: 7.5em; flex: none; border: 1px solid var(--border); border-radius: 3px; background: var(--panel); color: var(--muted); cursor: pointer; font: 700 var(--fs-micro) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; }
 
 /* A 6v6 player's role beside their name (the 6v6 plan, P3). */
 .role-tag {

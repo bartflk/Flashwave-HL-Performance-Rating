@@ -73,7 +73,13 @@ export function HeadToHead({ d }: { d: MatchDetail }) {
       const victims = new Map<string, [number, number]>();
       for (const s of sides) for (const [c, n, v] of s.victims) victims.set(c, [(victims.get(c)?.[0] ?? 0) + n, v]);
       return {
-        rating: sixes ? (mainSixesRating(sixesQ.data ?? [], h.accounts[i], players.find((p) => p.accountId === h.accounts[i])?.timeS ?? 0)?.rating ?? null) : rmins > 0 ? rated.reduce((n, s) => n + s.rating! * s.minutes, 0) / rmins : null,
+        // The match's own rating, as the scoreboard and matchups have it
+        // (the match-page audit: a combined log's card read 1.00 from its
+        // logs' average beside the scoreboard's 1.02); the logs' average
+        // only where the match has none.
+        rating: sixes
+          ? (mainSixesRating(sixesQ.data ?? [], h.accounts[i], players.find((p) => p.accountId === h.accounts[i])?.timeS ?? 0)?.rating ?? null)
+          : (players.find((p) => p.accountId === h.accounts[i])?.rating?.score ?? (rmins > 0 ? rated.reduce((n, s) => n + s.rating! * s.minutes, 0) / rmins : null)),
         impact: sixes
           ? sixesImpact(mainSixesRating(sixesQ.data ?? [], h.accounts[i], players.find((p) => p.accountId === h.accounts[i])?.timeS ?? 0))
           : sides.some((s) => s.impact !== null)
@@ -119,6 +125,7 @@ export function HeadToHead({ d }: { d: MatchDetail }) {
       {q.isError && <ApiError error={q.error} />}
       {h && totals && (
         <>
+          <p className="hint hh-scope">{t("Kills, deaths and damage on each player's class in each log; time on other classes is left out, so they can be lower than the scoreboard's.")}</p>
           <div className="hh-totals">
             {[0, 1].map((i) => (
               <div key={i} className={`hh-card hh-${i === 0 ? "a" : "b"}`}>

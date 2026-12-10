@@ -160,6 +160,21 @@ fn a_stopwatch_half_with_swapped_colours_is_written_in_the_stable_teams() {
 }
 
 #[test]
+fn a_stopwatch_log_keeps_its_own_score_the_stopwatch_result() {
+    // pl_swiftwater, 15 Sept 2026: Blue won the map 1-0, one round each
+    // (Blue attacked first, as Red). Counting rounds per team gave 1-1.
+    let mut v = minimal(json!({ "[U:1:1]": { "team": "Blue" }, "[U:1:3]": { "team": "Red" } }));
+    v["teams"] = json!({ "Red": { "score": 0 }, "Blue": { "score": 1 } });
+    v["rounds"] = json!([
+        round(1000, 100, "Blue", &[("[U:1:1]", "Red"), ("[U:1:3]", "Blue")], json!([])),
+        round(2000, 100, "Blue", &[("[U:1:1]", "Blue"), ("[U:1:3]", "Red")], json!([])),
+    ]);
+    let n = norm(&v);
+    assert!(n.rounds[0].colours_swapped);
+    assert_eq!((n.red_score, n.blue_score), (0, 1), "the stopwatch result, as the log has it");
+}
+
+#[test]
 fn a_round_with_no_players_listed_is_never_swapped_and_a_tie_is_not_a_swap() {
     let mut v = minimal(json!({ "[U:1:1]": { "team": "Red" }, "[U:1:2]": { "team": "Blue" } }));
     v["rounds"] = json!([

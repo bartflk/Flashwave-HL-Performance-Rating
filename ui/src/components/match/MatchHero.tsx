@@ -3,7 +3,7 @@ import { api } from "../../api/client";
 import type { Ledger, MatchContext, MatchDetail, MatchSides, SideTeam, TeamSeason } from "../../api/types";
 import { capitalize, formatDate, minutes, splitMap, teamLabel } from "../../lib/format";
 import { openTeam } from "../../lib/goto";
-import { t, tx } from "../../lib/i18n";
+import { k, t, tx } from "../../lib/i18n";
 import { KindPicker, kindReason } from "../ContextBadge";
 import { BookmarkButton } from "../Bookmarks";
 import { Country } from "../Country";
@@ -18,6 +18,9 @@ import { RglLinkLine } from "../RglLinkTag";
  * stood that season when the match is an official; RED and BLU otherwise.
  * The map's own overview sits faintly behind it.
  */
+/** A format as the badge names it: never the stored key ("sixes"). */
+const FORMAT_NAME: Record<string, string> = { sixes: k("6v6"), prolander: k("Prolander"), fours: k("4v4"), ultiduo: k("Ultiduo"), other: k("Other format") };
+
 export function MatchHero({ d, ledger }: { d: MatchDetail; ledger?: Ledger | null }) {
   const sidesQ = useQuery({ queryKey: ["match_sides", d.logId], queryFn: () => api.getMatchSides(d.logId), staleTime: 5 * 60_000 });
   const sides = sidesQ.data ?? null;
@@ -87,7 +90,7 @@ export function MatchHero({ d, ledger }: { d: MatchDetail; ledger?: Ledger | nul
           {!c && d.league && <span className="badge badge-league">{d.league.toUpperCase()}</span>}
           {d.demos.some((x) => x.kind === "pov") && <span className="badge badge-pov">{t("POV demo")}</span>}
           {d.demosTfId && <span className="badge badge-demo">{t("STV demo")}</span>}
-          {d.format && d.format !== "highlander" && <span className="badge">{d.format}</span>}
+          {d.format && d.format !== "highlander" && <span className="badge">{FORMAT_NAME[d.format] ? t(FORMAT_NAME[d.format]) : d.format}</span>}
         </div>
       </div>
 

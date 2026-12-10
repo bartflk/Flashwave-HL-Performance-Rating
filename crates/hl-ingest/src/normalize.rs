@@ -64,6 +64,14 @@ pub fn normalize(log_id: i64, raw: &Value) -> anyhow::Result<NormalizedLog> {
 
     let teams = raw.get("teams");
     let score = |t: &str| teams.and_then(|x| x.get(t)).map(|x| int(x, "score")).unwrap_or(0);
+    // The log's own score, kept as it is: in a stopwatch log it is the
+    // stopwatch result, which counting each team's rounds is not (a 1-0 map
+    // win is one round each). Tried and reverted, 10 Dec 2026: it turned
+    // won stopwatch maps into draws. A combined log whose teams swapped
+    // colours between parts sums its rounds by colour; that needs each
+    // part's own score (the match-page audit's F1, open).
+    let rounds = rounds(raw);
+    let (red_score, blue_score) = (score("Red"), score("Blue"));
 
     Ok(NormalizedLog {
         log_id,
@@ -71,8 +79,8 @@ pub fn normalize(log_id: i64, raw: &Value) -> anyhow::Result<NormalizedLog> {
         map: str_field(info, "map"),
         played_at: info.get("date").and_then(as_i64),
         duration_s: int(raw, "length"),
-        red_score: score("Red"),
-        blue_score: score("Blue"),
+        red_score,
+        blue_score,
         flags: LogFlags {
             real_damage: flag(info, "hasRealDamage"),
             accuracy: flag(info, "hasAccuracy"),
@@ -86,9 +94,10 @@ pub fn normalize(log_id: i64, raw: &Value) -> anyhow::Result<NormalizedLog> {
             attack_defend: str_field(info, "map").is_some_and(|m| crate::situation::Mode::of(&m) == crate::situation::Mode::Stopwatch),
         },
         players,
-        rounds: rounds(raw),
+        rounds,
     })
 }
+
 
 fn stats(p: &Value) -> PlayerStats {
     PlayerStats {
