@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { onOpenSixesMatch, takePendingSixesMatch } from "../../lib/goto";
 import { LeagueMatchPage } from "../etf2l/Matches";
+import { TournamentScreen, TournamentsGrid } from "../etf2l/Tournaments";
 import { ProfilePage } from "../profile/ProfilePage";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
@@ -41,7 +42,7 @@ export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => voi
   const swiss = useMemo(() => (s?.divisions ?? []).filter((d) => d.system === "swiss"), [s]);
   // The sections built so far: the season's tables, and its matches by week
   // (the 6v6 plan, P2). The rest of the menu waits for its step.
-  type Section = "home" | "season" | "matches" | "teams" | "seasons" | "players" | "news" | "recruitment";
+  type Section = "home" | "season" | "matches" | "tournaments" | "teams" | "seasons" | "players" | "news" | "recruitment";
   // Home first, as Highlander's (Flashy: "the etf2l 6's page doesnt have a
   // home, please match this with the highlander").
   const [section, setSection] = useState<Section>("home");
@@ -54,7 +55,9 @@ export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => voi
   // parity pass: Highlander's ETF2L tab opens both).
   const [matchId, setMatchIdRaw] = useState<number | null>(() => takePendingSixesMatch());
   const [playerId, setPlayerIdRaw] = useState<number | null>(null);
+  const [cup, setCupRaw] = useState<string | null>(null);
   const clear = () => {
+    setCupRaw(null);
     setTeamIdRaw(null);
     setPostId(null);
     setRecruit(null);
@@ -72,6 +75,10 @@ export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => voi
   const setPlayerId = (id: number | null) => {
     clear();
     setPlayerIdRaw(id);
+  };
+  const setCup = (name: string | null) => {
+    clear();
+    setCupRaw(name);
   };
   useEffect(() => onOpenSixesMatch((id) => setMatchId(id)), []);
   const open = (sec: Section) => {
@@ -95,6 +102,7 @@ export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => voi
             {tab("home", t("Home"))}
             {tab("season", t("Season"))}
             {tab("matches", t("Matches"))}
+            {tab("tournaments", t("Tournaments"))}
             {tab("teams", t("Teams"))}
             {tab("seasons", t("Seasons"))}
             {tab("players", t("Players"))}
@@ -124,6 +132,16 @@ export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => voi
           </button>
           <LeagueMatchPage key={matchId} matchId={matchId} onTeam={setTeamId} onOpenLog={onOpenMatch} sixes onPlayer={setPlayerId} />
         </div>
+      ) : cup !== null ? (
+        <div className="sx-team-page">
+          <button className="linkish sx-back" onClick={() => setCup(null)}>
+            {t("‹ Back")}
+          </button>
+          <TournamentScreen key={cup} name={cup} sixes onTeam={setTeamId} onMatch={setMatchId} />
+        </div>
+      ) : section === "tournaments" && teamId === null ? (
+        // Full width, as Highlander's Tournaments.
+        <TournamentsGrid sixes onOpen={setCup} />
       ) : section === "players" && teamId === null ? (
         // Full width, as Highlander's Players tab: a player's page is the profile.
         <SixesPlayers onOpenMatch={onOpenMatch} />

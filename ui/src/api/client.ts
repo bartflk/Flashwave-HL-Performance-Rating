@@ -400,8 +400,9 @@ const realApi = {
   getNewsPost: (id: number) => invoke<NewsPost | null>("get_news_post", { id }),
   getSeasonNews: (season: number, seasonName: string) => invoke<NewsItem[]>("get_season_news", { season, seasonName }),
   getRecentResults: (limit?: number) => invoke<ResultRow[]>("get_recent_results", { limit }),
-  getTournaments: () => invoke<LeagueCup[]>("get_tournaments"),
-  getTournament: (name: string) => invoke<LeagueCupPage | null>("get_tournament", { name }),
+  /** `format` "sixes": 6v6's tournaments; else Highlander's. */
+  getTournaments: (format: string | null = null) => invoke<LeagueCup[]>("get_tournaments", { format }),
+  getTournament: (name: string, format: string | null = null) => invoke<LeagueCupPage | null>("get_tournament", { name, format }),
   searchTeams: (query: string) => invoke<TeamHit[]>("search_teams", { query }),
   getLeagueMatch: (matchId: number) => invoke<LeagueMatch | null>("get_league_match", { matchId }),
   getMatchPage: (matchId: number) => invoke<Etf2lMatchPage | null>("get_match_page", { matchId }),

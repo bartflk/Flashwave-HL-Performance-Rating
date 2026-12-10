@@ -50,8 +50,9 @@ function dates(x: { first: number | null; last: number | null }): string {
   return a === b ? a : `${a} – ${b}`;
 }
 
-export function TournamentsGrid({ onOpen }: { onOpen: (name: string) => void }) {
-  const q = useQuery({ queryKey: ["tournaments"], queryFn: api.getTournaments, staleTime: 5 * 60_000 });
+/** `sixes`: 6v6's tournaments, in the 6v6 tab (the parity pass). */
+export function TournamentsGrid({ onOpen, sixes = false }: { onOpen: (name: string) => void; sixes?: boolean }) {
+  const q = useQuery({ queryKey: ["tournaments", sixes], queryFn: () => api.getTournaments(sixes ? "sixes" : null), staleTime: 5 * 60_000 });
   const [kind, setKind] = useState<Kind | "all">("all");
   const all = q.data ?? [];
   const kinds = KIND_ORDER.filter((x) => all.some((y) => y.kind === x));
@@ -59,9 +60,13 @@ export function TournamentsGrid({ onOpen }: { onOpen: (name: string) => void }) 
   return (
     <>
       <header className="ts-pagehead">
-        <span className="ts-eyebrow">{t("ETF2L Highlander")}</span>
+        <span className="ts-eyebrow">{sixes ? t("ETF2L 6v6") : t("ETF2L Highlander")}</span>
         <h1>{t("Tournaments")}</h1>
-        <p className="hint">{t("The cups beside the seasons: one-night cups, the Experimental and Nations' Cups and the preseason cups. They give no medal or division; pick one for its brackets and who won them.")}</p>
+        <p className="hint">
+          {sixes
+            ? t("The cups beside the 6v6 seasons: the 6v6 cups, the Nations' Cups and the pre-season cups. They give no medal or division; pick one for its brackets and who won them.")
+            : t("The cups beside the seasons: one-night cups, the Experimental and Nations' Cups and the preseason cups. They give no medal or division; pick one for its brackets and who won them.")}
+        </p>
       </header>
       {q.isPending && <Loading>{t("Loading tournaments…")}</Loading>}
       {q.isError && <ApiError error={q.error} />}
@@ -142,8 +147,8 @@ function TournamentCard({ x, onOpen }: { x: LeagueCup; onOpen: () => void }) {
 }
 
 /** One tournament: who won each bracket, then each bracket round by round. */
-export function TournamentScreen({ name, onTeam, onMatch }: { name: string; onTeam: (id: number) => void; onMatch: (id: number) => void }) {
-  const q = useQuery({ queryKey: ["tournament", name], queryFn: () => api.getTournament(name), staleTime: 5 * 60_000 });
+export function TournamentScreen({ name, onTeam, onMatch, sixes = false }: { name: string; onTeam: (id: number) => void; onMatch: (id: number) => void; sixes?: boolean }) {
+  const q = useQuery({ queryKey: ["tournament", name, sixes], queryFn: () => api.getTournament(name, sixes ? "sixes" : null), staleTime: 5 * 60_000 });
   const my = new Set(useYourTeams().map((e) => e.teamId));
   const [picked, setPicked] = useState<string | null>(null);
   const x = q.data ?? null;

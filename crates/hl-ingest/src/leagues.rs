@@ -185,8 +185,20 @@ pub fn parse_tournament(name: &str) -> (String, String) {
             }
         }
     }
-    let (cup, label) = name.split_once(':').or_else(|| name.split_once(" - ")).unwrap_or((name, ""));
+    let (cup, label) = match name.split_once(':').or_else(|| name.split_once(" - ")) {
+        Some(x) => x,
+        // No separator: "6v6 Summer 2023 Pre-Season Cup Low Playoffs" ends in
+        // its division and stage (the parity pass: four 6v6 cups read as four).
+        None => trailing_division(name).unwrap_or((name, "")),
+    };
     let mut division = label.trim().to_string();
+    // 6v6's cups put the stage first: "Playoffs High".
+    for prefix in ["Playoffs ", "Group Stage ", "Groups "] {
+        if let Some(d) = division.strip_prefix(prefix) {
+            division = d.trim().to_string();
+            break;
+        }
+    }
     for suffix in ["3rd Place Match", "Third Place Match", "3rd Place", "Bronze Match", "Grand Final", "Playoffs", "Final"] {
         if let Some(d) = division.strip_suffix(suffix) {
             division = d.trim().to_string();
@@ -194,6 +206,18 @@ pub fn parse_tournament(name: &str) -> (String, String) {
         }
     }
     (cup.trim().to_string(), division)
+}
+
+/// `"... Cup Low Playoffs"` -> `("... Cup", "Low Playoffs")`: a division word
+/// at the end, with a stage after it, as some cup names have them.
+fn trailing_division(name: &str) -> Option<(&str, &str)> {
+    const STAGES: [&str; 4] = [" Playoffs", " Grand Final", " 3rd Place", " Final"];
+    const DIVISIONS: [&str; 7] = [" Premiership", " Prem", " High", " Mid", " Low", " Open", " Fresh"];
+    let stage = STAGES.iter().find(|s| name.ends_with(*s))?;
+    let head = &name[..name.len() - stage.len()];
+    let division = DIVISIONS.iter().find(|d| head.ends_with(*d))?;
+    let at = head.len() - division.len();
+    Some((&name[..at], name[at..].trim_start()))
 }
 
 /// "Highlander Season 36 (Autumn 2026): Preseason Cup #2: Low" -> "Highlander
@@ -415,8 +439,11 @@ pub async fn fetch_sixes(db: &Db, sources: &Sources, seasons_back: i64, details:
                         older = true;
                     }
                 }
-                // The Nations' Cup running now, kept with the newest season.
-                "Nations' Cup" if !archived => found.push((id, name.to_string(), archived, newest)),
+                // 6v6's tournaments (the parity pass: Highlander's ETF2L tab
+                // has its own): the 6v6 cups and the Nations' Cups, each
+                // kept with the newest season it was met beside. ETF2L's list
+                // is newest first, so they stop with the seasons.
+                "6v6 Cup" | "Nations' Cup" if !name.to_ascii_lowercase().contains("highlander") => found.push((id, name.to_string(), archived, newest)),
                 _ => {}
             }
         }
@@ -1056,6 +1083,11 @@ mod tests {
         assert_eq!(parse_tournament("Highlander Nations Cup #7 - Bronze Match"), ("Highlander Nations Cup #7".into(), "".into()));
         assert_eq!(parse_tournament("High-Tide Highlander One-Night-Cup"), ("High-Tide Highlander One-Night-Cup".into(), "".into()));
         assert_eq!(division_and_stage("The Highlander Open #4: Playoffs"), Some(("".into(), "Cup".into())));
+        // 6v6's cups put the stage first (the parity pass).
+        assert_eq!(parse_tournament("6v6 No Restrictions Cup #1: Playoffs High"), ("6v6 No Restrictions Cup #1".to_string(), "High".to_string()));
+        assert_eq!(parse_tournament("6v6 Nations Cup #11: 3rd Place Match"), ("6v6 Nations Cup #11".to_string(), "".to_string()));
+        assert_eq!(parse_tournament("6v6 Summer 2023 Pre-Season Cup Low Playoffs"), ("6v6 Summer 2023 Pre-Season Cup".to_string(), "Low".to_string()));
+        assert_eq!(parse_tournament("6v6 Throwback Cup"), ("6v6 Throwback Cup".to_string(), "".to_string()));
         assert!(is_tournament("Fun Cup", "Highlander", "Highlander Experimental Cup #10: Mid Grand Final"));
         assert!(!is_tournament("Fun Cup", "Highlander Fun Team", "Highlander Experimental Cup #10 (Fun Teams)"));
         assert!(is_tournament("Nations' Cup", "National Highlander Team", "Highlander Nations Cup #9: 3rd Place Match"));

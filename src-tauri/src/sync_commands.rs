@@ -2745,14 +2745,24 @@ pub async fn get_recent_results(state: State<'_, AppState>, limit: Option<i64>) 
 /// ETF2L's other Highlander tournaments, newest first: the one-night,
 /// Experimental, Nations' and preseason cups.
 #[tauri::command]
-pub async fn get_tournaments(state: State<'_, AppState>) -> CmdResult<Vec<hl_ingest::cups::Tournament>> {
-    Ok(hl_ingest::cups::list(&state.db).await?)
+/// `format` "sixes": 6v6's tournaments (the parity pass); else Highlander's.
+pub async fn get_tournaments(state: State<'_, AppState>, format: Option<String>) -> CmdResult<Vec<hl_ingest::cups::Tournament>> {
+    Ok(hl_ingest::cups::list(&state.db, format_of(format.as_deref())).await?)
 }
 
 /// One tournament with all its matches.
 #[tauri::command]
-pub async fn get_tournament(state: State<'_, AppState>, name: String) -> CmdResult<Option<hl_ingest::cups::TournamentPage>> {
-    Ok(hl_ingest::cups::page(&state.db, &name).await?)
+pub async fn get_tournament(state: State<'_, AppState>, name: String, format: Option<String>) -> CmdResult<Option<hl_ingest::cups::TournamentPage>> {
+    Ok(hl_ingest::cups::page(&state.db, &name, format_of(format.as_deref())).await?)
+}
+
+/// "sixes" is 6v6; anything else, or nothing, Highlander.
+fn format_of(format: Option<&str>) -> hl_core::GameFormat {
+    if format == Some("sixes") {
+        hl_core::GameFormat::Sixes
+    } else {
+        hl_core::GameFormat::Highlander
+    }
 }
 
 /// ETF2L's Highlander recruitment posts (Q74), read at most every half hour.

@@ -146,16 +146,25 @@ fn summarise(name: String, results: &[CupResult]) -> Tournament {
     }
 }
 
-/// Every tournament the league data holds, newest first.
-pub async fn list(db: &Db) -> Result<Vec<Tournament>> {
-    let mut out: Vec<Tournament> = group(db.cup_results(hl_core::GameFormat::Highlander).await?).into_iter().map(|(name, rs)| summarise(name, &rs)).collect();
+/// A 6v6 list keeps no Highlander tournament: ETF2L's competition list has
+/// typed one as 6v6 ("Highlander Nations Cup #9", seen in the 6v6 tab).
+fn of_format(results: Vec<ResultRow>, format: hl_core::GameFormat) -> Vec<ResultRow> {
+    if format != hl_core::GameFormat::Sixes {
+        return results;
+    }
+    results.into_iter().filter(|r| !r.competition.to_ascii_lowercase().contains("highlander")).collect()
+}
+
+/// Every tournament the league data holds in one format, newest first.
+pub async fn list(db: &Db, format: hl_core::GameFormat) -> Result<Vec<Tournament>> {
+    let mut out: Vec<Tournament> = group(of_format(db.cup_results(format).await?, format)).into_iter().map(|(name, rs)| summarise(name, &rs)).collect();
     out.sort_by(|a, b| b.last.cmp(&a.last).then(a.name.cmp(&b.name)));
     Ok(out)
 }
 
 /// One tournament by its name.
-pub async fn page(db: &Db, name: &str) -> Result<Option<TournamentPage>> {
-    Ok(group(db.cup_results(hl_core::GameFormat::Highlander).await?)
+pub async fn page(db: &Db, name: &str, format: hl_core::GameFormat) -> Result<Option<TournamentPage>> {
+    Ok(group(of_format(db.cup_results(format).await?, format))
         .into_iter()
         .find(|(n, _)| n == name)
         .map(|(n, results)| TournamentPage { head: summarise(n, &results), results }))
