@@ -1108,6 +1108,12 @@ pub async fn profile(db: &hl_db::Db, me: u32) -> Result<SixesProfile> {
             }
         }
     }
+    // Anyone's: the league sample's officials they are rated in.
+    for match_id in db.sixes_rated_officials(me).await? {
+        if !mine.contains_key(&match_id) {
+            unsided.insert(match_id);
+        }
+    }
     let comps = db.competitions(hl_core::GameFormat::Sixes).await?;
     let season_name = |s: i64| comps.iter().find(|c| c.season == s).map(|c| c.season_name.clone()).unwrap_or_default();
     let mut lines: BTreeMap<(i64, String, i64, String), (u32, u32, u32)> = BTreeMap::new();

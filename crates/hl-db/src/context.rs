@@ -478,6 +478,19 @@ impl Db {
         Ok(out)
     }
 
+    /// The ETF2L 6v6 officials a player has a 6v6 rating in, through the
+    /// 6v6 league sample's link from each log to its official: anyone's,
+    /// where ETF2L's lineup does not list them (the parity pass).
+    pub async fn sixes_rated_officials(&self, account: u32) -> Result<Vec<i64>> {
+        Ok(sqlx::query_scalar(
+            "SELECT DISTINCT l.etf2l_match_id FROM sixes_rating r JOIN sixes_league_log l ON l.log_id = r.log_id
+              WHERE r.account_id = ?1",
+        )
+        .bind(i64::from(account))
+        .fetch_all(self.pool())
+        .await?)
+    }
+
     pub async fn official_rows(&self) -> Result<Vec<OfficialRow>> {
         let matches = sqlx::query(
             "SELECT match_id, time, clan1_id, clan1_name, clan2_id, clan2_name FROM etf2l_match
