@@ -833,6 +833,18 @@ pub async fn get_sixes_profile(state: State<'_, AppState>) -> CmdResult<hl_inges
     Ok(hl_ingest::sixes_rating::profile(&state.db, me.account_id()).await?)
 }
 
+/// A player's 6v6 numbers in depth, in one role: each season against their
+/// division's, each map against the league's (the parity pass). The owner's
+/// when `account` is not given.
+#[tauri::command]
+pub async fn get_sixes_deep(state: State<'_, AppState>, role: String, account: Option<u32>) -> CmdResult<hl_ingest::sixes_deep::SixesDeep> {
+    let who = match account {
+        Some(a) => a,
+        None => state.db.get_me().await?.ok_or_else(|| anyhow::anyhow!("no owner set"))?.account_id(),
+    };
+    Ok(hl_ingest::sixes_deep::player(&state.db, who, &role).await?)
+}
+
 /// One 6v6 season's medals and MVPs by division (the 6v6 plan, P7).
 #[tauri::command]
 pub async fn get_sixes_honours(state: State<'_, AppState>, season: i64) -> CmdResult<Vec<hl_ingest::sixes_rating::DivisionHonours>> {

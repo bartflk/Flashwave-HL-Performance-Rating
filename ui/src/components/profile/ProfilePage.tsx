@@ -38,7 +38,8 @@ import { Fold } from "../Fold";
 import "./profile.css";
 import { t, tx, k } from "../../lib/i18n";
 import { roleClass, unitLabel, type GameFormat } from "../../lib/gameformat";
-import { SixesSeasonsPanel, SixesSoonPanel } from "../sixes/SixesSeasonsPanel";
+import { SixesSeasonsPanel } from "../sixes/SixesSeasonsPanel";
+import { SixesDeepPanel } from "../sixes/SixesDeep";
 import { tierOf } from "../etf2l/Brackets";
 import { Help, ComponentTip, StatTip } from "../StatTip";
 import type { GlossaryKey } from "../../lib/glossary";
@@ -72,7 +73,8 @@ export function ProfilePage({
   const { from, to } = bounds(period);
   const [savedTab, setTabState] = useState<PfTab>(readTab);
   // Someone else's page has Overview, Rating and Career only.
-  const tab: PfTab = other && savedTab !== "overview" && savedTab !== "rating" && savedTab !== "career" ? "overview" : savedTab;
+  // ...and In depth in 6v6 (the parity pass), as Highlander's player page has it.
+  const tab: PfTab = other && savedTab !== "overview" && savedTab !== "rating" && savedTab !== "career" && savedTab !== "depth" ? "overview" : savedTab;
   const setTab = (v: PfTab) => {
     setTabState(v);
     try {
@@ -122,7 +124,8 @@ export function ProfilePage({
 
   // The class, kind and period apply to these; Career and Teammates are
   // about you, not one class.
-  const classBound = tab === "overview" || tab === "rating" || tab === "fights" || tab === "maps";
+  // 6v6's In depth is by role too.
+  const classBound = tab === "overview" || tab === "rating" || tab === "fights" || tab === "maps" || (sixes && tab === "depth");
   const aim = q.data.aim || q.data.life;
 
   return (
@@ -131,7 +134,7 @@ export function ProfilePage({
 
       <nav className="pf-tabs" role="tablist" aria-label={t("Profile sections")}>
         {/* Someone else's: what is about them, not about your own logs. */}
-        {PF_TABS.filter(([id]) => (id !== "career" || me) && (!other || id === "overview" || id === "rating" || id === "career")).map(([id, label]) => (
+        {PF_TABS.filter(([id]) => (id !== "career" || me) && (!other || id === "overview" || id === "rating" || id === "career" || id === "depth")).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "pf-tab on" : "pf-tab"} onClick={() => setTab(id)}>
             {t(label)}
           </button>
@@ -240,16 +243,7 @@ export function ProfilePage({
       )}
 
       {tab === "depth" && ownAccount !== null && !sixes && <DeepPanels accountId={ownAccount} />}
-      {tab === "depth" && sixes && (
-        <SixesSoonPanel
-          title={t("In depth")}
-          why={t("Season by season numbers against each division, from the league's own logs: 6v6's come with the 6v6 league sample.")}
-          items={[
-            [t("By season"), t("Your numbers each season against that division's")],
-            [t("By map"), t("Your numbers on each map against the league's")],
-          ]}
-        />
-      )}
+      {tab === "depth" && sixes && active && <SixesDeepPanel role={active} account={other ? accountId : null} />}
 
       {tab === "career" && me && <Career me={me} />}
 

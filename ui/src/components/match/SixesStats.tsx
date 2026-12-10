@@ -109,11 +109,11 @@ export function SixesStats({ d }: { d: MatchDetail }) {
 /**
  * What 6v6 will measure from SourceTV demos, greyed out until it is built
  * (the 6v6 plan, question 25: "gray out these features until I get to it").
+ * Spychecks are built (the Spychecks panel, after the rounds), so not here.
  */
 function SoonWithDemos() {
   const soon = [
     [t("Sticky traps"), t("Kills from stickies laid before the enemy arrived, not shot at them")],
-    [t("Spychecks"), t("Damage on a disguised or cloaked Spy before the Spy struck")],
     [t("Space: high ground and forward positions"), t("Where the pocket and roamer stood ahead of their Medic")],
   ];
   return (

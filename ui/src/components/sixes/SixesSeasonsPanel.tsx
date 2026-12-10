@@ -51,24 +51,3 @@ export function SixesSeasonsPanel() {
     </Fold>
   );
 }
-
-/**
- * A profile section 6v6 cannot fill yet, greyed out rather than left off
- * (Flashy, question 25: "gray out these features until I get to it").
- */
-export function SixesSoonPanel({ title, why, items }: { title: string; why: string; items: Array<[string, string]> }) {
-  return (
-    <section className="panel">
-      <h2>{title}</h2>
-      <p className="hint" style={{ marginTop: 6 }}>{why}</p>
-      <div className="sx6-soon" aria-disabled="true">
-        <span className="sx6-soon-label">{t("Coming to 6v6")}</span>
-        {items.map(([name, what]) => (
-          <span key={name} className="sx6-soon-chip" title={what}>
-            {name}
-          </span>
-        ))}
-      </div>
-    </section>
-  );
-}

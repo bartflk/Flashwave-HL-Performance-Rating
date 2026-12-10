@@ -77,6 +77,7 @@ import type {
   SixesProfile,
   SixesSampleStatus,
   SixesBoardRow,
+  SixesDeep,
   SixesHonours,
   StoredFormat,
   RglMatchStats,
@@ -378,6 +379,8 @@ const realApi = {
   getSixesBoard: (role: string) => invoke<SixesBoardRow[]>("get_sixes_board", { role }),
   setOwnRole: (logId: number, role: string | null) => invoke<StoredRole[]>("set_own_role", { logId, role }),
   getSixesHonours: (season: number) => invoke<SixesHonours[]>("get_sixes_honours", { season }),
+  /** One role in depth: each season against the division, each map against the league. The owner's without `account`. */
+  getSixesDeep: (role: string, account: number | null = null) => invoke<SixesDeep>("get_sixes_deep", { role, account }),
   setSixesSample: (on: boolean) => invoke<SixesSampleStatus>("set_sixes_sample", { on }),
   getSixesRatings: (q: { logId?: number; accountId?: number }) =>
     invoke<SixesRatingRow[]>("get_sixes_ratings", { logId: q.logId ?? null, accountId: q.accountId ?? null }),

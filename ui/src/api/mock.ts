@@ -1657,6 +1657,23 @@ export const mockApi: Api = {
   // The mock plays both, so the tab menus can be seen without setup.
   getSixesMatches: () => delay(sixesMatches53 as unknown as SixesMatches),
   // Season 53 is still running: no medals yet; an MVP per division.
+  getSixesDeep: (role: string, _account: number | null = null) =>
+    delay({
+      role,
+      seasons: [
+        { season: 53, seasonName: "Season 53", division: "Mid", games: 14, rating: 1.08, divisionRating: 1.0, divisionGames: 212 },
+        { season: 52, seasonName: "Season 52", division: "Low", games: 12, rating: 1.17, divisionRating: 0.99, divisionGames: 188 },
+        { season: 51, seasonName: "Season 51", division: "Low", games: 9, rating: 0.94, divisionRating: 1.01, divisionGames: 175 },
+      ],
+      maps: [
+        { map: "process", games: 22, rating: 1.06, leagueRating: 1.0, leagueGames: 1_904 },
+        { map: "gullywash", games: 18, rating: 1.12, leagueRating: 1.01, leagueGames: 1_655 },
+        { map: "product", games: 15, rating: 0.97, leagueRating: 0.99, leagueGames: 1_420 },
+        { map: "sunshine", games: 9, rating: 0.91, leagueRating: 1.0, leagueGames: 1_202 },
+        { map: "metalworks", games: 6, rating: 1.21, leagueRating: 1.0, leagueGames: 988 },
+      ],
+    }),
+
   getSixesHonours: (_season: number) =>
     delay<SixesHonours[]>(
       sixesLeague().divisions.map((d, i) => ({

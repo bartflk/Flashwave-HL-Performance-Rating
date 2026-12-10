@@ -44,7 +44,7 @@ mod context;
 mod roles;
 mod sixes_sample;
 mod sixes_profile;
-pub use roles::{SixesRatingRow, StoredRole};
+pub use roles::{SixesDeepRow, SixesRatingRow, StoredRole};
 pub use sixes_sample::{SixesLeagueLogRow, SixesSampleCounts};
 mod demos;
 mod diagnostics;

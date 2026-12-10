@@ -124,7 +124,56 @@ pub struct SixesRatingRow {
     pub parts: String,
 }
 
+/// One 6v6 rating with where it was played: its map, and -- for an
+/// official, the league sample's or the owner's -- its season and division.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SixesDeepRow {
+    pub log_id: i64,
+    pub account_id: u32,
+    pub rating: f64,
+    pub minutes: f64,
+    pub map: Option<String>,
+    pub season: Option<i64>,
+    pub season_name: Option<String>,
+    pub division: Option<String>,
+}
+
 impl Db {
+    /// Every 6v6 rating in one role with its map, season and division (the
+    /// parity pass's In depth): the league sample's and the owner's, each
+    /// tied to its ETF2L match where it has one. Parts of a combined log
+    /// are left out.
+    pub async fn sixes_deep_rows(&self, version: &str, role: &str) -> Result<Vec<SixesDeepRow>> {
+        let rows = sqlx::query(
+            "SELECT r.log_id, r.account_id, r.rating, r.minutes,
+                    COALESCE(l.map, i.map) AS map, c.season, c.season_name, c.division
+               FROM sixes_rating r
+               LEFT JOIN sixes_league_log l ON l.log_id = r.log_id
+               LEFT JOIN log_index i ON i.log_id = r.log_id
+               LEFT JOIN match_context x ON x.log_id = r.log_id
+               LEFT JOIN etf2l_season_match m ON m.match_id = COALESCE(l.etf2l_match_id, x.etf2l_match_id, i.etf2l_match_id)
+               LEFT JOIN etf2l_competition c ON c.competition_id = m.competition_id AND c.format = 'sixes'
+              WHERE r.model_version = ?1 AND r.role = ?2 AND i.superseded_by IS NULL",
+        )
+        .bind(version)
+        .bind(role)
+        .fetch_all(self.pool())
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(|r| SixesDeepRow {
+                log_id: r.get("log_id"),
+                account_id: r.get::<i64, _>("account_id") as u32,
+                rating: r.get("rating"),
+                minutes: r.get("minutes"),
+                map: r.get("map"),
+                season: r.get("season"),
+                season_name: r.get("season_name"),
+                division: r.get("division"),
+            })
+            .collect())
+    }
+
     /// Every stored 6v6 log's logs.tf JSON, for the rating pass.
     pub async fn sixes_log_jsons(&self) -> Result<Vec<(i64, String)>> {
         Ok(sqlx::query_as(

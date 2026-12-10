@@ -650,6 +650,15 @@ export interface SixesProfile {
   seasons: Array<{ season: number; seasonName: string; division: string; teamId: number; team: string; won: number; drawn: number; lost: number }>;
 }
 
+/** A player's 6v6 numbers in depth, in one role (the parity pass). */
+export interface SixesDeep {
+  role: string;
+  /** Newest season first. */
+  seasons: Array<{ season: number; seasonName: string; division: string; games: number; rating: number; divisionRating: number | null; divisionGames: number }>;
+  /** Most played first. */
+  maps: Array<{ map: string; games: number; rating: number; leagueRating: number | null; leagueGames: number }>;
+}
+
 /** A 6v6 preview rating (the 6v6 plan, P6). */
 export interface SixesRatingRow {
   logId: number;
