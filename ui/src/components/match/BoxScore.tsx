@@ -1,4 +1,4 @@
-import { mainSixesRating } from "../../lib/sixesmatchups";
+import { mainSixesRating, sixesImpact } from "../../lib/sixesmatchups";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { RatingValue } from "../RatingValue";
 import { createPortal } from "react-dom";
@@ -171,8 +171,9 @@ export function BoxScore({ d, reading }: { d: MatchDetail; reading?: ReactNode }
   // its own; Flashy wanted it beside the rest of the numbers).
   const demo = useQuery({ queryKey: ["demostats", d.logId], queryFn: () => api.getDemoStats(d.logId) });
   const pings = demo.data?.pings;
-  // Impact from the server log, where there is one (the MVP research).
-  // Not on 6v6: it is measured with Highlander's round-win table (audit P2).
+  // Impact from the server log, where there is one (the MVP research). 6v6's
+  // is its rating's round-impact part, measured on 6v6's own round-win table
+  // (the parity pass), on the same scale.
   const sixes = d.format === "sixes";
   const impact = useQuery({ queryKey: ["match_impact", d.logId], queryFn: () => api.getMatchImpact(d.logId), enabled: !sixes });
   const sixesQ = useQuery({ queryKey: ["sixes_ratings", d.logId], queryFn: () => api.getSixesRatings({ logId: d.logId }), enabled: sixes, staleTime: 5 * 60_000 });
@@ -181,7 +182,14 @@ export function BoxScore({ d, reading }: { d: MatchDetail; reading?: ReactNode }
       ...d.flags,
       spawn: d.players.some((p) => (p.spawnDelayS ?? 0) > 0),
       ping: pings && pings.length > 0 ? new Map(pings.map((x) => [x.accountId, x])) : null,
-      impact: !sixes && impact.data && Object.keys(impact.data).length > 0 ? new Map(Object.entries(impact.data).map(([a, v]) => [Number(a), v])) : null,
+      impact: sixes
+        ? (() => {
+            const m = new Map(d.players.map((p) => [p.accountId, sixesImpact(mainSixesRating(sixesQ.data ?? [], p.accountId, p.timeS))] as const).filter((x): x is [number, number] => x[1] !== null));
+            return m.size > 0 ? m : null;
+          })()
+        : impact.data && Object.keys(impact.data).length > 0
+          ? new Map(Object.entries(impact.data).map(([a, v]) => [Number(a), v]))
+          : null,
       sixes: sixes ? new Map(d.players.map((p) => [p.accountId, mainSixesRating(sixesQ.data ?? [], p.accountId, p.timeS)?.rating ?? null] as const).filter((x): x is [number, number] => x[1] !== null)) : null,
     }),
     [d.flags, d.players, pings, impact.data, sixes, sixesQ.data],

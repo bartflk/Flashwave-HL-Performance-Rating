@@ -63,3 +63,16 @@ test("role matchups as Highlander's: raw numbers, head-to-head kills, swings add
   assert.ok(Math.abs(swings.reduce((t, x) => t + x, 0) - 0.4) < 1e-9, "the rows add up to the 0.40 gap");
   assert.equal(asMatchups(dd, rows, null, (c) => ({ label: c, unit: "" }))[0].m.headToHead, null, "no raw log, no head-to-head");
 });
+
+test("a 6v6 game's round impact on the rating's scale, from its percentile", async () => {
+  const { sixesImpact, probit } = await import("../src/lib/sixesmatchups.ts");
+  assert.ok(Math.abs(probit(0.5)) < 1e-9);
+  assert.ok(Math.abs(probit(0.8413447) - 1) < 1e-5, "one standard deviation");
+  const r = (pct: number | null): SixesRatingRow => ({ logId: 1, accountId: 1, role: "pocket", rating: 1, score: 50, minutes: 30, parts: JSON.stringify(pct === null ? [["dpm", 60, 1, 250]] : [["round_impact", pct, 0.5, 3.1], ["dpm", 60, 0.5, 250]]) });
+  assert.equal(sixesImpact(r(50)), 1);
+  assert.equal(sixesImpact(r(84.13447)), 1.25, "one standard deviation is 0.25");
+  assert.equal(sixesImpact(r(15.86553)), 0.75);
+  assert.equal(sixesImpact(r(100)), sixesImpact(r(99.5)), "the ends are held in");
+  assert.equal(sixesImpact(r(null)), null, "no server log, no impact");
+  assert.equal(sixesImpact(null), null);
+});
