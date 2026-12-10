@@ -201,7 +201,7 @@ function SixesCard() {
   );
 }
 
-/** Why a sync started by itself: new Highlander logs since the app was last open. */
+/** Why a sync started by itself: new logs, in a format you play, since the app was last open. */
 function NewLogsCard() {
   const n = useNewLogs();
   if (!n) return null;
@@ -214,7 +214,7 @@ function NewLogsCard() {
         </button>
       </div>
       <p className="dl-label">
-        {n.count === 1 ? t("1 new Highlander log") : t("{0} new Highlander logs", { "0": n.count })}
+        {n.count === 1 ? t("1 new log") : t("{0} new logs", { "0": n.count })}
         {n.since !== null && <> {t("since {0}", { "0": formatDate(n.since) })}</>}
       </p>
       <p className="dl-sub">{tx("Syncing them now, from {0}.", { "0": n.source })}</p>

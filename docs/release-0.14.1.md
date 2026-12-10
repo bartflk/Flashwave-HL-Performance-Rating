@@ -43,6 +43,10 @@ at its first start, with nothing to download.
   who played an off-class most of the match, a Sniper main, now shows his
   Sniper rating on the scoreboard, the 6v6 numbers, head to head and the
   match list instead of "–".
+- **New 6v6 games sync on their own**: when the app opens it looks for
+  games played since it was last open and syncs them, but it only counted
+  Highlander's. New 6v6 games now start that sync too (it counts every
+  format you play), and the card says "new logs".
 - **RGL divisions**: teams that dropped out no longer take a seed; the seeds
   are numbered over the teams still playing, and the free-agent slot comes
   last.
@@ -51,8 +55,9 @@ at its first start, with nothing to download.
 
 ## Thanks
 
-Everyone who reported the missing stats, and Icewind for drops.tf, where the
-older seasons' logs came from again.
+Everyone who reported the missing stats, Depruu for the 6v6 games that did
+not sync, and Icewind for drops.tf, where the older seasons' logs came from
+again.
 
 **SHA-256**
 

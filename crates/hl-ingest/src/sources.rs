@@ -383,11 +383,11 @@ impl Sources {
             .collect())
     }
 
-    /// The player's most recent logs, newest first: `(log id, Highlander)`.
-    /// logs.tf counts a log's players (16 to 22 is a Highlander match, with
-    /// its stand-ins and swaps); trends.tf, asked while logs.tf refuses us,
+    /// The player's most recent logs, newest first, each with its format
+    /// when it can be told: logs.tf counts a log's players
+    /// ([`format_by_players`]); trends.tf, asked while logs.tf refuses us,
     /// names the format.
-    pub async fn recent_logs(&self, steamid64: &str, limit: u32) -> Result<(Vec<(i64, bool)>, &'static str)> {
+    pub async fn recent_logs(&self, steamid64: &str, limit: u32) -> Result<(Vec<(i64, Option<hl_core::GameFormat>)>, &'static str)> {
         if !self.logstf_resting() {
             let limit = limit.to_string();
             let recent = url("https://logs.tf/api/v1/log", [("player", steamid64), ("limit", limit.as_str())]);
@@ -395,7 +395,7 @@ impl Sources {
                 Ok(body) => {
                     let v: Value = serde_json::from_str(&body).context("parsing logs.tf's recent logs")?;
                     let rows = v["logs"].as_array().into_iter().flatten();
-                    return Ok((rows.filter_map(|l| Some((l["id"].as_i64()?, l["players"].as_i64().is_some_and(|n| (16..=22).contains(&n))))).collect(), "logs.tf"));
+                    return Ok((rows.filter_map(|l| Some((l["id"].as_i64()?, l["players"].as_i64().and_then(format_by_players)))).collect(), "logs.tf"));
                 }
                 Err(e) => tracing::info!(error = %format!("{e:#}"), "logs.tf would not list recent logs; asking trends.tf"),
             }
@@ -405,7 +405,7 @@ impl Sources {
         let body = self.trends.get_text_interactive(&recent).await?;
         let v: Value = serde_json::from_str(&body).context("parsing trends.tf's recent logs")?;
         let rows = v["logs"].as_array().into_iter().flatten();
-        Ok((rows.filter_map(|l| Some((l["logid"].as_i64()?, l["format"].as_str() == Some("highlander")))).collect(), "trends.tf"))
+        Ok((rows.filter_map(|l| Some((l["logid"].as_i64()?, l["format"].as_str().and_then(hl_core::GameFormat::parse)))).collect(), "trends.tf"))
     }
 
     /// Seconds left of logs.tf's rest, if it is resting.
@@ -669,6 +669,18 @@ pub const DROPS: &str = "drops.tf";
 /// hour behind, and everything older comes from drops.tf.
 pub const LOGSTF_WINDOW_S: i64 = 3600;
 
+/// A log's format from how many players logs.tf counts in it: 16 to 22 is
+/// Highlander with its stand-ins and swaps, 12 to 14 is 6v6 with a sub or
+/// two. Prolander's 14 reads as 6v6 here: this only decides whether new
+/// logs are worth a sync, and a sync files each log by its classes.
+pub fn format_by_players(n: i64) -> Option<hl_core::GameFormat> {
+    match n {
+        16..=22 => Some(hl_core::GameFormat::Highlander),
+        12..=14 => Some(hl_core::GameFormat::Sixes),
+        _ => None,
+    }
+}
+
 /// Whether a log is new enough that drops.tf may not have it yet, so logs.tf
 /// may be asked. An unknown age is not.
 pub fn within_logstf_hour(played_at: Option<i64>) -> bool {
@@ -722,6 +734,23 @@ pub fn etf2l_hosts(now: i64) -> Vec<&'static str> {
 
 fn unix_now() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
+}
+
+#[cfg(test)]
+mod format_tests {
+    use super::format_by_players;
+    use hl_core::GameFormat;
+
+    #[test]
+    fn a_6v6_log_counts_as_new_logs_too() {
+        // Depruu, 10 Dec 2026: four 6v6 scrims never started a sync at
+        // startup, which counted Highlander logs only.
+        assert_eq!(format_by_players(12), Some(GameFormat::Sixes));
+        assert_eq!(format_by_players(13), Some(GameFormat::Sixes));
+        assert_eq!(format_by_players(18), Some(GameFormat::Highlander));
+        assert_eq!(format_by_players(8), None, "4v4");
+        assert_eq!(format_by_players(4), None, "Ultiduo");
+    }
 }
 
 #[cfg(test)]

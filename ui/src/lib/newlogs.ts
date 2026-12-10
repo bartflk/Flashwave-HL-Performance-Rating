@@ -5,7 +5,7 @@ import { startSync } from "./sync";
 
 /**
  * The look at startup (Flashy): one small request for your recent logs, and
- * a sync only when Highlander logs you are in are not stored yet -- the
+ * a sync only when logs you are in, in a format you play, are not stored yet -- the
  * matches played since the app was last open. Nothing happens, and nothing
  * shows, when there is nothing new.
  */
