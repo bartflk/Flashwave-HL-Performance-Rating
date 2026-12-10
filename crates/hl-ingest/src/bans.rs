@@ -19,6 +19,11 @@ const SETTING: &str = "etf2l_bans";
 pub const KEEP_S: i64 = 24 * 3600;
 /// ETF2L's "forever": an end at the 32-bit limit.
 const FOREVER: i64 = 4_294_967_295;
+/// A list read only in part (a later page failed) is tried again after this,
+/// not on every look: keeping last time's read time left it due at once, and
+/// the app asked ETF2L for every page each time a name was drawn (seen
+/// 10 Dec 2026, every ~16 s while ETF2L answered page 2 with a 500).
+pub const PARTIAL_RETRY_S: i64 = 3600;
 /// Pages read at the most: about 4,000 bans in all, active a fraction.
 const MAX_PAGES: i64 = 60;
 
@@ -97,18 +102,28 @@ pub async fn refresh(db: &hl_db::Db, sources: &Sources) -> Result<usize> {
         page += 1;
     }
     let before: Stored = db.get_setting(SETTING).await?.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+    let stored = merge(all, &before, partial, at);
+    db.set_setting(SETTING, &serde_json::to_string(&stored)?).await?;
+    tracing::info!(bans = stored.bans.len(), pages = page, partial, "ETF2L bans read");
+    Ok(stored.bans.len())
+}
+
+/// What to store after a read: everything read, and -- when a later page
+/// failed -- last time's bans for the pages not read, each ban once, due to
+/// be read again in [`PARTIAL_RETRY_S`] rather than at once.
+fn merge(mut read: Vec<Ban>, before: &Stored, partial: bool, at: i64) -> Stored {
     let fetched_at = if partial {
-        // The pages not read keep last time's bans, and the list stays due.
-        all.extend(before.bans.iter().cloned());
-        before.fetched_at
+        read.extend(before.bans.iter().cloned());
+        at - KEEP_S + PARTIAL_RETRY_S
     } else {
         at
     };
-    all.sort_by_key(|b| b.account_id);
-    all.dedup_by(|a, b| a.account_id == b.account_id && a.end == b.end);
-    db.set_setting(SETTING, &serde_json::to_string(&Stored { fetched_at, bans: all.clone() })?).await?;
-    tracing::info!(bans = all.len(), pages = page, partial, "ETF2L bans read");
-    Ok(all.len())
+    // One account can hold several bans: sorted by account alone, two
+    // copies of one ban could sit apart and both stay (the list grew by six
+    // on every partial read).
+    read.sort_by(|a, b| a.account_id.cmp(&b.account_id).then(a.end.cmp(&b.end)).then(a.start.cmp(&b.start)));
+    read.dedup_by(|a, b| a.account_id == b.account_id && a.end == b.end && a.start == b.start);
+    Stored { fetched_at, bans: read }
 }
 
 /// The bans still active now, and whether the list is due to be read again.
@@ -137,5 +152,26 @@ mod tests {
         assert_eq!(bans.len(), 2, "{bans:?}");
         assert_eq!((bans[0].account_id, bans[0].end, bans[0].reason.as_deref()), (896222182, None, Some("Cheating")), "permanent");
         assert_eq!((bans[1].account_id, bans[1].end, bans[1].reason.as_deref()), (1, Some(5000), Some("Toxicity")));
+    }
+
+    fn ban(account_id: u32, start: i64, end: Option<i64>) -> Ban {
+        Ban { account_id, start: Some(start), end, reason: None }
+    }
+
+    #[test]
+    fn a_partial_read_neither_grows_the_list_nor_asks_again_at_once() {
+        // Account 7 holds two bans; page 1 read both again, page 2 failed.
+        let before = Stored { fetched_at: 0, bans: vec![ban(7, 10, Some(500)), ban(7, 20, None), ban(9, 30, Some(900))] };
+        let read = vec![ban(7, 20, None), ban(7, 10, Some(500))];
+        let mut stored = merge(read.clone(), &before, true, 100_000);
+        assert_eq!(stored.bans.len(), 3, "each ban once: {:?}", stored.bans);
+        for _ in 0..5 {
+            stored = merge(read.clone(), &stored, true, 100_000);
+        }
+        assert_eq!(stored.bans.len(), 3, "read again and again, still three");
+        assert_eq!(stored.fetched_at, 100_000 - KEEP_S + PARTIAL_RETRY_S, "due again in an hour, not now");
+        assert!(100_000 - stored.fetched_at <= KEEP_S, "not stale straight away");
+        let full = merge(read, &before, false, 100_000);
+        assert_eq!((full.bans.len(), full.fetched_at), (2, 100_000), "a full read replaces the list");
     }
 }

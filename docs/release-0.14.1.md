@@ -34,7 +34,8 @@ at its first start, with nothing to download.
   new installs and updated ones alike. The league download now fetches
   officials it has picked but not downloaded before it looks for new ones.
 - **ETF2L bans**: when ETF2L's ban list failed part-way, no Banned tag showed
-  at all. The pages that were read are kept.
+  at all. The pages that were read are kept, and the rest is tried again an
+  hour later.
 - **6v6 after an update**: a new 6v6 model left the 6v6 profile empty until
   the next sync. The app now rates 6v6 at startup, as it does Highlander.
 - **6v6 ratings missing on some players**: a team with only one Soldier
