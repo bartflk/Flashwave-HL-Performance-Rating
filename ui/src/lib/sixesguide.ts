@@ -66,6 +66,10 @@ export function sixesComponent(key: string): SixesComponentText {
       return c(t("Übers against theirs"), t("more than theirs"), "medic", t("Your Übers minus the other Medic's."));
     case "deaths_vs":
       return c(t("Deaths against theirs"), t("more than theirs"), "medic", t("Your deaths minus the other Medic's."));
+    case "drops_vs":
+      return c(t("Drops against theirs"), t("more than theirs"), "medic", t("Your Übers lost to a death with the charge full, minus the other Medic's."));
+    case "airshots":
+      return c(t("Airshots"), per10, "fragging", t("Enemies hit while in the air."));
     case "adv_lost":
       return c(t("Advantages lost"), t("per game"), "medic", t("Times your Über advantage over the other Medic was lost, as logs.tf counts it."));
     case "traps":

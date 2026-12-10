@@ -41,3 +41,25 @@ test("a Sniper main shows his Sniper rating; a short off-class stint never stand
   assert.equal(mainSixesRating(rows, 2, 30 * 60)?.rating, 1.1, "the main role wins over a stint");
   assert.equal(mainSixesRating(rows, 3, 30 * 60), null, "two minutes of Heavy is not a game's rating");
 });
+
+test("role matchups as Highlander's: raw numbers, head-to-head kills, swings adding up to the gap", async () => {
+  const { asMatchups } = await import("../src/lib/sixesmatchups.ts");
+  // Two parts: kills 60% and deaths 40%; [component, percentile, share, raw].
+  const parts = (k: number, dd: number) => JSON.stringify([["impact_kills", k, 0.6, 7.5], ["deaths", dd, 0.4, 4.2]]);
+  const rate = (accountId: number, rating: number, p: string): SixesRatingRow => ({ logId: 1, accountId, role: "medic", rating, score: 0, minutes: 30, parts: p });
+  const ratings = [rate(1, 1.3, parts(80, 60)), rate(11, 0.9, parts(40, 40))];
+  const dd = { ...d, players: d.players.map((p) => ({ ...p, kills: p.accountId, deaths: 2, assists: 3, dmg: 100 })) } as unknown as MatchDetail;
+  const rows = roleRows(dd, roles, ratings);
+  const kills = [{ killer: 1, victim: 11 }, { killer: 1, victim: 11 }, { killer: 11, victim: 1 }, { killer: 2, victim: 11 }];
+  const out = asMatchups(dd, rows, kills, (c) => ({ label: c, unit: "u" }));
+  const medic = out.find((x) => x.m.class === "medic")!;
+  assert.deepEqual(medic.m.headToHead, [2, 1], "only the two Medics' kills on each other");
+  assert.equal(medic.m.left?.rating?.parts[0].raw, 7.5, "the raw number is kept");
+  assert.equal(medic.m.left?.kills, 1, "kills from the scoreboard");
+  const swings = medic.m.left!.rating!.parts.map((a, i) => {
+    const b = medic.m.right!.rating!.parts[i];
+    return (a.weight * a.percentile - b.weight * b.percentile) * medic.perPct;
+  });
+  assert.ok(Math.abs(swings.reduce((t, x) => t + x, 0) - 0.4) < 1e-9, "the rows add up to the 0.40 gap");
+  assert.equal(asMatchups(dd, rows, null, (c) => ({ label: c, unit: "" }))[0].m.headToHead, null, "no raw log, no head-to-head");
+});

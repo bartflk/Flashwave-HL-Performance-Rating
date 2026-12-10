@@ -104,7 +104,18 @@ export function Matchups({ d }: { d: MatchDetail }) {
   );
 }
 
-function MatchupRow(props: {
+/** What a 6v6 role matchup puts in place of a class's (ivg, 18 Nov 2026:
+ *  "adapt 6s class matchups to match hl"): the role's name and icon, its
+ *  parts' own explanations, and what the percentiles are against. */
+export interface RowUnit {
+  icon: string;
+  label: string;
+  title?: string;
+  tip?: (component: string, label: string, weight: number) => React.ReactNode;
+  hint?: string;
+}
+
+export function MatchupRow(props: {
   m: Matchup;
   left: Team;
   right: Team;
@@ -114,8 +125,9 @@ function MatchupRow(props: {
   onToggle: () => void;
   divisions: MatchDivisions | undefined;
   onName: (side: Side, cls: string) => (e: React.MouseEvent<HTMLElement> | React.KeyboardEvent<HTMLElement>) => void;
+  unit?: RowUnit;
 }) {
-  const { m, left, right, maxGap, perPct, open, onToggle, divisions, onName } = props;
+  const { m, left, right, maxGap, perPct, open, onToggle, divisions, onName, unit } = props;
   const pct = m.diff === null ? 0 : Math.min(50, (Math.abs(m.diff) / maxGap) * 50);
   const leftWins = m.winner === "left";
   const rightWins = m.winner === "right";
@@ -128,13 +140,13 @@ function MatchupRow(props: {
   return (
     <>
       <button className={classes.join(" ")} onClick={onToggle} aria-expanded={open}>
-        <span className="mu-class">
-          <ClassIcon cls={m.class} size={22} />
-          {classLabel(m.class)}
+        <span className="mu-class" title={unit?.title}>
+          <ClassIcon cls={unit?.icon ?? m.class} size={22} />
+          {unit?.label ?? classLabel(m.class)}
           {m.involvesMe && <span className="you-tag">{t("you")}</span>}
         </span>
 
-        <SideCell side={m.left} align="left" winning={leftWins} divisions={divisions} onName={m.left ? onName(m.left, m.class) : undefined} />
+        <SideCell side={m.left} align="left" winning={leftWins} divisions={divisions} onName={m.left ? onName(m.left, unit?.icon ?? m.class) : undefined} />
 
         <span className="mu-center">
           <span className="bar">
@@ -159,7 +171,7 @@ function MatchupRow(props: {
           </span>
         </span>
 
-        <SideCell side={m.right} align="right" winning={rightWins} divisions={divisions} onName={m.right ? onName(m.right, m.class) : undefined} />
+        <SideCell side={m.right} align="right" winning={rightWins} divisions={divisions} onName={m.right ? onName(m.right, unit?.icon ?? m.class) : undefined} />
 
         <span className="mu-tag">
           {m.decisive ? (
@@ -170,7 +182,7 @@ function MatchupRow(props: {
         </span>
       </button>
 
-      {open && <Breakdown m={m} left={left} right={right} perPct={perPct} />}
+      {open && <Breakdown m={m} left={left} right={right} perPct={perPct} unit={unit} />}
     </>
   );
 }
@@ -214,7 +226,7 @@ function SideCell({
  *  where it sits among the players you face. Weights sum to one, so each
  *  row's swing — the percentile gap, weighted, in rating points — adds up to
  *  the gap between the two ratings. */
-function Breakdown({ m, left, right, perPct }: { m: Matchup; left: Team; right: Team; perPct: number }) {
+function Breakdown({ m, left, right, perPct, unit }: { m: Matchup; left: Team; right: Team; perPct: number; unit?: RowUnit }) {
   const lr = m.left?.rating ?? null;
   const rr = m.right?.rating ?? null;
   const find = (parts: Part[] | undefined, key: string) => parts?.find((p) => p.component === key);
@@ -232,7 +244,10 @@ function Breakdown({ m, left, right, perPct }: { m: Matchup; left: Team; right: 
     .map((p) => {
       const a = find(lr?.parts, p.component) ?? null;
       const b = find(rr?.parts, p.component) ?? null;
-      const swing = a && b ? p.weight * (a.percentile - b.percentile) * perPct : null;
+      // Each side's own weight: a 6v6 part one side has no measure of
+      // leaves the other parts' shares a little larger (they are equal
+      // within a Highlander class).
+      const swing = a && b ? (a.weight * a.percentile - b.weight * b.percentile) * perPct : null;
       return { p, a, b, swing };
     });
 
@@ -282,7 +297,7 @@ function Breakdown({ m, left, right, perPct }: { m: Matchup; left: Team; right: 
               <Bar part={a} team={lc} align="left" better={!!a && (!b || a.percentile >= b.percentile)} />
               <span className="bd-label">
                 <span className="bd-name">
-                  <ComponentTip component={p.component} label={t(p.label)} weight={p.weight} />
+                  {unit?.tip ? unit.tip(p.component, p.label, p.weight) : <ComponentTip component={p.component} label={t(p.label)} weight={p.weight} />}
                 </span>
                 <span className="bd-meta">
                   {t(p.unit)} · {Math.round(p.weight * 100)}%
@@ -303,7 +318,7 @@ function Breakdown({ m, left, right, perPct }: { m: Matchup; left: Team; right: 
           ))}
         </div>
       </div>
-      <p className="hint bd-hint">{t("Percentile against the players on this class in your matches; deaths flipped so longer is better.")}</p>
+      <p className="hint bd-hint">{unit?.hint ?? t("Percentile against the players on this class in your matches; deaths flipped so longer is better.")}</p>
     </div>
   );
 }
@@ -340,6 +355,8 @@ function Bar(props: { part: Part | null; team: string; align: "left" | "right"; 
 }
 
 function fmtRaw(p: Part): string {
+  // A 6v6 rating stored before its raw numbers were kept has none.
+  if (!Number.isFinite(p.raw)) return "—";
   if (p.unit.startsWith("%")) return `${p.raw.toFixed(0)}%`;
   if (p.component === "heal" || p.component === "dpm") return p.raw.toFixed(0);
   return p.raw.toFixed(2);
