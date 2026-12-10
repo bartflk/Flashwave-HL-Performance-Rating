@@ -374,7 +374,8 @@ const realApi = {
   getMatchRoles: (logId: number) => invoke<StoredRole[]>("get_match_roles", { logId }),
   getMatchStints: (logId: number) => invoke<Stint[]>("get_match_stints", { logId }),
   getSixesMatchStats: (logId: number) => invoke<SixesMatchStats | null>("get_sixes_match_stats", { logId }),
-  getSixesProfile: () => invoke<SixesProfile>("get_sixes_profile"),
+  /** The owner's 6v6 seasons, medals and officials; anyone's with `account`. */
+  getSixesProfile: (account: number | null = null) => invoke<SixesProfile>("get_sixes_profile", { account }),
   getSixesSample: () => invoke<SixesSampleStatus>("get_sixes_sample"),
   getSixesBoard: (role: string) => invoke<SixesBoardRow[]>("get_sixes_board", { role }),
   setOwnRole: (logId: number, role: string | null) => invoke<StoredRole[]>("set_own_role", { logId, role }),

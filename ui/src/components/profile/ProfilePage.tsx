@@ -20,7 +20,7 @@ import {
 import { Achievements, DivisionBadge, type HeaderFormat, PlayerHeader, RecentOfficials, RosterChip, SeasonsTable, TeamAvatar, TournamentsTable, TeamStays, TrendsCareer } from "../players/PlayerProfile";
 import { Etf2lMark } from "../Etf2lMark";
 import { LogsTfCareer } from "../players/LogsTfCareer";
-import { openLeagueMatch } from "../../lib/goto";
+import { openLeagueMatch, openSixesMatch } from "../../lib/goto";
 import "../players/players.css";
 import { PlayerStatsCard } from "../players/PlayerStats";
 import { TeammatesPanel } from "./TeammatesPanel";
@@ -98,8 +98,10 @@ export function ProfilePage({
   const me = other ? theirs : own;
   const ownAccount = other ? null : steamid ? accountOf(steamid) : null;
   // Your own 6v6 page: the header's team and medals are your 6v6 ones.
-  const sixesOwn = useQuery({ queryKey: ["sixes_profile"], queryFn: api.getSixesProfile, enabled: sixes && !other }).data;
-  const sixesHeader: HeaderFormat | null = sixes && !other && sixesOwn ? headerOf(sixesOwn, q.data?.classes[0]?.[0] ?? null) : null;
+  // Someone else's 6v6 page too (the parity pass): its header showed their
+  // Highlander team and medals.
+  const sixesOwn = useQuery({ queryKey: ["sixes_profile", other ? accountId : null], queryFn: () => api.getSixesProfile(other ? accountId : null), enabled: sixes }).data;
+  const sixesHeader: HeaderFormat | null = sixes && sixesOwn ? headerOf(sixesOwn, q.data?.classes[0]?.[0] ?? null) : null;
 
   if (q.isPending) return <div className="profile-page"><Loading>{t("Loading profile…")}</Loading></div>;
   if (q.isError) return <div className="profile-page"><ApiError error={q.error} /></div>;
@@ -245,13 +247,102 @@ export function ProfilePage({
       {tab === "depth" && ownAccount !== null && !sixes && <DeepPanels accountId={ownAccount} />}
       {tab === "depth" && sixes && active && <SixesDeepPanel role={active} account={other ? accountId : null} />}
 
-      {tab === "career" && me && <Career me={me} />}
+      {tab === "career" && me && (sixes ? <SixesCareer me={me} s={sixesOwn ?? null} /> : <Career me={me} />)}
 
       {tab === "teammates" && (
         <section className="panel">
           <TeammatesPanel sixes={sixes} />
         </section>
       )}
+    </div>
+  );
+}
+
+/**
+ * Career in 6v6 (the parity pass): the 6v6 officials, seasons, medals and
+ * best games, where Highlander's Career showed Highlander's -- the 6v6
+ * page's Career had shown the Highlander officials and medals.
+ */
+function SixesCareer({ me, s }: { me: PlayerProfile; s: SixesProfile | null }) {
+  if (!s) return <div className="panel"><Loading>{t("Loading…")}</Loading></div>;
+  const tier = (division: string) => Math.floor(tierOf(division));
+  const sixesTeams = me.etf2lTeams.filter((r) => (r.kind ?? "").toLowerCase().includes("6v6"));
+  return (
+    <div className="pf-grid">
+      <div className="pf-main">
+        <section className="panel">
+          <header className="pf-card-head">
+            <h2>
+              <Etf2lMark size={14} /> {t("Matches played")}
+            </h2>
+            <span className="muted">{tx("{0} officials", { "0": s.officials.length })}</span>
+          </header>
+          <OfficialsByCompetition officials={s.officials} onOpen={openSixesMatch} empty={t("No ETF2L 6v6 official in the seasons read.")} />
+        </section>
+        <section className="panel">
+          <h2>{t("Teams by season")}</h2>
+          {s.seasons.length === 0 ? (
+            <p className="hint">{t("No ETF2L 6v6 season read yet.")}</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="match-table">
+                <thead>
+                  <tr>
+                    <th>{t("Season")}</th>
+                    <th>{t("Division")}</th>
+                    <th>{t("Team")}</th>
+                    <th className="num" title={t("Matches won, drawn and lost")}>{t("W–D–L")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.seasons.map((l) => (
+                    <tr key={`${l.season}-${l.division}-${l.teamId}`}>
+                      <td className="nowrap">{l.seasonName || tx("Season {0}", { "0": l.season })}</td>
+                      <td>
+                        <DivisionBadge d={{ name: l.division, tier: tier(l.division) }} />
+                      </td>
+                      <td>{l.team}</td>
+                      <td className="num">
+                        <span className="team-won">{l.won}</span>–<span className="muted">{l.drawn}</span>–<span className="team-lost">{l.lost}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+      <aside className="pf-side">
+        {sixesTeams.length > 0 && (
+          <section className="panel pf-card">
+            <h2>{t("Registered teams")}</h2>
+            <div className="pf-rosters">
+              {sixesTeams.map((r) => (
+                <RosterChip key={r.id} r={r} />
+              ))}
+            </div>
+          </section>
+        )}
+        <section className="panel pf-card">
+          <h2>{tx("Medals ({0})", { "0": s.medals.length })}</h2>
+          {s.medals.length === 0 ? (
+            <p className="hint">{t("No top-three finish in the 6v6 seasons read.")}</p>
+          ) : (
+            <ul className="pf-sx-medals">
+              {s.medals.map((m) => (
+                <li key={`${m.season}-${m.teamId}-${m.division}`}>
+                  <span className={`pf-sx-place ${m.place === 1 ? "pp-gold" : m.place === 2 ? "pp-silver" : "pp-bronze"}`}>{m.place === 1 ? t("1st") : m.place === 2 ? t("2nd") : t("3rd")}</span>
+                  <DivisionBadge d={{ name: m.division, tier: tier(m.division) }} />
+                  <span className="pf-sx-medal-what">
+                    {m.team} <span className="muted">· {m.seasonName || tx("Season {0}", { "0": m.season })}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </aside>
     </div>
   );
 }
@@ -796,14 +887,14 @@ function Career({ me }: { me: PlayerProfile }) {
 
 /** Every official, grouped by competition as etf2l.org's "Matches played":
  *  the newest competition open, the rest folded with their record. */
-function OfficialsByCompetition({ officials }: { officials: Official[] }) {
+function OfficialsByCompetition({ officials, onOpen = openLeagueMatch, empty }: { officials: Official[]; onOpen?: (matchId: number) => void; empty?: string }) {
   const groups: Array<{ name: string; rows: Official[] }> = [];
   for (const o of officials) {
     const g = groups.find((x) => x.name === o.competition);
     if (g) g.rows.push(o);
     else groups.push({ name: o.competition, rows: [o] });
   }
-  if (groups.length === 0) return <p className="hint">{t("No ETF2L official in the seasons read.")}</p>;
+  if (groups.length === 0) return <p className="hint">{empty ?? t("No ETF2L official in the seasons read.")}</p>;
   return (
     <div className="pf-comps">
       {groups.map((g, i) => {
@@ -826,7 +917,7 @@ function OfficialsByCompetition({ officials }: { officials: Official[] }) {
             <ul className="pf-comp-rows">
               {g.rows.map((o) => (
                 <li key={o.matchId}>
-                  <button className={o.won === true ? "won" : o.won === false ? "lost" : undefined} onClick={() => openLeagueMatch(o.matchId)} title={t("Open the match and its logs")}>
+                  <button className={o.won === true ? "won" : o.won === false ? "lost" : undefined} onClick={() => onOpen(o.matchId)} title={t("Open the match and its logs")}>
                     <span className="muted pf-when">{o.time ? formatDate(o.time, true) : "–"}</span>
                     <span className="muted pf-round">{o.round ?? ""}</span>
                     <span className="pf-teams">

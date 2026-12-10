@@ -16,7 +16,7 @@ import { mapMode } from "../../lib/gameformat";
  * kept for half an hour. Opens on the week still being played; every
  * division at once, or one.
  */
-export function SixesMatches({ onTeam }: { onTeam: (id: number) => void }) {
+export function SixesMatches({ onTeam, onMatch }: { onTeam: (id: number) => void; onMatch: (id: number) => void }) {
   const q = useQuery({ queryKey: ["sixes_matches"], queryFn: api.getSixesMatches, staleTime: 30 * 60_000, retry: false });
   const all = useMemo(() => q.data?.matches ?? [], [q.data]);
   const weeks = useMemo(() => [...new Set(all.map((m) => m.week).filter((w): w is number => w !== null))].sort((a, b) => a - b), [all]);
@@ -85,7 +85,7 @@ export function SixesMatches({ onTeam }: { onTeam: (id: number) => void }) {
               </div>
               <ul className="sx-fixtures">
                 {rows.map((m) => (
-                  <Fixture key={m.id} m={m} onTeam={onTeam} />
+                  <Fixture key={m.id} m={m} onTeam={onTeam} onMatch={onMatch} />
                 ))}
               </ul>
             </section>
@@ -96,7 +96,7 @@ export function SixesMatches({ onTeam }: { onTeam: (id: number) => void }) {
   );
 }
 
-function Fixture({ m, onTeam }: { m: SixesMatch; onTeam: (id: number) => void }) {
+function Fixture({ m, onTeam, onMatch }: { m: SixesMatch; onTeam: (id: number) => void; onMatch: (id: number) => void }) {
   const won = m.played && m.r1 !== null && m.r2 !== null && m.r1 !== m.r2 ? (m.r1 > m.r2 ? 1 : 2) : 0;
   const team = (side: 1 | 2) => {
     const c = side === 1 ? m.clan1 : m.clan2;
@@ -112,7 +112,8 @@ function Fixture({ m, onTeam }: { m: SixesMatch; onTeam: (id: number) => void })
     <li className="sx-fx">
       <span className="sx-fx-when muted">{m.time ? formatDate(m.time) : t("Unscheduled")}</span>
       {team(1)}
-      <a className="sx-fx-score" href={`https://etf2l.org/matches/${m.id}/`} target="_blank" rel="noreferrer" title={t("Open on ETF2L")}>
+      {/* The official's own page in the app, as Highlander's (the parity pass); etf2l.org is linked from it. */}
+      <button className="sx-fx-score" onClick={() => onMatch(m.id)} title={t("Open the match")}>
         {m.played && m.r1 !== null && m.r2 !== null ? (
           <>
             {m.r1}–{m.r2}
@@ -121,7 +122,7 @@ function Fixture({ m, onTeam }: { m: SixesMatch; onTeam: (id: number) => void })
         ) : (
           <span className="muted">{t("vs")}</span>
         )}
-      </a>
+      </button>
       {team(2)}
       <span className="sx-fx-maps">
         {m.maps.map((x) => (

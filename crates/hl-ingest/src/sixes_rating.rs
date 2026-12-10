@@ -827,6 +827,37 @@ pub struct SixesProfile {
     pub best: Vec<BestGame>,
     /// Newest season first.
     pub seasons: Vec<SeasonLine>,
+    /// Every 6v6 official they played, newest first: the 6v6 Career's
+    /// "Matches played" (the parity pass), shaped as Highlander's.
+    pub officials: Vec<SixesOfficial>,
+}
+
+/// A team on one side of a 6v6 official.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct OfficialTeam {
+    pub id: i64,
+    pub name: String,
+    pub avatar: Option<String>,
+}
+
+/// One 6v6 official a player played, as Highlander's profile lists its own.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct SixesOfficial {
+    pub match_id: i64,
+    pub time: Option<i64>,
+    pub season: i64,
+    pub competition: String,
+    pub division: String,
+    pub tier: Option<i64>,
+    pub stage: String,
+    pub round: Option<String>,
+    pub team: OfficialTeam,
+    pub opponent: OfficialTeam,
+    pub score_for: Option<i64>,
+    pub score_against: Option<i64>,
+    pub won: Option<bool>,
 }
 
 /// A 6v6 season's place in the top three, by one of the owner's teams.
@@ -1054,9 +1085,35 @@ pub async fn profile(db: &hl_db::Db, me: u32) -> Result<SixesProfile> {
         .into_iter()
         .filter_map(|o| o.roster.get(&me).map(|t| (o.match_id, *t)))
         .collect();
+    let comps = db.competitions(hl_core::GameFormat::Sixes).await?;
+    let season_name = |s: i64| comps.iter().find(|c| c.season == s).map(|c| c.season_name.clone()).unwrap_or_default();
     let mut lines: BTreeMap<(i64, String, i64, String), (u32, u32, u32)> = BTreeMap::new();
+    let mut officials = Vec::new();
     for m in db.season_matches(None, None, hl_core::GameFormat::Sixes).await? {
         let Some(&team) = mine.get(&m.match_id) else { continue };
+        let ours = team == m.clan1_id;
+        let side = |id: i64, name: &str| OfficialTeam { id, name: name.to_string(), avatar: None };
+        let (us, them) = if ours { (side(m.clan1_id, &m.clan1_name), side(m.clan2_id, &m.clan2_name)) } else { (side(m.clan2_id, &m.clan2_name), side(m.clan1_id, &m.clan1_name)) };
+        let (score_for, score_against) = if ours { (m.r1, m.r2) } else { (m.r2, m.r1) };
+        let name = season_name(m.season);
+        officials.push(SixesOfficial {
+            match_id: m.match_id,
+            time: m.time,
+            season: m.season,
+            competition: if name.is_empty() { format!("Season {}: {}", m.season, m.division) } else { format!("{name}: {}", m.division) },
+            division: m.division.clone(),
+            tier: m.tier,
+            stage: m.stage.clone(),
+            round: m.round.clone(),
+            team: us,
+            opponent: them,
+            score_for,
+            score_against,
+            won: match (score_for, score_against) {
+                (Some(a), Some(b)) if a != b => Some(a > b),
+                _ => None,
+            },
+        });
         let (Some(r1), Some(r2)) = (m.r1, m.r2) else { continue };
         if r1 + r2 == 0 && !m.default_win {
             continue;
@@ -1069,8 +1126,7 @@ pub async fn profile(db: &hl_db::Db, me: u32) -> Result<SixesProfile> {
             std::cmp::Ordering::Less => e.2 += 1,
         }
     }
-    let comps = db.competitions(hl_core::GameFormat::Sixes).await?;
-    let season_name = |s: i64| comps.iter().find(|c| c.season == s).map(|c| c.season_name.clone()).unwrap_or_default();
+    officials.sort_by(|a, b| b.time.cmp(&a.time).then(b.match_id.cmp(&a.match_id)));
     let mut seasons: Vec<SeasonLine> = lines
         .into_iter()
         .map(|((season, division, team_id, team), (won, drawn, lost))| SeasonLine { season, season_name: season_name(season), division, team_id, team, won, drawn, lost })
@@ -1093,7 +1149,7 @@ pub async fn profile(db: &hl_db::Db, me: u32) -> Result<SixesProfile> {
     }
     medals.sort_by(|a, b| b.season.cmp(&a.season).then(a.place.cmp(&b.place)));
     medals.dedup_by(|a, b| a.season == b.season && a.team_id == b.team_id && a.division == b.division);
-    Ok(SixesProfile { medals, best, seasons })
+    Ok(SixesProfile { medals, best, seasons, officials })
 }
 
 #[cfg(test)]

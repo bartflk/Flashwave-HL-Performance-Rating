@@ -784,6 +784,17 @@ impl Db {
         Ok(row.as_ref().map(result_row))
     }
 
+    /// An official's format as its competition has it: "sixes" or
+    /// "highlander"; `None` for one not read.
+    pub async fn league_match_format(&self, match_id: i64) -> Result<Option<String>> {
+        Ok(sqlx::query_scalar(
+            "SELECT c.format FROM etf2l_season_match m JOIN etf2l_competition c ON c.competition_id = m.competition_id WHERE m.match_id = ?1",
+        )
+        .bind(match_id)
+        .fetch_optional(self.pool())
+        .await?)
+    }
+
     /// An official's maps in the order played.
     pub async fn league_match_maps(&self, match_id: i64) -> Result<Vec<MatchMap>> {
         let rows = sqlx::query("SELECT map, clan1, clan2, golden_cap FROM etf2l_season_map WHERE match_id = ?1 ORDER BY match_order")
@@ -839,6 +850,9 @@ impl Db {
              UNION
              SELECT l.log_id, l.map, EXISTS (SELECT 1 FROM match m WHERE m.log_id = l.log_id), l.played_at FROM league_log l
               WHERE l.etf2l_match_id = ?1 AND l.log_id NOT IN (SELECT log_id FROM match_context WHERE etf2l_match_id = ?1)
+             UNION
+             SELECT s.log_id, s.map, EXISTS (SELECT 1 FROM match m WHERE m.log_id = s.log_id), s.played_at FROM sixes_league_log s
+              WHERE s.etf2l_match_id = ?1 AND s.log_id NOT IN (SELECT log_id FROM match_context WHERE etf2l_match_id = ?1)
              ORDER BY at",
         )
         .bind(match_id)

@@ -1,4 +1,7 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { onOpenSixesMatch, takePendingSixesMatch } from "../../lib/goto";
+import { LeagueMatchPage } from "../etf2l/Matches";
+import { ProfilePage } from "../profile/ProfilePage";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import type { SixesDivision, SixesRow } from "../../api/types";
@@ -29,7 +32,7 @@ import type { RecruitPost } from "../../api/types";
  * since Season 53, with the map pool and the match rules that make 6v6's
  * tables read differently from Highlander's (two maps a week, 5CP maps that
  * can be drawn, golden caps); its matches by week, its teams, ETF2L's 6v6
- * news and recruitment. What is still to come is listed in the rail.
+ * news and recruitment. Officials open as their own pages, and players as their 6v6 profiles.
  */
 export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => void }) {
   const q = useQuery({ queryKey: ["sixes_season"], queryFn: api.getSixesSeason, staleTime: 30 * 60_000, retry: false });
@@ -47,11 +50,30 @@ export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => voi
   const [teamId, setTeamIdRaw] = useState<number | null>(null);
   const [postId, setPostId] = useState<number | null>(null);
   const [recruit, setRecruit] = useState<{ p: RecruitPost; kind: Kind } | null>(null);
-  const setTeamId = (id: number | null) => {
-    setTeamIdRaw(id);
+  // An official's page, or a player's 6v6 profile, over the section (the
+  // parity pass: Highlander's ETF2L tab opens both).
+  const [matchId, setMatchIdRaw] = useState<number | null>(() => takePendingSixesMatch());
+  const [playerId, setPlayerIdRaw] = useState<number | null>(null);
+  const clear = () => {
+    setTeamIdRaw(null);
     setPostId(null);
     setRecruit(null);
+    setMatchIdRaw(null);
+    setPlayerIdRaw(null);
   };
+  const setTeamId = (id: number | null) => {
+    clear();
+    setTeamIdRaw(id);
+  };
+  const setMatchId = (id: number | null) => {
+    clear();
+    setMatchIdRaw(id);
+  };
+  const setPlayerId = (id: number | null) => {
+    clear();
+    setPlayerIdRaw(id);
+  };
+  useEffect(() => onOpenSixesMatch((id) => setMatchId(id)), []);
   const open = (sec: Section) => {
     setSection(sec);
     setTeamId(null);
@@ -80,9 +102,6 @@ export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => voi
             {tab("recruitment", t("Recruitment"))}
           </nav>
         </div>
-        <span className="sx-proto" data-fit="" title={t("6v6 is in preview: it ships once its rating is ready")}>
-          {t("Preview")}
-        </span>
       </LeagueHead>
 
       {q.error ? (
@@ -91,6 +110,20 @@ export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => voi
         <Loading>{t("Reading ETF2L's 6v6 season…")}</Loading>
       ) : !s ? (
         <p className="hint">{t("ETF2L lists no 6v6 season.")}</p>
+      ) : playerId !== null ? (
+        <div className="sx-team-page">
+          <button className="linkish sx-back" onClick={() => setPlayerId(null)}>
+            {t("‹ Back")}
+          </button>
+          <ProfilePage key={playerId} format="6s" accountId={playerId} steamid={null} onOpenMatch={onOpenMatch} />
+        </div>
+      ) : matchId !== null ? (
+        <div className="sx-team-page">
+          <button className="linkish sx-back" onClick={() => setMatchId(null)}>
+            {t("‹ Back")}
+          </button>
+          <LeagueMatchPage key={matchId} matchId={matchId} onTeam={setTeamId} onOpenLog={onOpenMatch} sixes onPlayer={setPlayerId} />
+        </div>
       ) : section === "players" && teamId === null ? (
         // Full width, as Highlander's Players tab: a player's page is the profile.
         <SixesPlayers onOpenMatch={onOpenMatch} />
@@ -135,7 +168,7 @@ export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => voi
             ) : section === "matches" ? (
               <>
                 <h2 className="ts-section">{tx("{0}: matches", { "0": s.name })}</h2>
-                <SixesMatches onTeam={setTeamId} />
+                <SixesMatches onTeam={setTeamId} onMatch={setMatchId} />
               </>
             ) : (
             <>
@@ -210,22 +243,6 @@ export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => voi
             </section>
 
             <SixesSample />
-
-            <section className="panel e2-panel">
-              <div className="e2-panel-head">
-                <h2>{t("Coming in 6v6")}</h2>
-              </div>
-              <ul className="sx-rules">
-                <li>
-                  <strong>{t("The 6v6 rating")}</strong>
-                  <span className="muted">{t("Fitted on every ETF2L 6v6 official, with round impact. Until then, your preview ratings by role are on the Profile tab in 6v6.")}</span>
-                </li>
-                <li>
-                  <strong>{t("The rest of this tab")}</strong>
-                  <span className="muted">{t("6v6 player pages with seasons and teams, from the 6v6 league sample.")}</span>
-                </li>
-              </ul>
-            </section>
           </aside>
         </div>
       )}

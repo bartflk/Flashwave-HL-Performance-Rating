@@ -731,6 +731,11 @@
 .pf-side .pp-matches .pp-go { display: none; }
 
 .pf-rosters { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+/* The 6v6 Career's medals (the parity pass): place, division, team and season on one row. */
+.pf-sx-medals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pf-sx-medals li { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: var(--fs-small); }
+.pf-sx-place { flex: none; min-width: 38px; text-align: center; padding: 1px 6px; border: 1px solid var(--medal); border-radius: 4px; color: var(--medal); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-sx-medal-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Matches played, by competition (etf2l.org's list). */
 .pf-comps { display: flex; flex-direction: column; gap: 6px; }

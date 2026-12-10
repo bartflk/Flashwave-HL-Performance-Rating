@@ -1707,6 +1707,12 @@ export const mockApi: Api = {
         { season: 53, seasonName: "Autumn 2026", division: "Division 3", teamId: 3, team: "DD14", won: 3, drawn: 1, lost: 1 },
         { season: 52, seasonName: "Summer 2026", division: "Division 3", teamId: 3, team: "DD14", won: 4, drawn: 0, lost: 3 },
       ],
+      officials: [
+        { matchId: 140_201, time: 1_795_300_000, season: 53, competition: "Autumn 2026: Division 3", division: "Division 3", tier: 4, stage: "regular", round: "Week 5", team: mockTeam(3, "DD14"), opponent: mockTeam(41, "Skill Issue"), scoreFor: 4, scoreAgainst: 2, won: true },
+        { matchId: 140_188, time: 1_794_700_000, season: 53, competition: "Autumn 2026: Division 3", division: "Division 3", tier: 4, stage: "regular", round: "Week 4", team: mockTeam(3, "DD14"), opponent: mockTeam(42, "Rollout Gaming"), scoreFor: 2, scoreAgainst: 2, won: null },
+        { matchId: 140_170, time: 1_794_100_000, season: 53, competition: "Autumn 2026: Division 3", division: "Division 3", tier: 4, stage: "regular", round: "Week 3", team: mockTeam(3, "DD14"), opponent: mockTeam(43, "Pocket Rockets"), scoreFor: 1, scoreAgainst: 3, won: false },
+        { matchId: 133_904, time: 1_786_000_000, season: 52, competition: "Summer 2026: Division 3", division: "Division 3", tier: 4, stage: "regular", round: "Week 7", team: mockTeam(3, "DD14"), opponent: mockTeam(44, "Mid Fight Club"), scoreFor: 4, scoreAgainst: 0, won: true },
+      ],
     });
   },
   // Preview ratings: a spread around 1.00 for the mock 6v6 match, and the

@@ -648,6 +648,8 @@ export interface SixesProfile {
   best: Array<{ logId: number; role: string; rating: number; map: string | null; playedAt: number | null }>;
   /** Newest season first. */
   seasons: Array<{ season: number; seasonName: string; division: string; teamId: number; team: string; won: number; drawn: number; lost: number }>;
+  /** Every 6v6 official played, newest first (the parity pass's Career). */
+  officials: Official[];
 }
 
 /** A player's 6v6 numbers in depth, in one role (the parity pass). */

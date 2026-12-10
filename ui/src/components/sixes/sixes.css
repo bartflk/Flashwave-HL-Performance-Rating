@@ -95,7 +95,7 @@
 .sx-fx-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sx-fx-won .sx-fx-name { font-weight: 700; }
 .sx-fx-lost .sx-fx-name { color: var(--muted); }
-.sx-fx-score { grid-area: score; text-align: center; font: 700 var(--fs-ui) var(--font-display); font-variant-numeric: tabular-nums; color: var(--text); text-decoration: none; }
+.sx-fx-score { grid-area: score; text-align: center; font: 700 var(--fs-ui) var(--font-display); font-variant-numeric: tabular-nums; color: var(--text); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
 .sx-fx-score:hover { color: var(--accent-text); }
 .sx-fx-default { display: block; font: 600 var(--fs-micro) var(--font-body); color: var(--muted); }
 .sx-fx-maps { grid-area: maps; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }

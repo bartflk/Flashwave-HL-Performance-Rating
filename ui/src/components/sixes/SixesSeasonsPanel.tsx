@@ -11,7 +11,7 @@ import { Fold } from "../Fold";
  * stored 6v6 lineups (the 6v6 plan, P7).
  */
 export function SixesSeasonsPanel() {
-  const profile = useQuery({ queryKey: ["sixes_profile"], queryFn: api.getSixesProfile }).data;
+  const profile = useQuery({ queryKey: ["sixes_profile", null], queryFn: () => api.getSixesProfile() }).data;
   if (!profile) return null;
   return (
     <Fold id="profile-sixes-seasons">

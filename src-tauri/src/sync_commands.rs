@@ -828,9 +828,14 @@ pub async fn get_sixes_ratings(state: State<'_, AppState>, log_id: Option<i64>, 
 
 /// The owner's 6v6 profile: best games and officials by season (the 6v6 plan, P7).
 #[tauri::command]
-pub async fn get_sixes_profile(state: State<'_, AppState>) -> CmdResult<hl_ingest::sixes_rating::SixesProfile> {
-    let me = state.db.get_me().await?.ok_or_else(|| anyhow::anyhow!("no owner set"))?;
-    Ok(hl_ingest::sixes_rating::profile(&state.db, me.account_id()).await?)
+/// The owner's, or (`account`) anyone's: a 6v6 profile's header and Career
+/// (the parity pass) are someone else's too.
+pub async fn get_sixes_profile(state: State<'_, AppState>, account: Option<u32>) -> CmdResult<hl_ingest::sixes_rating::SixesProfile> {
+    let who = match account {
+        Some(a) => a,
+        None => state.db.get_me().await?.ok_or_else(|| anyhow::anyhow!("no owner set"))?.account_id(),
+    };
+    Ok(hl_ingest::sixes_rating::profile(&state.db, who).await?)
 }
 
 /// A player's 6v6 numbers in depth, in one role: each season against their

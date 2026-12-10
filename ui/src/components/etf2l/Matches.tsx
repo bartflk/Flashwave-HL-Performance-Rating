@@ -18,7 +18,8 @@ import { Countdown, clockTime, fullDate } from "./Countdown";
 import { laneOf, tierOf } from "./Brackets";
 import { CommentList } from "./Recruitment";
 import { WeekCalendar } from "./Calendar";
-import { CareerChip, OpponentStrength, useLineupRatings } from "../match/OpponentStrength";
+import { CareerChip, OpponentStrength, useLineupRatings, type StrengthSource } from "../match/OpponentStrength";
+import { roleClass, unitLabel } from "../../lib/gameformat";
 import { Etf2lMark } from "../Etf2lMark";
 import { Loading, Spinner } from "../Spinner";
 import { balanceWrap } from "../../lib/balance";
@@ -299,7 +300,26 @@ const order = (c: string | null) => {
   return i < 0 ? 99 : i;
 };
 
-export function LeagueMatchPage({ matchId, fixture, onTeam, onOpenLog }: { matchId: number; fixture?: Fixture; onTeam: (id: number) => void; onOpenLog: (logId: number) => void }) {
+/**
+ * `sixes` (the parity pass): a 6v6 official, from the 6v6 tab -- each player
+ * by their 6v6 role and rating, the sides' strength and each player's chip
+ * on the 6v6 ratings, and a name opening `onPlayer` (their 6v6 profile).
+ */
+export function LeagueMatchPage({
+  matchId,
+  fixture,
+  onTeam,
+  onOpenLog,
+  sixes = false,
+  onPlayer,
+}: {
+  matchId: number;
+  fixture?: Fixture;
+  onTeam: (id: number) => void;
+  onOpenLog: (logId: number) => void;
+  sixes?: boolean;
+  onPlayer?: (accountId: number) => void;
+}) {
   const q = useQuery({ queryKey: ["league_match", matchId], queryFn: () => api.getLeagueMatch(matchId) });
   // The match's own etf2l.org page: schedule, per-map results, demos, comments.
   const pq = useQuery({ queryKey: ["match_page", matchId], queryFn: () => api.getMatchPage(matchId), staleTime: 2 * 60_000 });
@@ -324,6 +344,8 @@ export function LeagueMatchPage({ matchId, fixture, onTeam, onOpenLog }: { match
   const url = m?.url ?? `https://etf2l.org/matches/${matchId}/`;
   const a = head.r1 ?? 0;
   const b = head.r2 ?? 0;
+  const of: StrengthSource = sixes ? { format: "sixes", before: time > 0 ? time : Math.floor(Date.now() / 1000) } : { format: "hl" };
+  const lineup = (rows: LineupPlayer[]) => <Lineup rows={rows} of={of} onPlayer={onPlayer} />;
 
   const side = (x: ResultRow["clan1"], end: "l" | "r", won: boolean) => (
     <button className={`e2-nm-team ${end}${played && won ? " won" : ""}`} onClick={() => onTeam(x.id)} title={t("Open {0}", { "0": x.name })}>
@@ -440,6 +462,7 @@ export function LeagueMatchPage({ matchId, fixture, onTeam, onOpenLog }: { match
                   { label: head.clan2.name, tone: "b", players: players.filter((x) => x.teamId === head.clan2.id).map((x) => ({ accountId: x.accountId, class: x.class })) },
                 ]}
                 score={[head.r1, head.r2]}
+                of={of}
               />
             )}
             <div className="e2-lineups">
@@ -447,18 +470,18 @@ export function LeagueMatchPage({ matchId, fixture, onTeam, onOpenLog }: { match
                 <>
                   <div>
                     <h3 className="e2-lu-team">{head.clan1.name}</h3>
-                    <Lineup rows={players.filter((p) => p.teamId === head.clan1.id)} />
+                    {lineup(players.filter((p) => p.teamId === head.clan1.id))}
                   </div>
                   <div>
                     <h3 className="e2-lu-team">{head.clan2.name}</h3>
-                    <Lineup rows={players.filter((p) => p.teamId === head.clan2.id)} />
+                    {lineup(players.filter((p) => p.teamId === head.clan2.id))}
                   </div>
                   {unplaced.length > 0 && (
                     <div className="e2-lu-unrostered">
                       <h3 className="e2-lu-team">
                         {t("Unrostered")} <span className="muted">{t("mercs no log puts on a side")}</span>
                       </h3>
-                      <Lineup rows={unplaced} />
+                      {lineup(unplaced)}
                     </div>
                   )}
                 </>
@@ -546,17 +569,21 @@ function fromFixture(f: Fixture): ResultRow {
   };
 }
 
-function Lineup({ rows }: { rows: LineupPlayer[] }) {
-  const sorted = [...rows].sort((x, y) => order(x.class) - order(y.class) || x.name.localeCompare(y.name));
-  // Each player's logs.tf career beside their rating here (Q78).
-  const { by } = useLineupRatings(rows.map((r) => ({ accountId: r.accountId, class: r.class })));
+function Lineup({ rows, of = { format: "hl" }, onPlayer = openPlayer }: { rows: LineupPlayer[]; of?: StrengthSource; onPlayer?: (accountId: number) => void }) {
+  // 6v6: `class` is the role played ("pocket"), drawn as its class.
+  const sixes = of.format === "sixes";
+  const icon = (c: string | null) => (sixes && c ? roleClass(c) : c);
+  const sorted = [...rows].sort((x, y) => order(icon(x.class)) - order(icon(y.class)) || x.name.localeCompare(y.name));
+  // Each player's logs.tf career beside their rating here (Q78); in 6v6,
+  // their 6v6 rating from before this match.
+  const { by } = useLineupRatings(rows.map((r) => ({ accountId: r.accountId, class: r.class })), of);
   if (sorted.length === 0) return <p className="hint">{t("Not read yet.")}</p>;
   return (
     <ol className="e2-lineup">
       {sorted.map((p) => (
         <li key={p.accountId}>
-          <button onClick={() => openPlayer(p.accountId)} title={t("Open profile")}>
-            <ClassIcon cls={p.class} size={20} />
+          <button onClick={() => onPlayer(p.accountId)} title={sixes && p.class ? `${unitLabel(p.class)} · ${t("Open profile")}` : t("Open profile")}>
+            <ClassIcon cls={icon(p.class)} size={20} />
             <span className="e2-lu-name">
               {p.name}
               {p.merc && (

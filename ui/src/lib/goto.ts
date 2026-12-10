@@ -3,6 +3,8 @@
  * the "How ratings work" link on a match's class matchups -- without passing
  * a navigation callback down through every component in between.
  */
+import { setTabFormat } from "./gameformat";
+
 const EVENT = "hl:goto";
 
 export type Destination = "rating" | "etf2l" | "rgl" | "settings";
@@ -40,7 +42,7 @@ export function onOpenSettingsSection(open: (id: string) => void): () => void {
  * never took cannot come back at a later mount, and the tab never has two
  * kinds to choose between.
  */
-type Asked = { kind: "player" | "team" | "season" | "tournament" | "league-match"; value: number | string };
+type Asked = { kind: "player" | "team" | "season" | "tournament" | "league-match" | "sixes-match"; value: number | string };
 let pending: Asked | null = null;
 const ask = (kind: Asked["kind"], value: number | string) => {
   pending = { kind, value };
@@ -50,6 +52,32 @@ function take<T extends number | string>(kind: Asked["kind"]): T | null {
   const v = pending.value as T;
   pending = null;
   return v;
+}
+
+const SIXES_MATCH_EVENT = "hl:sixes-match";
+
+/** A 6v6 official's page, in the ETF2L tab in 6v6 (the parity pass): from a
+ *  6v6 profile's Career. */
+export function openSixesMatch(matchId: number) {
+  ask("sixes-match", matchId);
+  setTabFormat("etf2l", "6s");
+  goTo("etf2l");
+  window.dispatchEvent(new CustomEvent<number>(SIXES_MATCH_EVENT, { detail: matchId }));
+}
+
+/** For the 6v6 tab: the official asked for before it was first shown. */
+export function takePendingSixesMatch(): number | null {
+  return take<number>("sixes-match");
+}
+
+/** For the 6v6 tab: an official asked for while it is mounted. */
+export function onOpenSixesMatch(open: (matchId: number) => void): () => void {
+  const handler = (e: Event) => {
+    pending = null;
+    open((e as CustomEvent<number>).detail);
+  };
+  window.addEventListener(SIXES_MATCH_EVENT, handler);
+  return () => window.removeEventListener(SIXES_MATCH_EVENT, handler);
 }
 
 const PLAYER_EVENT = "hl:player";

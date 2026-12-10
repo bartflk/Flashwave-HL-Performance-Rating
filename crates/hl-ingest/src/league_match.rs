@@ -83,20 +83,34 @@ pub async fn league_match(db: &Db, match_id: i64) -> Result<Option<LeagueMatch>>
     let logs = db.league_match_logs(match_id).await?;
     let names: HashMap<u32, String> = db.etf2l_names().await?;
     let sides = db.merc_sides(Some(match_id)).await?;
+    // A 6v6 official (the parity pass): each player's 6v6 role and rating in
+    // its logs, the role in `class` ("pocket"), as Highlander's class.
+    let sixes = db.league_match_format(match_id).await?.as_deref() == Some("sixes");
+    let format = if sixes { hl_core::GameFormat::Sixes } else { hl_core::GameFormat::Highlander };
+    let mut sixes_games: Vec<hl_db::SixesRatingRow> = Vec::new();
+    if sixes {
+        let version = crate::sixes_rating::model_version();
+        for l in &logs {
+            sixes_games.extend(db.sixes_ratings(&version, Some(l.log_id), None).await?.into_iter().filter(|r| !r.role.starts_with("off:")));
+        }
+    }
     let mut players = Vec::new();
     for p in db.league_match_players(match_id).await? {
-        let games: Vec<(String, f64)> = db
-            .rated_games(hl_rating::MODEL_VERSION, Some(p.account_id))
-            .await?
-            .into_iter()
-            .filter(|g| g.etf2l_match_id == Some(match_id))
-            .map(|g| (g.class, g.score))
-            .collect();
+        let games: Vec<(String, f64)> = if sixes {
+            sixes_games.iter().filter(|r| r.account_id == p.account_id).map(|r| (r.role.clone(), r.rating)).collect()
+        } else {
+            db.rated_games(hl_rating::MODEL_VERSION, Some(p.account_id))
+                .await?
+                .into_iter()
+                .filter(|g| g.etf2l_match_id == Some(match_id))
+                .map(|g| (g.class, g.score))
+                .collect()
+        };
         let (class, rating) = class_and_rating(&games);
         let name = p.name.filter(|n| !n.trim().is_empty()).or_else(|| names.get(&p.account_id).cloned()).unwrap_or_else(|| p.account_id.to_string());
         let merc = p.team_id.is_none();
         let team_id = p.team_id.or_else(|| sides.get(&(match_id, i64::from(p.account_id))).copied());
-        let joined = if merc { db.later_team(p.account_id, head.time, team_id, hl_core::GameFormat::Highlander).await? } else { None };
+        let joined = if merc { db.later_team(p.account_id, head.time, team_id, format).await? } else { None };
         players.push(MatchPlayer { account_id: p.account_id, name, team_id, class, rating, merc, joined });
     }
     let meetings = db
