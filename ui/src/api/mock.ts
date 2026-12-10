@@ -1754,6 +1754,9 @@ export const mockApi: Api = {
         drops: i,
         deaths: m.deaths,
         healPerMin: 1180 + i * 40,
+        // As the app measures it: the healing over 30 minutes less 14 s a death.
+        healPerMinAlive: Math.round(((1180 + i * 40) * 30 * 10) / (30 - (m.deaths * 14) / 60)) / 10,
+        aliveMeasured: true,
         advantagesLost: i,
         deathsAfterUber: 1 + i,
         avgBuildS: 66.4 + i * 3,

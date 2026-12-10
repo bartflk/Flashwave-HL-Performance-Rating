@@ -602,6 +602,10 @@ export interface SixesMedicStats {
   drops: number;
   deaths: number;
   healPerMin: number | null;
+  /** Healing over the minutes alive: each death timed to its respawn, or 14 s a death without a server log. */
+  healPerMinAlive?: number | null;
+  /** The time dead was measured from the server log rather than estimated. */
+  aliveMeasured?: boolean;
   advantagesLost: number | null;
   deathsAfterUber: number | null;
   avgBuildS: number | null;

@@ -205,6 +205,8 @@ function MedicDuel({ a, b, names }: { a: SixesMedicStats; b: SixesMedicStats; na
     [t("Drops"), a.drops, b.drops, false],
     [t("Deaths"), a.deaths, b.deaths, false],
     [t("Healing per minute"), a.healPerMin, b.healPerMin, true],
+    // Depruu: "so you can figure out if ur med has less heals cuz he's dead or cuz he's a goober".
+    [a.aliveMeasured && b.aliveMeasured ? t("Healing per minute alive") : t("Healing per minute alive (est.)"), a.healPerMinAlive ?? null, b.healPerMinAlive ?? null, true],
     [t("Advantages lost"), a.advantagesLost, b.advantagesLost, false],
     [t("Deaths within 20 s of an über"), a.deathsAfterUber, b.deathsAfterUber, false],
     [t("Seconds to build an über"), a.avgBuildS, b.avgBuildS, false],
@@ -221,7 +223,12 @@ function MedicDuel({ a, b, names }: { a: SixesMedicStats; b: SixesMedicStats; na
           <MedicLine key={label} label={label} x={x} y={y} bx={better(x, y, high)} by={better(y, x, high)} />
         ))}
       </div>
-      <p className="hint">{t("The better of each in bold. From logs.tf's Medic stats.")}</p>
+      <p className="hint">
+        {t("The better of each in bold. From logs.tf's Medic stats.")}{" "}
+        {a.aliveMeasured && b.aliveMeasured
+          ? t("Healing alive leaves out the time each Medic was dead, every death timed to his respawn from the server log.")
+          : t("Healing alive leaves out the time each Medic was dead: estimated at 14 seconds a death, as the server log is not here to time them.")}
+      </p>
     </div>
   );
 }

@@ -74,10 +74,35 @@ pub struct SixesMedicStats {
     pub drops: i64,
     pub deaths: i64,
     pub heal_per_min: Option<f64>,
+    /// Healing per minute alive (Depruu: "so you can figure out if ur med has
+    /// less heals cuz he's dead or cuz he's a goober"): the healing over the
+    /// minutes he was alive. Each death timed to the next spawn from the
+    /// server log; without one, [`RESPAWN_ESTIMATE_S`] a death.
+    pub heal_per_min_alive: Option<f64>,
+    /// The time dead was measured from the server log, not estimated.
+    pub alive_measured: bool,
     pub advantages_lost: Option<i64>,
     pub deaths_after_uber: Option<i64>,
     /// Seconds, on average, to build an über.
     pub avg_build_s: Option<f64>,
+    /// The healing and minutes behind the per-minute numbers.
+    #[serde(skip)]
+    heal: Option<i64>,
+    #[serde(skip)]
+    minutes: f64,
+}
+
+/// A death's time out of the game when the server log cannot say: the
+/// estimate the logs.tf "heals per minute alive" extension uses.
+pub const RESPAWN_ESTIMATE_S: f64 = 14.0;
+/// The longest a death can count for: a respawn wave and a little more.
+const RESPAWN_MAX_S: i64 = 30;
+
+/// Healing per minute over `minutes` less `dead_s`; `None` without time alive.
+fn per_min_alive(heal: Option<i64>, minutes: f64, dead_s: f64) -> Option<f64> {
+    let alive = minutes - dead_s / 60.0;
+    (alive > 0.0).then_some(())?;
+    heal.map(|h| ((h as f64 / alive) * 10.0).round() / 10.0)
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -169,6 +194,10 @@ pub fn match_stats(json: &Value) -> SixesMatchStats {
                 drops: n(p, "drops").unwrap_or(0),
                 deaths: n(p, "deaths").unwrap_or(0),
                 heal_per_min: per_min(n(p, "heal"), minutes),
+                heal_per_min_alive: per_min_alive(n(p, "heal"), minutes, n(p, "deaths").unwrap_or(0) as f64 * RESPAWN_ESTIMATE_S),
+                alive_measured: false,
+                heal: n(p, "heal"),
+                minutes,
                 advantages_lost: ms.and_then(|m| n(m, "advantages_lost")),
                 deaths_after_uber: ms.and_then(|m| n(m, "deaths_within_20s_after_uber")),
                 avg_build_s: ms.and_then(|m| m.get("avg_time_to_build")).and_then(Value::as_f64).map(|s| (s * 10.0).round() / 10.0),
@@ -205,6 +234,18 @@ pub fn match_stats(json: &Value) -> SixesMatchStats {
 /// Demomen killed as Heavy, by player.
 pub fn add_raw(s: &mut SixesMatchStats, raw: &crate::rawlog::RawLog) {
     use crate::rawlog::EventKind;
+    // Each Medic's time dead: every death to his next spawn, at most a wave.
+    for m in &mut s.medics {
+        let a = m.account_id;
+        let mut deaths: Vec<i64> = raw.kills.iter().filter(|k| k.victim.account == a && k.custom.as_deref() != Some("feign_death")).map(|k| k.at).collect();
+        deaths.extend(raw.events.iter().filter_map(|e| matches!(&e.kind, EventKind::Suicide(x) if x.account == a).then_some(e.at)));
+        let spawns: Vec<i64> = raw.events.iter().filter_map(|e| matches!(&e.kind, EventKind::Spawn(x) if x.account == a).then_some(e.at)).collect();
+        let dead: i64 = deaths.iter().map(|d| spawns.iter().copied().filter(|s| s > d).min().map_or(0, |s| (s - d).min(RESPAWN_MAX_S))).sum();
+        if !deaths.is_empty() || !spawns.is_empty() {
+            m.heal_per_min_alive = per_min_alive(m.heal, m.minutes, dead as f64);
+            m.alive_measured = true;
+        }
+    }
     let mut saps: std::collections::HashMap<u32, i64> = std::collections::HashMap::new();
     let mut denies: std::collections::HashMap<u32, i64> = std::collections::HashMap::new();
     for e in &raw.events {
@@ -419,6 +460,43 @@ mod tests {
         add_first_in(&mut s, &crate::rawlog::parse(&text));
         assert_eq!((s.players[0].first_in, s.players[0].fights), (Some(1), Some(1)));
         assert_eq!((s.players[1].first_in, s.players[1].fights), (Some(0), None), "Red took no damage");
+    }
+
+    #[test]
+    fn healing_alive_takes_out_the_time_dead_measured_or_estimated() {
+        let medic = |deaths: i64| SixesMedicStats {
+            account_id: 4,
+            team: "Red".into(),
+            ubers: 0,
+            drops: 0,
+            deaths,
+            heal_per_min: per_min(Some(30_000), 30.0),
+            heal_per_min_alive: per_min_alive(Some(30_000), 30.0, deaths as f64 * RESPAWN_ESTIMATE_S),
+            alive_measured: false,
+            advantages_lost: None,
+            deaths_after_uber: None,
+            avg_build_s: None,
+            heal: Some(30_000),
+            minutes: 30.0,
+        };
+        // Without a server log: 2 deaths at 14 s, 30 min less 28 s.
+        assert_eq!(medic(2).heal_per_min_alive, Some(1_015.8));
+        // With one: dead 12 s, then 20 s (each to the next spawn): 32 s out.
+        let l = [
+            r#"L 11/16/2026 - 20:00:00: World triggered "Round_Start""#,
+            r#"L 11/16/2026 - 20:00:01: "m<4><[U:1:4]><Red>" spawned as "medic""#,
+            r#"L 11/16/2026 - 20:01:00: "k<9><[U:1:9]><Blue>" killed "m<4><[U:1:4]><Red>" with "scattergun" (attacker_position "0 0 0") (victim_position "1 1 1")"#,
+            r#"L 11/16/2026 - 20:01:12: "m<4><[U:1:4]><Red>" spawned as "medic""#,
+            r#"L 11/16/2026 - 20:05:00: "k<9><[U:1:9]><Blue>" killed "m<4><[U:1:4]><Red>" with "scattergun" (attacker_position "0 0 0") (victim_position "1 1 1")"#,
+            r#"L 11/16/2026 - 20:05:20: "m<4><[U:1:4]><Red>" spawned as "medic""#,
+        ]
+        .join("\n");
+        let mut s = SixesMatchStats { players: Vec::new(), medics: vec![medic(2)] };
+        add_raw(&mut s, &crate::rawlog::parse(&l));
+        let m = &s.medics[0];
+        assert!(m.alive_measured);
+        assert_eq!(m.heal_per_min_alive, per_min_alive(Some(30_000), 30.0, 32.0));
+        assert!(m.heal_per_min_alive > m.heal_per_min, "alive is always at least the whole game's");
     }
 
     #[test]
