@@ -31,7 +31,12 @@ const GROUP_LABEL: Record<string, string> = {
   speciality: "Class speciality",
 };
 
-export function PlayerStatsCard({ accountId }: { accountId: number }) {
+/**
+ * `cls` hands the class to the page around it (your own profile, whose
+ * class tabs are already above): the card shows that class, without a
+ * second row of class tabs, and wide, its ranks beside the bars.
+ */
+export function PlayerStatsCard({ accountId, cls }: { accountId: number; cls?: string }) {
   const q = useQuery({ queryKey: ["player_stats", accountId], queryFn: () => api.getPlayerStats(accountId) });
   const [picked, setPicked] = useState<string | null>(null);
   if (q.isPending) return <Loading>{t("Loading…")}</Loading>;
@@ -39,10 +44,12 @@ export function PlayerStatsCard({ accountId }: { accountId: number }) {
     return <p className="hint">{t("None of their games are in the logs held, so there is no rating yet.")}</p>;
   }
   const s = q.data;
-  const c = s.classes.find((x) => x.class === picked) ?? s.classes[0];
+  const c = cls !== undefined ? s.classes.find((x) => x.class === cls) : (s.classes.find((x) => x.class === picked) ?? s.classes[0]);
+  if (!c) return <p className="hint">{tx("No rated {0} games on the league scale yet.", { "0": classLabel(cls ?? "") })}</p>;
   const headline = c.recent ?? c.career;
   return (
-    <div className="ps-card">
+    <div className={cls !== undefined ? "ps-card wide" : "ps-card"}>
+      {cls === undefined && (
       <div className="ps-classes" role="tablist">
         {s.classes.slice(0, 6).map((x) => (
           <button key={x.class} role="tab" aria-selected={x.class === c.class} className={x.class === c.class ? "ps-class on" : "ps-class"} onClick={() => setPicked(x.class)} title={classLabel(x.class)}>
@@ -51,6 +58,7 @@ export function PlayerStatsCard({ accountId }: { accountId: number }) {
           </button>
         ))}
       </div>
+      )}
       <div className="ps-rating">
         <span className="ps-rating-label">
           {classLabel(c.class)} · {c.recent !== null ? t("last 3 months played") : t("career")}
