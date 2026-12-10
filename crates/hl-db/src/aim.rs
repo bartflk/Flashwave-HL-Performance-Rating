@@ -21,6 +21,9 @@ pub struct AimFilter<'a> {
     /// Played between these, unix seconds.
     pub from: Option<i64>,
     pub to: Option<i64>,
+    /// 6v6's matches instead of Highlander's, across matches; `class` is
+    /// then a 6v6 role (`pocket`), as the player's stored role in the match.
+    pub sixes: bool,
 }
 
 /// The rows of `table` this filter covers, as a `WHERE` clause over `?1..?6`.
@@ -30,16 +33,21 @@ pub struct AimFilter<'a> {
 /// carry all eighteen since Q16b, so every read has to say whose numbers it
 /// wants. It is the same account the class filter asks about: "their aim in
 /// the matches they played Sniper", not "their aim in the matches I did".
-fn scope(table: &str, who: &str) -> String {
-    // One match is whatever format it is; across matches, Highlander's only.
-    let hl = crate::hl_only(&format!("{table}.log_id"));
+fn scope(table: &str, who: &str, sixes: bool) -> String {
+    // One match is whatever format it is; across matches, one format's only.
+    let only = if sixes { crate::sixes_only(&format!("{table}.log_id")) } else { crate::hl_only(&format!("{table}.log_id")) };
+    // 6v6 (the 6v6 parity pass): the role the player had in the match,
+    // so the pocket's aim is not the roamer's.
+    let class = if sixes {
+        format!("EXISTS (SELECT 1 FROM player_role pr WHERE pr.log_id = {table}.log_id AND pr.account_id = ?6 AND pr.role = ?2)")
+    } else {
+        format!("EXISTS (SELECT 1 FROM match_player mp WHERE mp.log_id = {table}.log_id AND mp.account_id = ?6 AND mp.main_class = ?2)")
+    };
     format!(
         "WHERE (?1 IS NULL OR {table}.log_id = ?1)
-           AND (?1 IS NOT NULL OR {hl})
+           AND (?1 IS NOT NULL OR {only})
            AND {table}.{who} = ?6
-           AND (?2 IS NULL OR EXISTS (SELECT 1 FROM match_player mp
-                                      WHERE mp.log_id = {table}.log_id AND mp.account_id = ?6
-                                        AND mp.main_class = ?2))
+           AND (?2 IS NULL OR {class})
            AND (?3 IS NULL OR EXISTS (SELECT 1 FROM match_context c
                                       WHERE c.log_id = {table}.log_id AND c.kind = ?3))
            AND (?4 IS NULL OR EXISTS (SELECT 1 FROM match m WHERE m.log_id = {table}.log_id AND m.played_at >= ?4))
@@ -370,7 +378,8 @@ impl Db {
     /// `(log_id, demo_id, seq, the life's map, demo kind, played_at)` (Q57).
     /// The map is the life's round's, as resolved, else the log's own, so a
     /// combined log's lives each fall on the map they were played on.
-    pub async fn lives_index(&self, account_id: u32) -> Result<Vec<LifeIndexRow>> {
+    /// `sixes`: 6v6's matches instead of Highlander's (the parity pass).
+    pub async fn lives_index(&self, account_id: u32, sixes: bool) -> Result<Vec<LifeIndexRow>> {
         let rows = sqlx::query(&format!(
             "SELECT p.log_id, p.demo_id, p.seq, COALESCE(rm.map, m.map) AS map, d.kind, m.played_at
              FROM demo_path p
@@ -378,7 +387,7 @@ impl Db {
              JOIN match m ON m.log_id = p.log_id
              LEFT JOIN round_map rm ON rm.log_id = p.log_id AND rm.round_num = p.round_num
              WHERE p.account_id = ?1 AND {}",
-            crate::hl_only("p.log_id")
+            if sixes { crate::sixes_only("p.log_id") } else { crate::hl_only("p.log_id") }
         ))
         .bind(i64::from(account_id))
         .fetch_all(self.pool())
@@ -398,14 +407,14 @@ impl Db {
 
     /// Everyone with a route in a match whose map's name holds `base`, once
     /// a match each (the caller keeps those whose map is `base` exactly).
-    pub async fn map_players(&self, base: &str) -> Result<Vec<MapPlayerRow>> {
+    pub async fn map_players(&self, base: &str, sixes: bool) -> Result<Vec<MapPlayerRow>> {
         let rows = sqlx::query(&format!(
             "SELECT p.log_id, p.account_id, m.map, mp.name, mp.main_class, m.played_at
              FROM (SELECT DISTINCT log_id, account_id FROM demo_path) p
              JOIN match m ON m.log_id = p.log_id
              LEFT JOIN match_player mp ON mp.log_id = p.log_id AND mp.account_id = p.account_id
              WHERE m.map LIKE '%' || ?1 || '%' AND {}",
-            crate::hl_only("p.log_id")
+            if sixes { crate::sixes_only("p.log_id") } else { crate::hl_only("p.log_id") }
         ))
         .bind(base)
         .fetch_all(self.pool())
@@ -476,7 +485,7 @@ impl Db {
             "SELECT SUM(alive_ticks) AS alive, SUM(scoped_ticks) AS scoped
              FROM demo_life
              {}",
-            scope("demo_life", "account_id")
+            scope("demo_life", "account_id", f.sixes)
         ))
         .bind(f.log_id)
         .bind(f.class)
@@ -499,7 +508,7 @@ impl Db {
                              ELSE 0.0 END) AS behind
              FROM demo_death
              {}",
-            scope("demo_death", "who")
+            scope("demo_death", "who", f.sixes)
         ))
         .bind(f.log_id)
         .bind(f.class)
@@ -649,7 +658,7 @@ impl Db {
                     AVG(dx_deg) AS bx, AVG(dy_deg) AS by
              FROM demo_aim
              {} AND demo_aim.victim_seen = 1 AND demo_aim.shooter_seen = 1",
-            scope("demo_aim", "shooter")
+            scope("demo_aim", "shooter", f.sixes)
         ))
         .bind(f.log_id)
         .bind(f.class)

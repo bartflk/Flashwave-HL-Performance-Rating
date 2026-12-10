@@ -121,16 +121,18 @@ function cut(l: LifeOnMap, window: number, toKill: boolean): LifeOnMap | null {
  *  this is well past running speed. */
 const JUMP = 900;
 
-export function LivesOnMapTab({ accountId, name }: { accountId: number; name: string }) {
-  const mapsQ = useQuery({ queryKey: ["lives_maps", accountId], queryFn: () => api.livesMaps(accountId), staleTime: 5 * 60_000 });
+/** `sixes`: the player's lives in 6v6's matches (the 6v6 profile); else Highlander's. */
+export function LivesOnMapTab({ accountId, name, sixes = false }: { accountId: number; name: string; sixes?: boolean }) {
+  const format = sixes ? "sixes" : null;
+  const mapsQ = useQuery({ queryKey: ["lives_maps", accountId, format], queryFn: () => api.livesMaps(accountId, format), staleTime: 5 * 60_000 });
   const maps = mapsQ.data ?? [];
   const [picked, setPicked] = useState<string | null>(null);
   const map = picked ?? maps[0]?.map ?? null;
   const fullName = maps.find((m) => m.map === map)?.name ?? map;
 
   const livesQ = useQuery({
-    queryKey: ["lives_on_map", accountId, map],
-    queryFn: () => api.livesOnMap(accountId, map!),
+    queryKey: ["lives_on_map", accountId, map, format],
+    queryFn: () => api.livesOnMap(accountId, map!, format),
     enabled: map !== null,
     staleTime: 5 * 60_000,
   });
@@ -195,14 +197,14 @@ export function LivesOnMapTab({ accountId, name }: { accountId: number; name: st
   const openings = useMemo(() => recent.lives.flatMap((l) => cut(l, ROLLOUT_S, toKill) ?? []), [recent, toKill]);
   const opening = view === "opening";
   const playersQ = useQuery({
-    queryKey: ["lives_players", accountId, map],
-    queryFn: () => api.livesPlayers(accountId, map!),
+    queryKey: ["lives_players", accountId, map, format],
+    queryFn: () => api.livesPlayers(accountId, map!, format),
     enabled: opening && map !== null,
     staleTime: 5 * 60_000,
   });
   const vsQ = useQuery({
-    queryKey: vs === "opp" ? ["lives_opposite", accountId, map, cls] : ["lives_on_map", vs, map],
-    queryFn: () => (vs === "opp" ? api.livesOpposite(accountId, map!, cls) : api.livesOnMap(vs!, map!)),
+    queryKey: vs === "opp" ? ["lives_opposite", accountId, map, cls, format] : ["lives_on_map", vs, map, format],
+    queryFn: () => (vs === "opp" ? api.livesOpposite(accountId, map!, cls, format) : api.livesOnMap(vs!, map!, format)),
     enabled: opening && vs !== null && map !== null,
     staleTime: 5 * 60_000,
   });

@@ -2265,12 +2265,12 @@ async fn run() -> Result<()> {
             };
             match rest.first() {
                 None => {
-                    for m in hl_ingest::lives::maps(&db, account).await? {
+                    for m in hl_ingest::lives::maps(&db, account, false).await? {
                         println!("  {:<14} {:>3} matches {:>5} lives  ({})", m.map, m.matches, m.lives, m.name);
                     }
                 }
                 Some(map) => {
-                    let v = hl_ingest::lives::on_map(&db, account, map).await?;
+                    let v = hl_ingest::lives::on_map(&db, account, map, false).await?;
                     println!("{}: {} lives in {} matches ({} with an STV)", v.map, v.lives.len(), v.matches, v.stv_matches);
                     let n = |f: fn(&hl_ingest::lives::LifeOnMap) -> bool| v.lives.iter().filter(|l| f(l)).count();
                     println!(

@@ -203,6 +203,43 @@ impl Db {
         Ok((mine, pool))
     }
 
+    /// [`Db::fight_totals`] for 6v6 (the parity pass): the owner's games in
+    /// one 6v6 role against everyone else's in it, in the owner's logs.
+    /// `f.class` is the role (`pocket`), `f.model_version`'s place taken by
+    /// the 6v6 model's.
+    pub async fn sixes_fight_totals(&self, me: u32, role: &str, version: &str, kind: Option<&str>, from: Option<i64>, to: Option<i64>) -> Result<(FightTotals, FightTotals)> {
+        let sums = FIGHT_COLUMNS.iter().map(|c| format!("SUM(s.{c}) AS {c}")).collect::<Vec<_>>().join(", ");
+        let sql = format!(
+            "SELECT (r.account_id = ?1) AS mine, COUNT(*) AS games, SUM(r.minutes) AS minutes, {sums}
+             FROM sixes_rating r
+             JOIN fight_stat s   ON s.log_id = r.log_id AND s.account_id = r.account_id
+             JOIN match m        ON m.log_id = r.log_id
+             JOIN log_index i    ON i.log_id = r.log_id
+             LEFT JOIN match_context c ON c.log_id = r.log_id
+             WHERE r.role = ?2 AND r.model_version = ?3 AND i.superseded_by IS NULL
+               AND (?4 IS NULL OR c.kind = ?4)
+               AND (?5 IS NULL OR m.played_at >= ?5)
+               AND (?6 IS NULL OR m.played_at <= ?6)
+             GROUP BY mine"
+        );
+        let rows = sqlx::query(&sql).bind(me as i64).bind(role).bind(version).bind(kind).bind(from).bind(to).fetch_all(self.pool()).await?;
+        let mut mine = FightTotals { values: vec![0; FIGHT_COLUMNS.len()], ..Default::default() };
+        let mut pool = mine.clone();
+        for r in rows {
+            let t = FightTotals {
+                games: r.get("games"),
+                minutes: r.get::<Option<f64>, _>("minutes").unwrap_or(0.0),
+                values: FIGHT_COLUMNS.iter().map(|c| r.get::<Option<i64>, _>(*c).unwrap_or(0)).collect(),
+            };
+            if r.get::<i64, _>("mine") == 1 {
+                mine = t;
+            } else {
+                pool = t;
+            }
+        }
+        Ok((mine, pool))
+    }
+
     /// Per player, for every log the fights pass has read or for one log:
     /// `(account, [opening kills, opening deaths, kills, traded kills, deaths,
     /// traded deaths, deaths to flankers, stationary deaths, fights present,

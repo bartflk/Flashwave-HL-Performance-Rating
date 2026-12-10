@@ -1,6 +1,6 @@
 import type { FightLine, FightsCard } from "../../api/types";
 import { t, tx } from "../../lib/i18n";
-import { classLabel } from "../analysis/common";
+import { unitLabel } from "../../lib/gameformat";
 import { SortTh, useSort } from "../../lib/sort";
 import { StatTip } from "../StatTip";
 import { tip } from "../../lib/glossary";
@@ -23,7 +23,7 @@ export function FightsPanel({ card, cls }: { card: FightsCard; cls: string }) {
     <section className="panel fights-panel">
       <header>
         <h2>{t("Fights")}</h2>
-        <p className="hint">{tx("Your {games} games against {1} by the {2}s you have faced.", { "1": card.poolGames.toLocaleString(), "2": classLabel(cls), games: card.games })}</p>
+        <p className="hint">{tx("Your {games} games against {1} by the {2}s you have faced.", { "1": card.poolGames.toLocaleString(), "2": unitLabel(cls), games: card.games })}</p>
       </header>
       <div className="table-wrap">
         <table className="match-table fights-card">

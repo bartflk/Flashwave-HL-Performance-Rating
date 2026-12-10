@@ -1,6 +1,6 @@
 import type { AimTotals, LifeTotals } from "../../api/types";
 import { t, tx, k } from "../../lib/i18n";
-import { classLabel } from "../analysis/common";
+import { unitLabel } from "../../lib/gameformat";
 import { SortTh, useSort } from "../../lib/sort";
 import { tip } from "../../lib/glossary";
 
@@ -67,7 +67,7 @@ export function AimPanel(props: {
     <section className="panel aim-panel">
       <header>
         <h2>{t("Aim, from your demos")}</h2>
-        <p className="hint">{tx("Read from the demos on this machine, for the {cls} games this filter covers{1}{2}{3}. Matches without a demo are not in here.", { "1": aim ? t(": {kills} kills", { kills: aim.kills }) : "", "2": life && life.deaths > 0 ? t(" and {deaths} deaths", { deaths: life.deaths }) : "", "3": life && life.minutes > 0 ? t(", {0} minutes alive", { "0": life.minutes.toFixed(0) }) : "", cls: classLabel(cls) })}</p>
+        <p className="hint">{tx("Read from the demos on this machine, for the {cls} games this filter covers{1}{2}{3}. Matches without a demo are not in here.", { "1": aim ? t(": {kills} kills", { kills: aim.kills }) : "", "2": life && life.deaths > 0 ? t(" and {deaths} deaths", { deaths: life.deaths }) : "", "3": life && life.minutes > 0 ? t(", {0} minutes alive", { "0": life.minutes.toFixed(0) }) : "", cls: unitLabel(cls) })}</p>
       </header>
       <div className="table-wrap">
         <table className="match-table">

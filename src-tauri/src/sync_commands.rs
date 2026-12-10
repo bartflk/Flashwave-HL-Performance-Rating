@@ -1117,6 +1117,7 @@ pub async fn get_profile(
         kind: kind.as_deref(),
         from,
         to,
+        sixes: false,
     };
     let everything = hl_db::AimFilter { me: me.account_id(), class: class_name, ..Default::default() };
     Ok(ProfileResponse {
@@ -1133,18 +1134,18 @@ pub async fn get_profile(
 
 /// [`ProfileResponse`] for 6v6 (Flashy: "please bring them up to
 /// standard"): `classes` holds the roles played, the profile is the same
-/// summary by role, and what needs 6v6 demos -- fights in context, aim,
-/// lives -- stays empty until they are read.
+/// summary by role, and fights in context, aim and lives in the role, as
+/// Highlander's in a class (the parity pass; your own page only).
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SixesProfileResponse {
     pub classes: Vec<(String, i64)>,
     pub profile: Option<serde_json::Value>,
-    pub fights: Option<()>,
-    pub aim: Option<()>,
-    pub life: Option<()>,
-    pub aim_all: Option<()>,
-    pub life_all: Option<()>,
+    pub fights: Option<hl_ingest::seasons::FightsCard>,
+    pub aim: Option<hl_db::AimTotals>,
+    pub life: Option<hl_db::LifeTotals>,
+    pub aim_all: Option<hl_db::AimTotals>,
+    pub life_all: Option<hl_db::LifeTotals>,
     pub headline: Option<hl_ingest::Headline>,
 }
 
@@ -1173,12 +1174,31 @@ pub async fn get_profile_sixes(
         (None, None) => None,
         (f, t) => Some((f.unwrap_or(i64::MIN), t.unwrap_or(i64::MAX))),
     };
-    let (profile, headline) = match (role.or_else(|| roles.first().map(|(r, _)| r.clone())), other) {
-        (Some(r), Some(a)) => hl_ingest::sixes_profile::load_player(&state.db, a, &r, kind.as_deref(), period).await?,
-        (Some(r), None) => hl_ingest::sixes_profile::load(&state.db, me, &r, kind.as_deref(), period).await?,
+    let chosen = role.or_else(|| roles.first().map(|(r, _)| r.clone()));
+    let (profile, headline) = match (chosen.as_deref(), other) {
+        (Some(r), Some(a)) => hl_ingest::sixes_profile::load_player(&state.db, a, r, kind.as_deref(), period).await?,
+        (Some(r), None) => hl_ingest::sixes_profile::load(&state.db, me, r, kind.as_deref(), period).await?,
         (None, _) => (None, None),
     };
-    Ok(SixesProfileResponse { classes: roles, profile, fights: None, aim: None, life: None, aim_all: None, life_all: None, headline })
+    // Your own: fights in context from the server logs, aim and lives from
+    // the demos, in your 6v6 matches in this role (the 6v6 parity pass;
+    // Highlander's Fights & aim tab). Someone else's page has no such tab.
+    let (Some(r), None) = (chosen.as_deref(), other) else {
+        return Ok(SixesProfileResponse { classes: roles, profile, fights: None, aim: None, life: None, aim_all: None, life_all: None, headline });
+    };
+    let fights = hl_ingest::seasons::sixes_fights_card(&state.db, me, r, kind.as_deref(), from, to).await?;
+    let scope = hl_db::AimFilter { me: me.account_id(), log_id: None, class: Some(r), kind: kind.as_deref(), from, to, sixes: true };
+    let everything = hl_db::AimFilter { me: me.account_id(), class: Some(r), sixes: true, ..Default::default() };
+    Ok(SixesProfileResponse {
+        classes: roles,
+        profile,
+        fights,
+        aim: state.db.aim_totals(&scope).await?,
+        life: state.db.life_totals(&scope).await?,
+        aim_all: state.db.aim_totals(&everything).await?,
+        life_all: state.db.life_totals(&everything).await?,
+        headline,
+    })
 }
 
 /// What the app is doing (Settings › Activity log, the sync card's
@@ -2231,29 +2251,29 @@ pub async fn set_match_kind(state: State<'_, AppState>, log_id: i64, kind: Optio
 
 /// Q57 (Emiel): the maps a player has lives on in the demos this machine has.
 #[tauri::command]
-pub async fn lives_maps(state: State<'_, AppState>, account_id: u32) -> CmdResult<Vec<hl_ingest::lives::MapWithLives>> {
-    Ok(hl_ingest::lives::maps(&state.db, account_id).await?)
+pub async fn lives_maps(state: State<'_, AppState>, account_id: u32, format: Option<String>) -> CmdResult<Vec<hl_ingest::lives::MapWithLives>> {
+    Ok(hl_ingest::lives::maps(&state.db, account_id, format.as_deref() == Some("sixes")).await?)
 }
 
 /// Q57: every life of theirs on one map, with its class and side.
 #[tauri::command]
-pub async fn lives_on_map(state: State<'_, AppState>, account_id: u32, map: String) -> CmdResult<hl_ingest::lives::LivesOnMap> {
-    Ok(hl_ingest::lives::on_map(&state.db, account_id, &map).await?)
+pub async fn lives_on_map(state: State<'_, AppState>, account_id: u32, map: String, format: Option<String>) -> CmdResult<hl_ingest::lives::LivesOnMap> {
+    Ok(hl_ingest::lives::on_map(&state.db, account_id, &map, format.as_deref() == Some("sixes")).await?)
 }
 
 /// Who else has routes on a map, to compare a player's round openings with
 /// (Flashy: "where both snipers rollout").
 #[tauri::command]
-pub async fn lives_players(state: State<'_, AppState>, account_id: u32, map: String) -> CmdResult<Vec<hl_ingest::lives::MapPlayer>> {
-    Ok(hl_ingest::lives::players_on_map(&state.db, &map, account_id).await?)
+pub async fn lives_players(state: State<'_, AppState>, account_id: u32, map: String, format: Option<String>) -> CmdResult<Vec<hl_ingest::lives::MapPlayer>> {
+    Ok(hl_ingest::lives::players_on_map(&state.db, &map, account_id, format.as_deref() == Some("sixes")).await?)
 }
 
 /// Whoever played `class` (or the player's class, round by round, when
 /// `None`) on the other team in the player's rounds on a map: their opposite
 /// number's round openings.
 #[tauri::command]
-pub async fn lives_opposite(state: State<'_, AppState>, account_id: u32, map: String, class: Option<String>) -> CmdResult<hl_ingest::lives::LivesOnMap> {
-    Ok(hl_ingest::lives::opposite(&state.db, account_id, &map, class.as_deref()).await?)
+pub async fn lives_opposite(state: State<'_, AppState>, account_id: u32, map: String, class: Option<String>, format: Option<String>) -> CmdResult<hl_ingest::lives::LivesOnMap> {
+    Ok(hl_ingest::lives::opposite(&state.db, account_id, &map, class.as_deref(), format.as_deref() == Some("sixes")).await?)
 }
 
 /// Every life in one match that began with its round: the match page's

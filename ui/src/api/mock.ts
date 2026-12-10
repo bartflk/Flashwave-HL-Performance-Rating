@@ -927,11 +927,13 @@ export const mockApi: Api = {
           comp("medic_picks", "Medic picks", "per 10 min", 0.16, 51, 50, 0.6),
         ],
       },
-      fights: null,
-      aim: null,
-      life: null,
-      aimAll: null,
-      lifeAll: null,
+      // Your own page has fights, aim and lives in the role (the parity
+      // pass); the Sniper fixture's stand in.
+      fights: _account === null ? base.fights : null,
+      aim: _account === null ? base.aim : null,
+      life: _account === null ? base.life : null,
+      aimAll: _account === null ? base.aimAll : null,
+      lifeAll: _account === null ? base.lifeAll : null,
       headline: { games: 142, seconds: 290_000, won: 81, lost: 55, tied: 6, kills: 2_410, deaths: 1_620, assists: 1_050, damage: 1_266_000, dpm: 262.0, accuracy: null, accuracyGames: 0 },
     });
   },

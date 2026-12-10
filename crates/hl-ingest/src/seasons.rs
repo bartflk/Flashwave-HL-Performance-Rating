@@ -265,6 +265,17 @@ pub async fn fights_card(
 ) -> Result<Option<FightsCard>> {
     let f = FightFilter { class: class.as_str(), model_version: MODEL_VERSION, kind, from, to };
     let (mine, pool) = db.fight_totals(me.account_id(), &f).await?;
+    fights_card_of(mine, pool)
+}
+
+/// [`fights_card`] for one 6v6 role (the 6v6 parity pass): the same lines,
+/// the owner's games in the role against everyone else's in it.
+pub async fn sixes_fights_card(db: &Db, me: SteamId, role: &str, kind: Option<&str>, from: Option<i64>, to: Option<i64>) -> Result<Option<FightsCard>> {
+    let (mine, pool) = db.sixes_fight_totals(me.account_id(), role, &crate::sixes_rating::model_version(), kind, from, to).await?;
+    fights_card_of(mine, pool)
+}
+
+fn fights_card_of(mine: FightTotals, pool: FightTotals) -> Result<Option<FightsCard>> {
     if mine.games == 0 {
         return Ok(None);
     }

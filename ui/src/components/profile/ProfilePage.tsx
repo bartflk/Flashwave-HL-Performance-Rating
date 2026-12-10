@@ -204,19 +204,8 @@ export function ProfilePage({
         </>
       )}
 
-      {tab === "fights" && profile && sixes && (
-        <SixesSoonPanel
-          title={t("Fights & aim")}
-          why={t("Fights in context come from the raw server logs, aim and lives from STV demos. 6v6's are read once its demos are in.")}
-          items={[
-            [t("Fights in context"), t("Kills and deaths by who was alive, and whether they were traded")],
-            [t("Aim"), t("How far off the crosshair was before each kill, from the demo")],
-            [t("Lives"), t("How long each life lasted and where it ended")],
-          ]}
-        />
-      )}
-
-      {tab === "fights" && profile && !sixes && (
+      {/* 6v6 too (the parity pass): fights, aim and lives in the role. */}
+      {tab === "fights" && profile && (
         <>
           {fights && (
             <Fold id="profile-fights">
@@ -239,18 +228,12 @@ export function ProfilePage({
       {tab === "maps" && (
         <>
           {profile && <Tendencies cls={roleClass(profile.class)} sixes={sixes} />}
-          {sixes && (
-            <SixesSoonPanel
-              title={t("Lives on a map")}
-              why={t("Your routes and where each life ended, from STV demos.")}
-              items={[[t("Lives on a map"), t("Each life's route on the map, from the demo")]]}
-            />
-          )}
-          {/* Q68 (Emiel): your own routes, without looking yourself up under Players. */}
-          {ownAccount !== null && !sixes && (
+          {/* Q68 (Emiel): your own routes, without looking yourself up
+              under Players; in 6v6, your 6v6 matches' (the parity pass). */}
+          {ownAccount !== null && (
             <section className="panel">
               <h2>{t("Lives on a map")}</h2>
-              <LivesOnMapTab accountId={ownAccount} name={me?.name ?? t("you")} />
+              <LivesOnMapTab key={sixes ? "6s" : "hl"} accountId={ownAccount} name={me?.name ?? t("you")} sixes={sixes} />
             </section>
           )}
         </>

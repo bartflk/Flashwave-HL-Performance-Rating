@@ -29,9 +29,10 @@ pub struct MapWithLives {
 }
 
 /// The maps `account_id` has routes on, most matches first.
-pub async fn maps(db: &Db, account_id: u32) -> Result<Vec<MapWithLives>> {
+/// `sixes`: in 6v6's matches rather than Highlander's (the parity pass).
+pub async fn maps(db: &Db, account_id: u32, sixes: bool) -> Result<Vec<MapWithLives>> {
     let mut by: HashMap<String, (String, Option<i64>, HashSet<i64>, usize)> = HashMap::new();
-    for r in db.lives_index(account_id).await? {
+    for r in db.lives_index(account_id, sixes).await? {
         let Some(map) = r.map.filter(|m| !m.is_empty()) else { continue };
         let e = by.entry(map_base(&map)).or_insert_with(|| (map.clone(), r.played_at, HashSet::new(), 0));
         if r.played_at > e.1 {
@@ -62,9 +63,9 @@ pub struct MapPlayer {
 
 /// Everyone a demo on this machine followed on `map`, but `me`: those who
 /// shared the most matches with `me` first, then those with the most.
-pub async fn players_on_map(db: &Db, map: &str, me: u32) -> Result<Vec<MapPlayer>> {
+pub async fn players_on_map(db: &Db, map: &str, me: u32, sixes: bool) -> Result<Vec<MapPlayer>> {
     let want = map_base(map);
-    let rows: Vec<_> = db.map_players(&want).await?.into_iter().filter(|r| map_base(&r.map) == want).collect();
+    let rows: Vec<_> = db.map_players(&want, sixes).await?.into_iter().filter(|r| map_base(&r.map) == want).collect();
     let mine: HashSet<i64> = rows.iter().filter(|r| r.account_id == me).map(|r| r.log_id).collect();
     let mut by: HashMap<u32, (String, Option<i64>, HashMap<String, usize>, usize, usize)> = HashMap::new();
     for r in rows.iter().filter(|r| r.account_id != me) {
@@ -244,11 +245,11 @@ fn team_name(n: u8) -> Option<&'static str> {
 }
 
 /// `account_id`'s lives on `map` (any version of it).
-pub async fn on_map(db: &Db, account_id: u32, map: &str) -> Result<LivesOnMap> {
+pub async fn on_map(db: &Db, account_id: u32, map: &str, sixes: bool) -> Result<LivesOnMap> {
     let want = map_base(map);
     // Which lives, by match and demo.
     let mut picked: BTreeMap<i64, (Option<i64>, HashMap<i64, (bool, HashSet<i64>)>)> = BTreeMap::new();
-    for r in db.lives_index(account_id).await? {
+    for r in db.lives_index(account_id, sixes).await? {
         if r.map.as_deref().map(map_base) != Some(want.clone()) {
             continue;
         }
@@ -273,8 +274,8 @@ pub async fn on_map(db: &Db, account_id: u32, map: &str) -> Result<LivesOnMap> {
 /// `account_id` played it on `map` (Flashy: "where both snipers rollout"):
 /// their opposite number, match by match. `None` mirrors whatever class they
 /// were on in each round.
-pub async fn opposite(db: &Db, account_id: u32, map: &str, class: Option<&str>) -> Result<LivesOnMap> {
-    let mine = on_map(db, account_id, map).await?;
+pub async fn opposite(db: &Db, account_id: u32, map: &str, class: Option<&str>, sixes: bool) -> Result<LivesOnMap> {
+    let mine = on_map(db, account_id, map, sixes).await?;
     // Their class and side in each round, by match.
     let mut rounds: BTreeMap<i64, (Option<i64>, HashMap<i64, Vec<(String, String)>>, HashMap<i64, bool>)> = BTreeMap::new();
     for l in &mine.lives {
