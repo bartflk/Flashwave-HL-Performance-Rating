@@ -49,6 +49,8 @@ pub use sixes_sample::{SixesLeagueLogRow, SixesSampleCounts};
 mod demos;
 mod diagnostics;
 mod fights;
+mod fun;
+pub use fun::{FunGameRow, WeekGame};
 mod catalogue;
 mod league_sample;
 mod leagues;

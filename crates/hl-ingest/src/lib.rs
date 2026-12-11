@@ -71,6 +71,7 @@ pub mod sixes_round_win;
 pub mod sixes_sample;
 pub mod sixes_stats;
 pub mod teammates;
+pub mod fun;
 pub mod demos;
 pub mod demostf;
 pub mod stv_parts;

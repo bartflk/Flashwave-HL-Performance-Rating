@@ -7,7 +7,7 @@ import { setTabFormat } from "./gameformat";
 
 const EVENT = "hl:goto";
 
-export type Destination = "rating" | "etf2l" | "rgl" | "settings";
+export type Destination = "rating" | "etf2l" | "rgl" | "settings" | "wrapped" | "compare";
 
 const SETTINGS_EVENT = "hl:settings-section";
 let pendingSettingsSection: string | null = null;
@@ -265,4 +265,24 @@ export function onGoTo(open: (page: Destination) => void): () => void {
   const handler = (e: Event) => open((e as CustomEvent<Destination>).detail);
   window.addEventListener(EVENT, handler);
   return () => window.removeEventListener(EVENT, handler);
+}
+
+/** Who Compare shows (Q92): two account numbers, the first usually you. */
+let comparing: [number | null, number | null] = [null, null];
+const COMPARE_EVENT = "hl:compare";
+
+/** Compare two players side by side. */
+export function openCompare(a: number | null, b: number | null) {
+  comparing = [a, b];
+  goTo("compare");
+  window.dispatchEvent(new CustomEvent(COMPARE_EVENT));
+}
+
+export function comparePair(): [number | null, number | null] {
+  return comparing;
+}
+
+export function onCompare(f: () => void): () => void {
+  window.addEventListener(COMPARE_EVENT, f);
+  return () => window.removeEventListener(COMPARE_EVENT, f);
 }

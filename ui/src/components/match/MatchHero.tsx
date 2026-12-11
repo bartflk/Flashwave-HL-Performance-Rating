@@ -1,3 +1,5 @@
+import { ShareButton } from "../fun/ShareButton";
+import { cardFileName, ratingTone, type CardSpec } from "../../lib/sharecard";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import type { Ledger, MatchContext, MatchDetail, MatchSides, SideTeam, TeamSeason } from "../../api/types";
@@ -10,6 +12,7 @@ import { Country } from "../Country";
 import { MedalGlyph } from "../players/MedalGlyph";
 import { DivisionBadge, seasonLong, seasonShort } from "../players/PlayerProfile";
 import { Backdrop } from "../Backdrop";
+import { classLabel } from "../analysis/common";
 import { RglLinkLine } from "../RglLinkTag";
 
 /**
@@ -79,6 +82,7 @@ export function MatchHero({ d, ledger }: { d: MatchDetail; ledger?: Ledger | nul
           <RglLinkLine logId={d.logId} />
         </div>
         <div className="mx-badges">
+          <ShareButton card={() => matchCard(d, maps, left, score(left), score(right), leftTeam?.name ?? null, rightTeam?.name ?? null, result)} name={cardFileName(maps[0] ? splitMap(maps[0]).name : d.map, d.logId)} />
           <BookmarkButton
             b={{
               kind: "match",
@@ -321,4 +325,41 @@ function Links({ d }: { d: MatchDetail }) {
       )}
     </span>
   );
+}
+
+/** The match as a share card (Q89): the score with your side first, and
+ *  your line when you played. */
+function matchCard(d: MatchDetail, maps: string[], left: "Red" | "Blue", a: number, b: number, leftName: string | null, rightName: string | null, result: string | null): CardSpec {
+  const me = d.players.find((p) => p.isMe) ?? null;
+  const mapName = (maps.length > 0 ? maps : [d.map ?? ""]).map((m) => capitalize(splitMap(m).name ?? m)).join(" + ");
+  const sideName = (side: "Red" | "Blue", name: string | null) => name ?? (side === "Red" ? t("RED") : t("BLU"));
+  const right = left === "Red" ? "Blue" : "Red";
+  const r = me?.rating?.score ?? null;
+  const verdict = d.myTeam && result ? (result === "W" ? t("Victory") : result === "L" ? t("Defeat") : t("Draw")) : null;
+  return {
+    kicker: [t("Match"), mapName, verdict].filter(Boolean).join(" · "),
+    title: `${sideName(left, leftName)} ${a}:${b} ${sideName(right, rightName)}`,
+    subtitle: formatDate(d.playedAt, true),
+    big: me && r !== null ? { value: r.toFixed(2), label: t("rating"), tone: ratingTone(r) } : undefined,
+    stats: me
+      ? [
+          { label: t("Class"), value: me.mainClass ? classLabel(me.mainClass) : "–" },
+          { label: t("K / D / A"), value: `${me.kills} / ${me.deaths} / ${me.assists}` },
+          { label: t("DPM"), value: me.timeS > 0 ? String(Math.round((me.dmg * 60) / me.timeS)) : "–" },
+          { label: t("Damage"), value: me.dmg.toLocaleString() },
+        ]
+      : undefined,
+    // The match's best three, whoever they were.
+    rowsTitle: t("Best rated"),
+    rows: [...d.players]
+      .filter((p) => p.rating !== null)
+      .sort((x, y) => (y.rating?.score ?? 0) - (x.rating?.score ?? 0))
+      .slice(0, 3)
+      .map((p) => ({
+        left: `${p.name}${p.mainClass ? ` · ${classLabel(p.mainClass)}` : ""}`,
+        right: (p.rating?.score ?? 0).toFixed(2),
+        tone: ratingTone(p.rating?.score ?? null),
+      })),
+    who: me?.name,
+  };
 }

@@ -7,7 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { type Career, type CatDivision, type Etf2lRoster, type Medal, type Mvp, type Official, type PlayerProfile as Profile, type PlayerSeason } from "../../api/types";
 import { formatDate, formatMonth, formatStay } from "../../lib/format";
-import { openLeagueMatch, openTournament } from "../../lib/goto";
+import { openLeagueMatch, openTournament, openCompare } from "../../lib/goto";
+import "../fun/fun.css";
 import { ClassIcon } from "../ClassIcon";
 import { roleClass, unitLabel } from "../../lib/gameformat";
 import { classLabel } from "../analysis/common";
@@ -64,6 +65,10 @@ export function PlayerProfile({ accountId, yours }: { accountId: number; yours: 
               {label}
             </button>
           ))}
+          {/* Q92: side by side with you. */}
+          <button className="km-chip pp-compare" onClick={() => openCompare(null, p.accountId)} title={t("Compare them with you, side by side")}>
+            {t("Compare with me")}
+          </button>
         </nav>
         {tab === "overview" && <Overview p={p} />}
         {tab === "depth" && <DeepPanels accountId={p.accountId} />}

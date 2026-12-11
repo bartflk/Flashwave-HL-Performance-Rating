@@ -30,6 +30,11 @@ import { OwnerBadge } from "./components/OwnerBadge";
 import { RestoreBanner } from "./components/RestoreBanner";
 import { BookmarksMenu } from "./components/Bookmarks";
 import { HelpMenu } from "./components/HelpMenu";
+import { WrappedPage } from "./components/fun/WrappedPage";
+import { ComparePage } from "./components/fun/ComparePage";
+import { presencePage } from "./lib/presence";
+import { useCvd } from "./lib/cvd";
+import { checkNewBests } from "./lib/newbest";
 import "./App.css";
 import "./components/match/match.css";
 import { Etf2lMark } from "./components/Etf2lMark";
@@ -39,7 +44,7 @@ import { SixesPage } from "./components/sixes/SixesPage";
 import { FORMAT_TABS, useFormatsPlayed, useTabFormats, type FormatTab as FormatTabId } from "./lib/gameformat";
 import { FormatTab } from "./components/FormatTab";
 
-type Tab = "matches" | "profile" | "etf2l" | "rgl" | "settings" | "rating";
+type Tab = "matches" | "profile" | "etf2l" | "rgl" | "settings" | "rating" | "wrapped" | "compare";
 
 // Settings is not one of these: it is the cog on the far right, where a
 // setting belongs, rather than a fourth thing to read.
@@ -56,6 +61,8 @@ export default function App() {
   // Subscribed here, once: nothing below is memoised, so a language change
   // re-renders the whole tree and every `t()` in it reads the new table.
   useLanguage();
+  // The colour-blind palette (Q103) recolours what is already drawn.
+  useCvd();
   // Highlander or 6v6 on each tab that has both (the 6v6 plan, P0).
   const played = useFormatsPlayed();
   const fmt = useTabFormats();
@@ -142,6 +149,13 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [ready, qc]);
 
+  // Discord's line follows the page (Q101); only sent when switched on.
+  useEffect(() => presencePage(openLog !== null ? "match" : tab), [tab, openLog]);
+  const owner = useQuery({ queryKey: ["owner"], queryFn: () => api.getOwner(), enabled: ready, staleTime: 10 * 60_000 });
+  // Where the records stood, so the first sync's new bests can be told (Q90).
+  useEffect(() => {
+    if (ready) void checkNewBests();
+  }, [ready]);
   // The saved season's dates follow the live ones (see refreshSeason).
   const seasons = useQuery({ queryKey: ["seasons", false], queryFn: () => api.listSeasons(), staleTime: 60_000, enabled: ready });
   useEffect(() => {
@@ -175,6 +189,8 @@ export default function App() {
   }
 
   const data = status.data;
+  const ownAccount = data.config.steamid ? accountOfSteam(data.config.steamid) : null;
+  const ownerName = owner.data?.name ?? tr("You");
 
   // Before anything else, including setup: a wiped install looks exactly like
   // a new one, and only the backup beside it tells them apart.
@@ -288,6 +304,13 @@ export default function App() {
           <ErrorBoundary what="RGL"><RglPage active={tab === "rgl" && openLog === null} steamid={data.config.steamid} onOpenMatch={setOpenLog} /></ErrorBoundary>
         </div>
       )}
+      {/* Q88 and Q92: full pages, opened from the profile and player pages. */}
+      {tab === "wrapped" && openLog === null && (
+        <ErrorBoundary what="Wrapped"><WrappedPage name={ownerName} onBack={nav.back} onOpenMatch={setOpenLog} /></ErrorBoundary>
+      )}
+      {tab === "compare" && openLog === null && (
+        <ErrorBoundary what="Compare"><ComparePage me={ownAccount} onBack={nav.back} /></ErrorBoundary>
+      )}
       {tab === "rating" && openLog === null && (
         <ErrorBoundary what="How ratings work"><RatingGuidePage onBack={nav.back} /></ErrorBoundary>
       )}
@@ -328,4 +351,13 @@ function Cog() {
       />
     </svg>
   );
+}
+
+/** SteamID64 to the account number. */
+function accountOfSteam(steamid64: string): number | null {
+  try {
+    return Number(BigInt(steamid64) - 76561197960265728n);
+  } catch {
+    return null;
+  }
 }

@@ -1,4 +1,5 @@
 import { MissingDemosPanel } from "./match/StvParts";
+import { CvdPanel, DiscordPanel, ExportPanel } from "./fun/FunSettings";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { friendlyText } from "../lib/apierror";
 import { setTournamentDividers, useTournamentDividers } from "../lib/tourneys";
@@ -101,6 +102,7 @@ export function Settings({
       sections: [
         ...(played.sixesEnabled ? [{ id: "formats", title: t("Formats you play"), icon: "list" as const }] : []),
         { id: "history", title: t("How far back"), icon: "clock" },
+        { id: "export", title: t("Export and share"), icon: "drive" },
         { id: "import", title: t("Logs that didn't import"), icon: "fileX" },
         { id: "etf2l", title: t("ETF2L and match types"), icon: "shield" },
         { id: "rawlogs", title: t("Raw logs"), icon: "list" },
@@ -209,6 +211,7 @@ export function Settings({
               summary={t("How big everything is drawn")}>
               <ScalePanel />
               <StatColoursPanel />
+              <CvdPanel />
               <TournamentDividersPanel />
             </SettingsSection>
             <SettingsSection id="problems" icon="alert" title={t("Problems")} keywords="errors bug report discord"
@@ -238,6 +241,11 @@ export function Settings({
                 </div>
               </SettingsSection>
             )}
+            <SettingsSection id="export" icon="drive" title={t("Export and share")} keywords="export csv json excel sheets discord presence status share"
+              summary={t("Your matches as a file, and your Discord status")}>
+              <ExportPanel />
+              <DiscordPanel />
+            </SettingsSection>
             <SettingsSection id="history" icon="clock" title={t("How far back")} keywords="history years old scrims pugs"
               summary={t("Which of your older matches are downloaded")}
               info={t("Officials always count, however old. Older scrims and pugs are only listed: they cost nothing until you open one.")}>

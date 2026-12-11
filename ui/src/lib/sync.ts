@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { checkNewBests } from "./newbest";
+import { presenceRefresh } from "./presence";
 import type { QueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { noteError } from "./problems";
@@ -176,6 +178,9 @@ export function watchSync(qc: QueryClient) {
       void checkEtf2lDaily(qc);
       // A sync makes a backup: whether they have piled up.
       void checkStorage();
+      // Records the new matches set (Q90), and Discord's last match (Q101).
+      void checkNewBests();
+      presenceRefresh();
     },
     onError: (e) => {
       if (e.kind === "cancelled") {

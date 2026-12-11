@@ -3641,3 +3641,91 @@ export interface RglLink {
   opponent: string;
   won: boolean | null;
 }
+
+// ---- The fun features (PLAN.md Q88-Q103) ------------------------------------
+
+/** One of your games, for records, goals, achievements and Wrapped. */
+export interface FunGame {
+  logId: number;
+  playedAt: number;
+  map: string | null;
+  title: string | null;
+  class: string | null;
+  /** 6v6: the main role rated in the game. */
+  role: string | null;
+  timeS: number;
+  kills: number;
+  deaths: number;
+  assists: number;
+  dmg: number;
+  heal: number;
+  airshots: number;
+  headshots: number;
+  backstabs: number;
+  longestStreak: number;
+  rating: number | null;
+  won: boolean | null;
+  kind: ContextKind | null;
+  sixes: boolean;
+}
+
+/** Kills between you and one other player. */
+export interface Duel {
+  accountId: number;
+  name: string;
+  /** Their kills on you. */
+  onMe: number;
+  /** Your kills on them. */
+  byMe: number;
+  matches: number;
+}
+
+export interface PeriodMate {
+  accountId: number;
+  name: string;
+  games: number;
+  won: number;
+}
+
+export interface WeekPick {
+  slot: string;
+  accountId: number;
+  name: string | null;
+  teamId: number | null;
+  team: string | null;
+  rating: number;
+  maps: number;
+  matchId: number;
+}
+
+export interface TeamOfTheWeek {
+  season: number | null;
+  seasons: Array<[number, string]>;
+  weeks: Array<{ week: number; from: number; divisions: Array<{ division: string; tier: number | null; picks: WeekPick[] }> }>;
+}
+
+export interface WinChance {
+  /** The first team's chance, 0 to 1. */
+  chance: number;
+  strength: [number, number];
+  games: [number, number];
+  favouriteWon: number;
+  measuredOn: number;
+}
+
+export interface ReplayDemo {
+  demoId: number;
+  map: string | null;
+  tickRate: number;
+  players: Array<{ slot: number; accountId: number | null; name: string }>;
+  rounds: Array<{ n: number; from: number; to: number; winner: number }>;
+}
+
+export interface ReplayRound {
+  from: number;
+  step: number;
+  /** Per frame, six numbers per player in slot order: x, y, yaw, state, health, charge. */
+  frames: number[][];
+  /** [tick, killer slot or -1, victim slot] */
+  kills: Array<[number, number, number]>;
+}

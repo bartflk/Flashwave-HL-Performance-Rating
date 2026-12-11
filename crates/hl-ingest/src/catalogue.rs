@@ -1237,6 +1237,54 @@ impl Catalogue {
         out
     }
 
+    /// A fixture's win chance from the season's results (Q91). The two
+    /// teams' strengths are fitted on every decided official of the newest
+    /// season either has played in; the slope from strength difference to a
+    /// win is fitted over every official of every season, each side's
+    /// strength measured without that official. `None` when either team has
+    /// too few results.
+    pub fn win_chance(&self, a: i64, b: i64) -> Option<crate::fun::WinChance> {
+        let strength = self.results_strength();
+        let mut pairs: Vec<(f64, bool)> = Vec::new();
+        for m in self.matches.values().filter(|m| Self::played(m) && m.stage != "Cup") {
+            let (Some(r1), Some(r2)) = (m.r1, m.r2) else { continue };
+            if r1 == r2 {
+                continue;
+            }
+            let (Some(s1), Some(s2)) = (strength.get(&(m.match_id, m.clan1)), strength.get(&(m.match_id, m.clan2))) else { continue };
+            pairs.push(((s1 - s2) / RESULTS_SCALE, r1 > r2));
+        }
+        if pairs.len() < 50 {
+            return None;
+        }
+        let k = crate::fun::fit_slope(&pairs);
+        let favourite_won = pairs.iter().filter(|(x, w)| *x != 0.0 && (*x > 0.0) == *w).count() as f64 / pairs.iter().filter(|(x, _)| *x != 0.0).count().max(1) as f64;
+        let results = self.team_results();
+        let season = results.keys().filter(|(_, t)| *t == a || *t == b).map(|(s, _)| *s).max()?;
+        let n_a = results.get(&(season, a)).map_or(0, |v| v.len());
+        let n_b = results.get(&(season, b)).map_or(0, |v| v.len());
+        if n_a < RESULTS_MIN || n_b < RESULTS_MIN {
+            return None;
+        }
+        let games: Vec<(i64, i64, i64, f64)> = self
+            .matches
+            .values()
+            .filter(|m| m.season == season && Self::played(m) && m.stage != "Cup")
+            .filter_map(|m| Some((m.match_id, m.clan1, m.clan2, m.r1? as f64 / (m.r1? + m.r2?) as f64)))
+            .collect();
+        let fit = bradley_terry(&games, None, 60, None);
+        let (sa, sb) = (fit.get(&a).copied().unwrap_or(0.0), fit.get(&b).copied().unwrap_or(0.0));
+        let chance = 1.0 / (1.0 + (-k * (sa - sb)).exp());
+        let round2 = |x: f64| (x * 100.0).round() / 100.0;
+        Some(crate::fun::WinChance {
+            chance: (chance * 1000.0).round() / 1000.0,
+            strength: (round2(1.0 + RESULTS_SCALE * sa), round2(1.0 + RESULTS_SCALE * sb)),
+            games: (n_a, n_b),
+            favourite_won: (favourite_won * 1000.0).round() / 1000.0,
+            measured_on: pairs.len(),
+        })
+    }
+
     /// Each team's results in a season, by official: `(season, team) ->
     /// [(match, share of the rounds won)]`. A cup and a default win left
     /// out. What a team did, not how its players' logs rated.

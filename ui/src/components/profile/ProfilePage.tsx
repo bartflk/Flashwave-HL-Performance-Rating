@@ -20,7 +20,7 @@ import {
 import { Achievements, DivisionBadge, type HeaderFormat, PlayerHeader, RecentOfficials, RosterChip, SeasonsTable, TeamAvatar, TournamentsTable, TeamStays, TrendsCareer } from "../players/PlayerProfile";
 import { Etf2lMark } from "../Etf2lMark";
 import { LogsTfCareer } from "../players/LogsTfCareer";
-import { openLeagueMatch, openSixesMatch } from "../../lib/goto";
+import { goTo, openLeagueMatch, openPlayer, openSixesMatch } from "../../lib/goto";
 import "../players/players.css";
 import { PlayerStatsCard } from "../players/PlayerStats";
 import { TeammatesPanel } from "./TeammatesPanel";
@@ -45,6 +45,10 @@ import { Help, ComponentTip, StatTip } from "../StatTip";
 import type { GlossaryKey } from "../../lib/glossary";
 import { SortTh, useSort } from "../../lib/sort";
 import { Loading, Refreshing } from "../Spinner";
+import { RecordsTab } from "../fun/RecordsTab";
+import { RivalsTab, OwnMapPool } from "../fun/RivalsTab";
+import { WrappedBanner } from "../fun/WrappedPage";
+import { CoachLine } from "../fun/CoachLine";
 
 /** Below this many rated games a profile is shown, but flagged as thin. */
 const THIN_SAMPLE = 20;
@@ -127,7 +131,7 @@ export function ProfilePage({
   // The class, kind and period apply to these; Career and Teammates are
   // about you, not one class.
   // 6v6's In depth is by role too.
-  const classBound = tab === "overview" || tab === "rating" || tab === "fights" || tab === "maps" || (sixes && tab === "depth");
+  const classBound = tab === "overview" || tab === "rating" || tab === "fights" || tab === "maps" || tab === "records" || (sixes && tab === "depth");
   const aim = q.data.aim || q.data.life;
 
   return (
@@ -161,10 +165,13 @@ export function ProfilePage({
               </button>
             ))}
           </nav>
-          <div className="profile-filters">
-            <KindFilter kind={kind} onChange={setKind} split={lastSplit.current} />
-            <PeriodPicker sixes={sixes} />
-          </div>
+          {/* Records are every game's: the kind and period do not apply. */}
+          {tab !== "records" && (
+            <div className="profile-filters">
+              <KindFilter kind={kind} onChange={setKind} split={lastSplit.current} />
+              <PeriodPicker sixes={sixes} />
+            </div>
+          )}
         </div>
       )}
 
@@ -174,6 +181,7 @@ export function ProfilePage({
         </div>
       )}
 
+      {tab === "overview" && !other && <WrappedBanner onOpen={() => goTo("wrapped")} />}
       {tab === "overview" && profile && <Overview p={profile} me={me} headline={q.data.headline ?? null} onOpenMatch={onOpenMatch} onKind={setKind} onCareer={() => setTab("career")} sixes={sixes} />}
 
       {tab === "rating" && (
@@ -191,6 +199,7 @@ export function ProfilePage({
           )}
           {profile && (
             <>
+              {!other && profile.components.length > 0 && <CoachLine items={profile.components} labelOf={rustText} />}
               <Fold id="profile-components">
                 <Components items={profile.components} formWindow={Math.min(profile.formWindow, profile.games)} />
               </Fold>
@@ -232,6 +241,7 @@ export function ProfilePage({
 
       {tab === "maps" && (
         <>
+          {!other && <OwnMapPool sixes={sixes} who={me?.name ?? t("you")} />}
           {profile && <Tendencies cls={roleClass(profile.class)} sixes={sixes} />}
           {/* Q68 (Emiel): your own routes, without looking yourself up
               under Players; in 6v6, your 6v6 matches' (the parity pass). */}
@@ -248,6 +258,9 @@ export function ProfilePage({
       {tab === "depth" && sixes && active && <SixesDeepPanel role={active} account={other ? accountId : null} />}
 
       {tab === "career" && me && (sixes ? <SixesCareer me={me} s={sixesOwn ?? null} /> : <Career me={me} />)}
+
+      {tab === "records" && !other && <RecordsTab sixes={sixes} slot={active} who={me?.name ?? t("you")} onOpenMatch={onOpenMatch} />}
+      {tab === "rivals" && !other && <RivalsTab who={me?.name ?? t("you")} onPlayer={openPlayer} />}
 
       {tab === "teammates" && (
         <section className="panel">
@@ -364,13 +377,15 @@ function headerOf(s: SixesProfile, role: string | null): HeaderFormat {
 }
 
 /** The profile's sections, as tabs: one page was ~8,000 px of panels. */
-type PfTab = "overview" | "rating" | "depth" | "fights" | "maps" | "career" | "teammates";
+type PfTab = "overview" | "rating" | "depth" | "fights" | "maps" | "records" | "rivals" | "career" | "teammates";
 const PF_TABS: Array<[PfTab, string]> = [
   ["overview", k("Overview")],
   ["rating", k("Rating")],
   ["depth", k("In depth")],
   ["fights", k("Fights & aim")],
   ["maps", k("Maps")],
+  ["records", k("Records")],
+  ["rivals", k("Rivals")],
   ["career", k("Career")],
   ["teammates", k("Teammates")],
 ];

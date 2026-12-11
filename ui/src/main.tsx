@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App";
 import "./index.css";
 import { initTheme } from "./lib/theme";
+import "./lib/cvd";
 import { initScale, watchScaleKeys } from "./lib/scale";
 import { loadUserLanguages } from "./lib/userLang";
 import { loadEtf2lNames } from "./lib/etf2lNames";

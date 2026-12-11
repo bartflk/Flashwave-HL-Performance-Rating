@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 import type { StatScales } from "../api/types";
+import { cvdOn } from "./cvd";
 
 /**
  * Colours for how a number stands on its class (Flashy: "a colour-coded
@@ -90,15 +91,28 @@ const RG: [number, string][] = [
   [100, "#3fcf6e"],
 ];
 
-/** The red-to-green colour at a percentile. */
+/** The same scale for colour blindness (Q103): orange the bottom, a light
+ *  grey around the average, blue the top -- the pair deuteranopia and
+ *  protanopia still tell apart. */
+const CVD: [number, string][] = [
+  [0, "#e8772e"],
+  [25, "#f0a35c"],
+  [55, "#d4d7dd"],
+  [75, "#7fb3ea"],
+  [100, "#3d8fe0"],
+];
+
+/** The red-to-green colour at a percentile (blue to orange with the
+ *  colour-blind palette on). */
 export function redGreen(pct: number): string {
+  const stops = cvdOn() ? CVD : RG;
   // Past either end is the end colour: mixing beyond a stop gives channel
   // values below 0 or above 255, which is not a colour.
   pct = Number.isNaN(pct) ? 0 : Math.min(Math.max(pct, 0), 100);
-  for (let i = 1; i < RG.length; i++) {
-    if (pct <= RG[i][0]) return mix(RG[i - 1][1], RG[i][1], (pct - RG[i - 1][0]) / (RG[i][0] - RG[i - 1][0]));
+  for (let i = 1; i < stops.length; i++) {
+    if (pct <= stops[i][0]) return mix(stops[i - 1][1], stops[i][1], (pct - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]));
   }
-  return RG[RG.length - 1][1];
+  return stops[stops.length - 1][1];
 }
 
 export function useStatScales() {

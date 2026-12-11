@@ -18,6 +18,8 @@ import { checkForUpdate, dismissUpdate, installUpdate, restartNow, useUpdate } f
 import { t, tx } from "../lib/i18n";
 import { Spinner } from "./Spinner";
 import type { JobKind, SyncReport } from "../api/types";
+import { NewBestCard } from "./fun/NewBestCard";
+import { useNewBests } from "../lib/newbest";
 
 /** The card's title while a job runs, once it is done, and once it is stopped. */
 function jobTitle(kind: JobKind, when: "running" | "done" | "cancelled"): string {
@@ -52,10 +54,11 @@ export function Notifications({ onOpenMatch }: { onOpenMatch: (logId: number) =>
   const etf2l = useEtf2lCheck();
   const storage = useStorageNotice();
   const played = useFormatsPlayed();
+  const bests = useNewBests();
   const sixesDismissed = useSixesNoticeDismissed();
   const sixes = played.sixesEnabled && !sixesDismissed;
   const quiet = update.state === "idle" || update.state === "checking" || update.state === "current";
-  if (downloads.length === 0 && sync.state === "idle" && !demo && !fresh && !etf2l && !storage && !sixes && quiet) return null;
+  if (downloads.length === 0 && sync.state === "idle" && !demo && !fresh && !etf2l && !storage && !sixes && quiet && bests.length === 0) return null;
 
   return (
     <div className="downloads" role="status" aria-live="polite">
@@ -64,6 +67,7 @@ export function Notifications({ onOpenMatch }: { onOpenMatch: (logId: number) =>
       <NewLogsCard />
       <Etf2lCheckCard />
       <StorageCard />
+      <NewBestCard onOpenMatch={onOpenMatch} />
       <DemoSeenCard />
       <SyncCard />
       {downloads.map((d) => (
