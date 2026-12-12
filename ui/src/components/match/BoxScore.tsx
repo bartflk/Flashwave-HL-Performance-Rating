@@ -1,4 +1,5 @@
 import { mainSixesRating, sixesImpact } from "../../lib/sixesmatchups";
+import { refreshLocal } from "../../lib/querycache";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { RatingValue } from "../RatingValue";
 import { createPortal } from "react-dom";
@@ -372,7 +373,8 @@ function OwnRole({ logId, role, cls }: { logId: number; role: StoredRole | undef
   if (!pair) return <RoleTag role={role} />;
   const set = async (r: string | null) => {
     await api.setOwnRole(logId, r);
-    void qc.invalidateQueries({ queryKey: ["match_roles", logId] });
+    // A role moves every rating and number built on it (querycache.ts).
+    refreshLocal(qc);
   };
   return (
     <select

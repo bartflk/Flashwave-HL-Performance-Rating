@@ -35,6 +35,7 @@ import { WrappedBanner, WrappedPage } from "./components/fun/WrappedPage";
 import { dismissWrapped, useWrappedShown } from "./lib/wrappednotice";
 import { presencePage } from "./lib/presence";
 import { useCvd } from "./lib/cvd";
+import { checkCacheVersion } from "./lib/querycache";
 import { checkNewBests } from "./lib/newbest";
 import "./App.css";
 import "./components/match/match.css";
@@ -158,6 +159,10 @@ export default function App() {
   useEffect(() => {
     if (ready) void checkNewBests();
   }, [ready]);
+  // A cache kept from another version of the app is dropped (querycache.ts).
+  useEffect(() => {
+    if (status.data?.version) checkCacheVersion(qc, status.data.version);
+  }, [status.data?.version, qc]);
   // The saved season's dates follow the live ones (see refreshSeason).
   const seasons = useQuery({ queryKey: ["seasons", false], queryFn: () => api.listSeasons(), staleTime: 60_000, enabled: ready });
   useEffect(() => {

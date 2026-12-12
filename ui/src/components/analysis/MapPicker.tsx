@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { refreshLocal } from "../../lib/querycache";
 import { friendlyText } from "../../lib/apierror";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
@@ -36,7 +37,7 @@ export function MapPicker({ logId, rounds, current }: { logId: number; rounds: n
     try {
       await api.setRoundMap(logId, rounds, map);
       // The rounds' maps feed the match page, the list and the kill map.
-      for (const key of [["analysis", logId], ["match", logId], ["matches"]]) void qc.invalidateQueries({ queryKey: key });
+      refreshLocal(qc);
       setPick("");
       if (map !== null) setOpen(false);
     } catch (e) {

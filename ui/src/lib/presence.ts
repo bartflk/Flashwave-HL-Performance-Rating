@@ -77,15 +77,20 @@ function lastLine(games: FunGame[]): string | null {
 }
 
 let timer: number | undefined;
+/** Whether Discord is showing something of ours. */
+let shown = false;
 
 async function push(now: boolean) {
   if (timer !== undefined) window.clearTimeout(timer);
   const go = async () => {
     try {
       if (!on) {
-        await api.setDiscordPresence(null, null);
+        // Cleared once, when switched off; nothing to send while it stays off.
+        if (shown) await api.setDiscordPresence(null, null);
+        shown = false;
         return;
       }
+      shown = true;
       if (last === null) last = lastLine(await api.getFunGames());
       await api.setDiscordPresence(last ?? "Flashwave.tf", t(PAGES[page] ?? PAGES.matches));
     } catch {

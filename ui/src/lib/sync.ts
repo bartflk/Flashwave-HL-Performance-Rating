@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { checkNewBests } from "./newbest";
+import { refreshLeague, refreshLocal } from "./querycache";
 import { presenceRefresh } from "./presence";
 import type { QueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
@@ -64,29 +65,10 @@ function set(next: SyncState) {
   listeners.forEach((l) => l());
 }
 
-/** Everything a finished sync could have changed. */
+/** Everything a finished sync could have changed: every page built from
+ *  the database is read again when shown (querycache.ts). */
 function invalidateAll(qc: QueryClient) {
-  for (const key of [
-    "matches",
-    "index_stats",
-    "profile",
-    "match",
-    "teammates",
-    "context_counts",
-    "rawlog_stats",
-    "played_filters",
-    "all_history",
-    // The Period picker's seasons, the Seasons tab, the tournament dividers
-    // and the map tendencies are all built from the matches a sync stores:
-    // after a first sync the picker would have no seasons until a restart.
-    "seasons",
-    "seasons-view",
-    "my_tournaments",
-    "tendencies",
-    "stat_scales",
-  ]) {
-    void qc.invalidateQueries({ queryKey: [key] });
-  }
+  refreshLocal(qc);
 }
 
 /** Start listening to the backend's sync events. Safe to call twice. */
@@ -126,6 +108,10 @@ export function watchSync(qc: QueryClient) {
       void qc.invalidateQueries({ queryKey: [key] });
     }
   });
+
+  // The league sample's job rates as it downloads: its pages follow, at
+  // most every ten minutes.
+  void api.onLeagueProgress(() => refreshLeague(qc));
 
   void api.onSync({
     onProgress: (p) => {

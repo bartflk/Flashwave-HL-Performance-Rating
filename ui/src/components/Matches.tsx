@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
+import { refreshLocal } from "../lib/querycache";
 import { ApiError } from "./ApiError";
 import { friendlyText } from "../lib/apierror";
 import { RatingValue } from "./RatingValue";
@@ -588,9 +589,7 @@ function ImportLog({ onOpen }: { onOpen: (logId: number) => void }) {
     try {
       const got = await api.importLog(text.trim());
       setText("");
-      void qc.invalidateQueries({ queryKey: ["matches"] });
-      void qc.invalidateQueries({ queryKey: ["index_stats"] });
-      void qc.invalidateQueries({ queryKey: ["failed_logs"] });
+      refreshLocal(qc);
       if (got.yours) {
         setOpen(false);
         // A part of a combined log is shown as the combined one (Q71).

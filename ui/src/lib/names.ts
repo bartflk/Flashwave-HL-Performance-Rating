@@ -36,7 +36,7 @@ let names = new Map<number, string>();
 let snapshot = { source, count: 0 };
 let listeners: Array<() => void> = [];
 // Told only when what the pages show would change, so they refetch.
-let refetchers: Array<() => void> = [];
+let refetchers: Array<(firstLoad: boolean) => void> = [];
 
 function emit() {
   snapshot = { source, count: names.size };
@@ -52,16 +52,24 @@ export function setNameSource(s: NameSource) {
     // Not remembered across restarts, but the pages still change now.
   }
   emit();
-  refetchers.forEach((f) => f());
+  refetchers.forEach((f) => f(false));
 }
 
 /** The ETF2L names, by account id, as the backend sends them (string keys). */
+/** Whether the names were read once this session. */
+let namesLoaded = false;
+
 export function setEtf2lNames(byAccount: Record<string, string>) {
   const next = new Map(Object.entries(byAccount).map(([k, v]) => [Number(k), v] as const));
   const same = next.size === names.size && [...next].every(([k, v]) => names.get(k) === v);
+  const first = !namesLoaded;
+  namesLoaded = true;
   names = next;
   emit();
-  if (!same && source === "etf2l") refetchers.forEach((f) => f());
+  // The first load at startup is not a change: what is on screen, and the
+  // copy kept from the last session (querycache.ts), already carries the
+  // names. Refetching everything then undid the kept copy at every start.
+  if (!same && source === "etf2l") refetchers.forEach((f) => f(first));
 }
 
 /** Re-render on a change of source or of the names known. */
@@ -78,7 +86,7 @@ export function useNameSource(): { source: NameSource; count: number } {
 }
 
 /** Call `f` whenever the names on screen would change; returns the unsubscribe. */
-export function onNamesChanged(f: () => void): () => void {
+export function onNamesChanged(f: (firstLoad: boolean) => void): () => void {
   refetchers.push(f);
   return () => {
     refetchers = refetchers.filter((x) => x !== f);
