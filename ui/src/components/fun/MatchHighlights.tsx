@@ -17,7 +17,8 @@ import "./fun.css";
  */
 export function MatchHighlights({ d }: { d: MatchDetail }) {
   const q = useQuery({ queryKey: ["analysis", d.logId], queryFn: () => api.getMatchAnalysis(d.logId) });
-  const [mineOnly, setMineOnly] = useState(false);
+  // Yours first (Flashy): everyone's is one click away.
+  const [mineOnly, setMineOnly] = useState(true);
   const all = useMemo(() => (q.data ? highlights(q.data) : []), [q.data]);
   if (!q.data || all.length === 0) return null;
   const me = q.data.players.find((p) => p.isMe)?.accountId ?? null;
@@ -32,11 +33,11 @@ export function MatchHighlights({ d }: { d: MatchDetail }) {
         </h2>
         {me !== null && (
           <div className="km-seg" role="group" aria-label={t("Whose")}>
-            <button className={!mineOnly ? "on" : ""} onClick={() => setMineOnly(false)}>
-              {t("Everyone")}
-            </button>
             <button className={mineOnly ? "on" : ""} onClick={() => setMineOnly(true)}>
               {t("Yours")}
+            </button>
+            <button className={!mineOnly ? "on" : ""} onClick={() => setMineOnly(false)}>
+              {t("Everyone")}
             </button>
           </div>
         )}
