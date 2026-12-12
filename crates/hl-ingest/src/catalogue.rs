@@ -2551,6 +2551,10 @@ pub struct PlayerDivision {
     /// The match was inside that season; false when it was between seasons
     /// or in one the player did not play, and the nearest was used.
     pub exact: bool,
+    /// "rgl" for a player with no ETF2L division, placed by their RGL one
+    /// (the division keeps RGL's name; the tier is its place on the ladder).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub league: Option<&'static str>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -2616,10 +2620,14 @@ pub async fn match_divisions(db: &Db, log_id: i64) -> Result<MatchDivisions> {
     let windows = cat.season_windows();
     let divisions = cat.divisions();
     let mut players = HashMap::new();
+    // RGL's divisions as last read (no request here), for players ETF2L has none for.
+    let rgl = crate::rgl_divs::stored(db).await.map(|(s, _)| s).unwrap_or_default();
     for a in accounts {
         if let Some((tier, division, season, exact)) = division_at(&windows, &divisions, a, played_at) {
             let season_name = windows.iter().find(|w| w.0 == season).map(|w| w.1.clone()).unwrap_or_default();
-            players.insert(a, PlayerDivision { tier, division, season, season_name, exact });
+            players.insert(a, PlayerDivision { tier, division, season, season_name, exact, league: None });
+        } else if let Some(p) = crate::rgl_divs::division_at(&rgl, a, played_at) {
+            players.insert(a, p);
         }
     }
     // Every tier by today's name: "High", not the older "Division 1".
@@ -2655,7 +2663,7 @@ async fn sixes_divisions(db: &Db, played_at: i64, accounts: &[u32]) -> Result<Ma
         // The nearest season wins; on a tie (two divisions in one season), the higher one.
         let better = best.get(&a).is_none_or(|(d, p)| distance < *d || (distance == *d && tier < p.tier));
         if better {
-            best.insert(a, (distance, PlayerDivision { tier, division, season, season_name, exact }));
+            best.insert(a, (distance, PlayerDivision { tier, division, season, season_name, exact, league: None }));
         }
     }
     Ok(MatchDivisions { players: best.into_iter().map(|(a, (_, p))| (a, p)).collect(), tier_names })

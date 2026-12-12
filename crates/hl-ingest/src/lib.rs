@@ -55,6 +55,7 @@ pub mod combined;
 pub mod etf2l;
 pub mod rgl;
 pub mod rgl_own;
+pub mod rgl_divs;
 pub mod rgl_rank;
 pub mod rgl_stats;
 pub mod roles;

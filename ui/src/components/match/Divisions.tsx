@@ -3,6 +3,7 @@ import { api } from "../../api/client";
 import type { MatchDetail, MatchDivisions, Team } from "../../api/types";
 import { teamLabel } from "../../lib/format";
 import { t } from "../../lib/i18n";
+import { RglMark } from "../RglMark";
 
 /**
  * The division of the people you play (Q38, Flashy): every player's ETF2L
@@ -20,6 +21,19 @@ const short = (d: string) => SHORT[d] ?? d.replace("Division ", "Div ");
 export function DivTag({ divisions, accountId }: { divisions: MatchDivisions | undefined; accountId: number }) {
   const p = divisions?.players[accountId];
   if (!p) return null;
+  // No ETF2L division: their RGL one, in RGL's name, at its place on the ladder.
+  if (p.league === "rgl") {
+    const name = p.seasonName ?? "";
+    return (
+      <span
+        className={`div-badge div-t${Math.min(p.tier, 4)} div-small div-rgl${p.exact ? "" : " div-near"}`}
+        title={p.exact ? t("RGL {0} in {1}, when this was played", { "0": p.division, "1": name }) : t("RGL {0} in {1}: the nearest season they played, not the one this was in", { "0": p.division, "1": name })}
+      >
+        <RglMark size={10} />
+        {p.division}
+      </span>
+    );
+  }
   return (
     <span
       className={`div-badge div-t${Math.min(p.tier, 4)} div-small${p.exact ? "" : " div-near"}`}
@@ -50,7 +64,7 @@ export function SideDivisions({ d, divisions }: { d: MatchDetail; divisions: Mat
     .filter((x) => x !== null);
   if (parts.length === 0) return null;
   return (
-    <p className="hint side-divisions" title={t("Tiers: 0 Premiership, 1 High, 2 Mid, 3 Low, 4 Open. From the ETF2L officials read; players with none are left out.")}>
+    <p className="hint side-divisions" title={t("Tiers: 0 Premiership, 1 High, 2 Mid, 3 Low, 4 Open. From the ETF2L officials read, and RGL's rosters for players with no ETF2L division; players with neither are left out.")}>
       {t("Divisions")}:{" "}
       {parts.map((x, i) => (
         <span key={x.team}>

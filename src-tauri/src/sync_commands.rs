@@ -2932,7 +2932,22 @@ pub async fn get_match_impact(state: State<'_, AppState>, log_id: i64) -> CmdRes
 
 /// Every player's ETF2L division at the time of a match (Q38).
 #[tauri::command]
-pub async fn get_match_divisions(state: State<'_, AppState>, log_id: i64) -> CmdResult<hl_ingest::catalogue::MatchDivisions> {
+pub async fn get_match_divisions(app: AppHandle, state: State<'_, AppState>, log_id: i64) -> CmdResult<hl_ingest::catalogue::MatchDivisions> {
+    // RGL's divisions, for players ETF2L has none for: read again in the
+    // background once a day, one pass at a time; the match answers at once.
+    static READING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if let Ok((_, true)) = hl_ingest::rgl_divs::stored(&state.db).await {
+        if !READING.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            let (db, sources) = (state.db.clone(), state.sources.clone());
+            tauri::async_runtime::spawn(async move {
+                match hl_ingest::rgl_divs::refresh(&db, &sources).await {
+                    Ok(_) => refreshed(&app, "match_divisions"),
+                    Err(e) => tracing::warn!(error = %e, "RGL divisions could not be read"),
+                }
+                READING.store(false, std::sync::atomic::Ordering::SeqCst);
+            });
+        }
+    }
     Ok(hl_ingest::catalogue::match_divisions(&state.db, log_id).await?)
 }
 

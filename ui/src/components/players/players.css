@@ -362,6 +362,7 @@
 
 /* Division tags beside names on the match page (Q38). */
 .div-small { margin-left: 6px; padding: 0 5px; font-size: var(--fs-micro); vertical-align: 1px; }
+.div-rgl { display: inline-flex; align-items: center; gap: 3px; }
 .div-near { opacity: 0.5; border-style: dashed; }
 .side-divisions { margin-top: 4px; }
 
