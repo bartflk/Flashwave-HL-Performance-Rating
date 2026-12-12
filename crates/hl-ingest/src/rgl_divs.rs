@@ -32,7 +32,9 @@ fn now() -> i64 {
 /// The stays as last read, and whether they are due again.
 pub async fn stored(db: &Db) -> Result<(Vec<RglStint>, bool)> {
     let s: Stored = db.get_setting(SETTING).await?.and_then(|v| serde_json::from_str(&v).ok()).unwrap_or_default();
-    Ok((s.stints, now() - s.fetched_at > KEEP_S))
+    // A list stored before stays carried their team is read again.
+    let old = s.stints.first().is_some_and(|x| x.team_id == 0);
+    Ok((s.stints, old || now() - s.fetched_at > KEEP_S))
 }
 
 /// Read the roster lists again and store them.
@@ -42,6 +44,13 @@ pub async fn refresh(db: &Db, sources: &Sources) -> Result<usize> {
     db.set_setting(SETTING, &serde_json::to_string(&Stored { fetched_at: now(), stints })?).await?;
     tracing::info!(stints = n, "RGL divisions read for the scoreboard");
     Ok(n)
+}
+
+/// A player's newest RGL stay in the seasons read: the latest season, and
+/// in it the stay that started last (for the profile header's RGL chip).
+pub async fn latest(db: &Db, account: u32) -> Result<Option<RglStint>> {
+    let (stints, _) = stored(db).await?;
+    Ok(stints.into_iter().filter(|s| s.account == account).max_by_key(|s| (s.season_id, s.from)))
 }
 
 /// A player's RGL division at a time: the stay it fell in (a week either
@@ -65,7 +74,7 @@ mod tests {
     use super::*;
 
     fn stint(account: u32, division: &str, tier: i64, from: i64, to: Option<i64>) -> RglStint {
-        RglStint { account, season_id: 198, season_name: "HL Season 25".into(), division: division.into(), tier, from, to }
+        RglStint { account, season_id: 198, season_name: "HL Season 25".into(), division: division.into(), tier, from, to, team_id: 1, team_name: "Team".into() }
     }
 
     #[test]

@@ -1206,6 +1206,19 @@ export interface Rankings {
 }
 
 /** Every player's ETF2L division at the time of a match (Q38). */
+/** A player's stay on an RGL Highlander team, from RGL's roster lists. */
+export interface RglStint {
+  account: number;
+  seasonId: number;
+  seasonName: string;
+  division: string;
+  tier: number;
+  from: number;
+  to: number | null;
+  teamId: number;
+  teamName: string;
+}
+
 export interface MatchDivisions {
   players: Record<number, { tier: number; division: string; season: number; seasonName?: string; exact: boolean; /** "rgl": no ETF2L division, placed by their RGL one. */ league?: "rgl" }>;
   tierNames: Record<number, string>;

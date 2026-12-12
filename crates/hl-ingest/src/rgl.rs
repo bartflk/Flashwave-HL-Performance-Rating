@@ -1989,6 +1989,10 @@ pub struct RglStint {
     pub from: i64,
     /// When they left; none while still on it.
     pub to: Option<i64>,
+    #[serde(default)]
+    pub team_id: i64,
+    #[serde(default)]
+    pub team_name: String,
 }
 
 /// The ladder index of RGL's division, as [`tier_of`] places it.
@@ -2014,6 +2018,8 @@ pub async fn division_stints(db: &Db, sources: &Sources, seasons_wanted: usize) 
     struct Row {
         steam_id: String,
         #[serde(default)]
+        team_id: i64,
+        #[serde(default)]
         team_name: String,
         #[serde(default)]
         start_date: Option<String>,
@@ -2038,7 +2044,7 @@ pub async fn division_stints(db: &Db, sources: &Sources, seasons_wanted: usize) 
                     continue;
                 }
                 let (Some(account), Some(from)) = (account_of(&r.steam_id), rfc3339(r.start_date.as_deref())) else { continue };
-                out.push(RglStint { account, season_id: s.id, season_name: head.name.clone(), division: g.group_name.clone(), tier, from, to: rfc3339(r.end_date.as_deref()) });
+                out.push(RglStint { account, season_id: s.id, season_name: head.name.clone(), division: g.group_name.clone(), tier, from, to: rfc3339(r.end_date.as_deref()), team_id: r.team_id, team_name: r.team_name });
             }
         }
     }

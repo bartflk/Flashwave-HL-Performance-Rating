@@ -15,6 +15,7 @@ import type {
   ActivityView,
   EtfBan,
   RglLink,
+  RglStint,
   Diagnostics,
   ModelShift,
   StvStage,
@@ -222,6 +223,8 @@ const realApi = {
   getPlayerStats: (accountId: number) => invoke<PlayerStats>("get_player_stats", { accountId }),
   getTrendsCareer: (accountId: number) => invoke<CareerView>("get_trends_career", { accountId }),
   getMatchDivisions: (logId: number) => invoke<MatchDivisions>("get_match_divisions", { logId }),
+  /** A player's newest RGL team and division, from what is stored (no request). */
+  getRglStint: (accountId: number) => invoke<RglStint | null>("get_rgl_stint", { accountId }),
   getRankings: (season: number | null, tier: number | null, cls: string) => invoke<Rankings>("get_rankings", { season, tier, class: cls }),
   getSeasonTable: (season: number | null, tier: number | null, cls: string, stage: string) =>
     invoke<SeasonTable>("get_season_table", { season, tier, class: cls, stage }),

@@ -194,6 +194,7 @@ pub fn run() {
             sync_commands::set_logs_dump_index,
             sync_commands::import_old_season,
             sync_commands::get_match_divisions,
+            sync_commands::get_rgl_stint,
             sync_commands::index_stats,
             sync_commands::list_matches,
             sync_commands::get_match,

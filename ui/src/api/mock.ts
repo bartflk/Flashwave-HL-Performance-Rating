@@ -2717,6 +2717,7 @@ export const mockApi: Api = {
   // The numbers the owner's real profile gave on a copy of the database.
   // The browser build: every player of the match gets a division by the
   // account number, a few from a nearby season.
+  getRglStint: async (_accountId: number) => null,
   getMatchDivisions: async (logId: number) => {
     const d = (await mockApi.getMatch(logId)) as MatchDetail | null;
     const names = ["Premiership", "High", "Mid", "Low", "Open"];

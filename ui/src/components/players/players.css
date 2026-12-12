@@ -758,3 +758,6 @@ button.pp-alias-more:hover { border-color: var(--accent-dim); background: rgba(v
    header's .pp-banned, smaller. */
 .ban-tag { display: inline-flex; align-items: center; margin-left: 6px; padding: 0 6px; height: 18px; border-radius: 999px; vertical-align: middle; font: 700 var(--fs-micro) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; white-space: nowrap; background: rgba(var(--bad-rgb), 0.14); border: 1px solid rgba(var(--bad-rgb), 0.5); color: var(--bad); cursor: help; }
 .pp-name-row .ban-tag { height: auto; padding: 2px 8px; font-size: var(--fs-xs); margin-left: 0; }
+/* A chip that opens a page (the RGL chip): a chip, with a button's hover. */
+button.pp-chip-link { font: inherit; font-size: var(--fs-small); color: inherit; cursor: pointer; box-shadow: none; height: auto; }
+button.pp-chip-link:hover { border-color: rgba(var(--accent-rgb), 0.5); background: rgba(var(--accent-rgb), 0.08); }

@@ -5,7 +5,7 @@ import { Loading } from "../Spinner";
 import { RglMark } from "../RglMark";
 import { LeagueHead } from "../LeagueHead";
 import { useShowResults } from "../../lib/spoilers";
-import { onOpenRgl, takePendingRgl } from "../../lib/goto";
+import { onOpenRgl, takePendingRgl, type RglPlace } from "../../lib/goto";
 import "../players/players.css";
 import "../teams/teams.css";
 import "../etf2l/etf2l.css";
@@ -47,10 +47,6 @@ function sectionOf(l: Loc): Section {
  */
 
 const same = (a: Loc, b: Loc) => JSON.stringify(a) === JSON.stringify(b);
-/** What the full tab will add, shown until it is built. */
-const coming = (): [string, string][] => [
-  [t("Through the app"), t("RGL on profiles and the scoreboard, and RGL officials counted as officials.")],
-];
 
 const SEEN_KEY = "rgl-in-development-seen";
 
@@ -155,10 +151,12 @@ export function RglPage({ active, steamid, onOpenMatch }: { active: boolean; ste
   };
 
   // A bookmark's team or season, asked for before or while the tab is shown.
-  const goRef = useRef<(to: { kind: "team" | "season" | "match"; id: number }) => void>(() => {});
+  const goRef = useRef<(to: RglPlace) => void>(() => {});
   useEffect(() => {
     goRef.current = (to) =>
-      to.kind === "team"
+      to.kind === "player"
+        ? setStack((s) => [...s, { at: "player", steamId: to.steamId, from: { at: "home" } }])
+        : to.kind === "team"
         ? setStack((s) => [...s, { at: "team", id: to.id, from: { at: "home" } }])
         : to.kind === "match"
           ? setStack((s) => [...s, { at: "match", id: to.id, from: { at: "home" } }])
@@ -441,20 +439,6 @@ function Home(props: { steamid: string | null; onTeam: (id: number) => void; onP
       <aside className="e2-rail">
         {steamid && <YourRgl steamid={steamid} onTeam={onTeam} onPlayer={onPlayer} />}
         <NewToRgl />
-        <section className="panel e2-panel">
-          <div className="e2-panel-head">
-            <h2>{t("Coming soon")}</h2>
-          </div>
-          <ul className="rgl-coming">
-            {coming().map(([what, text]) => (
-              <li key={what}>
-                <strong>{what}</strong>
-                <span className="muted">{text}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="hint">{t("From RGL's public API, api.rgl.gg.")}</p>
-        </section>
       </aside>
     </div>
   );

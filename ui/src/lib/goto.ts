@@ -167,10 +167,10 @@ export function onOpenSeason(open: (season: number) => void): () => void {
 }
 
 const RGL_EVENT = "hl:rgl";
-export type RglPlace = { kind: "team" | "season" | "match"; id: number };
+export type RglPlace = { kind: "team" | "season" | "match"; id: number } | { kind: "player"; steamId: string };
 let pendingRgl: RglPlace | null = null;
 
-/** The RGL tab, on one team's or season's page (from a bookmark). */
+/** The RGL tab, on one team's, season's, match's or player's page. */
 export function openRgl(to: RglPlace) {
   pendingRgl = to;
   goTo("rgl");

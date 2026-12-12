@@ -2930,25 +2930,40 @@ pub async fn get_match_impact(state: State<'_, AppState>, log_id: i64) -> CmdRes
     Ok(hl_ingest::season_stats::match_impact(&state.db, log_id).await?)
 }
 
+/// RGL's divisions, for players ETF2L has none for: read again in the
+/// background once a day, one pass at a time; the asking command answers at
+/// once from what is stored, and is told to ask again when the read lands.
+async fn rgl_divisions_due(app: &AppHandle, state: &State<'_, AppState>) {
+    static READING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if !matches!(hl_ingest::rgl_divs::stored(&state.db).await, Ok((_, true))) || READING.swap(true, std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
+    let (app, db, sources) = (app.clone(), state.db.clone(), state.sources.clone());
+    tauri::async_runtime::spawn(async move {
+        match hl_ingest::rgl_divs::refresh(&db, &sources).await {
+            Ok(_) => {
+                refreshed(&app, "match_divisions");
+                refreshed(&app, "rgl_stint");
+            }
+            Err(e) => tracing::warn!(error = %e, "RGL divisions could not be read"),
+        }
+        READING.store(false, std::sync::atomic::Ordering::SeqCst);
+    });
+}
+
 /// Every player's ETF2L division at the time of a match (Q38).
 #[tauri::command]
 pub async fn get_match_divisions(app: AppHandle, state: State<'_, AppState>, log_id: i64) -> CmdResult<hl_ingest::catalogue::MatchDivisions> {
-    // RGL's divisions, for players ETF2L has none for: read again in the
-    // background once a day, one pass at a time; the match answers at once.
-    static READING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-    if let Ok((_, true)) = hl_ingest::rgl_divs::stored(&state.db).await {
-        if !READING.swap(true, std::sync::atomic::Ordering::SeqCst) {
-            let (db, sources) = (state.db.clone(), state.sources.clone());
-            tauri::async_runtime::spawn(async move {
-                match hl_ingest::rgl_divs::refresh(&db, &sources).await {
-                    Ok(_) => refreshed(&app, "match_divisions"),
-                    Err(e) => tracing::warn!(error = %e, "RGL divisions could not be read"),
-                }
-                READING.store(false, std::sync::atomic::Ordering::SeqCst);
-            });
-        }
-    }
+    rgl_divisions_due(&app, &state).await;
     Ok(hl_ingest::catalogue::match_divisions(&state.db, log_id).await?)
+}
+
+/// A player's newest RGL team and division, from the roster lists the
+/// scoreboard's divisions are read from (no request).
+#[tauri::command]
+pub async fn get_rgl_stint(app: AppHandle, state: State<'_, AppState>, account_id: u32) -> CmdResult<Option<hl_ingest::rgl::RglStint>> {
+    rgl_divisions_due(&app, &state).await;
+    Ok(hl_ingest::rgl_divs::latest(&state.db, account_id).await?)
 }
 
 /// Find a player by name or by any form of Steam ID.
