@@ -113,8 +113,6 @@
 /* ---- Rivals (Q93) -------------------------------------------------------- */
 .fn-duo-cards { margin-top: 2px; }
 .fn-duel { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--panel-2); }
-.fn-duel.nemesis { border-left: 3px solid var(--rt-neg); }
-.fn-duel.victim { border-left: 3px solid var(--rt-pos); }
 .fn-duel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fn-duel-name { align-self: flex-start; min-height: 0; padding: 0; background: none; border: 0; box-shadow: none; font: 700 var(--fs-heading) var(--font-display); color: var(--text-hi); text-align: left; }
 .fn-duel-name:hover:not(:disabled) { background: none; color: var(--accent-text); }
@@ -137,7 +135,7 @@
 .fn-slide {
   position: relative; overflow: hidden; min-height: 470px; padding: 44px 52px; box-sizing: border-box;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 18px;
-  border-radius: 16px; border: 1px solid var(--border); border-top: 4px solid var(--accent);
+  border-radius: 16px; border: 1px solid var(--border);
   background: radial-gradient(circle at 88% 0%, rgba(var(--accent-rgb), 0.22), transparent 55%), var(--panel);
   animation: fn-in 280ms ease-out;
 }
@@ -279,7 +277,7 @@
 /* ---- Wrapped, the fuller one ---------------------------------------------
    Each card its own colour over the theme, a map's picture behind the map
    cards, the year written large behind the first. */
-.fn-slide { --tone: var(--accent); --tone-rgb: var(--accent-rgb); min-height: 520px; background: radial-gradient(circle at 88% 0%, rgba(var(--tone-rgb), 0.28), transparent 55%), radial-gradient(circle at 0% 100%, rgba(var(--tone-rgb), 0.12), transparent 50%), var(--panel); border-top-color: var(--tone); }
+.fn-slide { --tone: var(--accent); --tone-rgb: var(--accent-rgb); min-height: 520px; background: radial-gradient(circle at 88% 0%, rgba(var(--tone-rgb), 0.28), transparent 55%), radial-gradient(circle at 0% 100%, rgba(var(--tone-rgb), 0.12), transparent 50%), var(--panel); }
 .fn-slide.tone-red { --tone: #d9534a; --tone-rgb: 217, 83, 74; }
 .fn-slide.tone-blu { --tone: #5b93cc; --tone-rgb: 91, 147, 204; }
 .fn-slide.tone-gold { --tone: #e3b23c; --tone-rgb: 227, 178, 60; }
@@ -325,22 +323,23 @@ button.fn-tile:hover:not(:disabled) { border-color: var(--tone); background: rgb
 .fn-wrapped-banner-x { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
 
 /* Wrapped, stylised (Flashy: "use them in the 2026 wrapped ... look more
-   stylized"): a TF2 map screenshot behind every card, shaded into the
-   card's colour, a diagonal band of it, the kicker as a pill. */
+   stylized"): a TF2 map screenshot behind every card under a dark scrim
+   (left for the text, a bottom fade, a glow of the card's colour top right),
+   the kicker as a pill. No stripes or coloured edge lines (Flashy). */
 .fn-slide { isolation: isolate; background: var(--panel); }
 .fn-slide-bg { position: absolute; inset: -12px; z-index: -2; background-size: cover; background-position: center; filter: blur(2px) saturate(1.15); opacity: 0.55; transform: scale(1.04); animation: fn-pan 18s ease-in-out infinite alternate; }
 @keyframes fn-pan { from { transform: scale(1.04) translateX(0); } to { transform: scale(1.1) translateX(-14px); } }
 .fn-slide-shade {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    linear-gradient(115deg, transparent 62%, rgba(var(--tone-rgb), 0.32) 62%, rgba(var(--tone-rgb), 0.32) 66%, transparent 66%),
-    linear-gradient(90deg, rgba(10, 8, 7, 0.92) 0%, rgba(10, 8, 7, 0.78) 45%, rgba(var(--tone-rgb), 0.28) 100%),
-    radial-gradient(circle at 85% 15%, rgba(var(--tone-rgb), 0.35), transparent 50%);
+    linear-gradient(90deg, rgba(10, 8, 7, 0.94) 0%, rgba(10, 8, 7, 0.84) 38%, rgba(10, 8, 7, 0.4) 72%, rgba(10, 8, 7, 0.2) 100%),
+    linear-gradient(0deg, rgba(10, 8, 7, 0.75) 0%, transparent 45%),
+    radial-gradient(110% 90% at 100% 0%, rgba(var(--tone-rgb), 0.3), transparent 60%);
+  box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.55);
 }
 @media (prefers-reduced-motion: reduce) { .fn-slide-bg { animation: none; } }
 .fn-slide .fn-kicker { align-self: flex-start; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(var(--tone-rgb), 0.7); background: rgba(var(--tone-rgb), 0.16); color: var(--text-hi); }
 .fn-slide .fn-slide-title { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); text-transform: uppercase; font-family: var(--font-display); }
-.fn-slide .fn-big { padding-left: 12px; border-left: 3px solid var(--tone); }
 .fn-slide .fn-big-value { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
 .fn-slide .fn-tile, .fn-slide .fn-rival { background: rgba(10, 8, 7, 0.55); backdrop-filter: blur(4px); }
 .fn-slide .fn-month-bar { background: rgba(0, 0, 0, 0.35); }
