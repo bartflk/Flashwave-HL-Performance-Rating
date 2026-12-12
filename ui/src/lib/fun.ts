@@ -304,8 +304,56 @@ export function mapKey(map: string | null): string {
   const parts = map.toLowerCase().split("_");
   const body = parts.length > 1 && /^(cp|pl|koth|ctf|pass|arena|plr|tc)$/.test(parts[0]) ? parts.slice(1) : parts;
   // Drop trailing version pieces: f12, b6c, rc10, final, a3, v2...
-  while (body.length > 1 && /^(final\d*|[abfrv]c?\d+[a-z]?|rc\d+[a-z]?|\d+)$/.test(body[body.length - 1])) body.pop();
+  while (body.length > 1 && /^(final\d*|[abfrv]c?\d+[a-z]?|rc[a-z0-9]*|\d+)$/.test(body[body.length - 1])) body.pop();
   return body.join("_");
+}
+
+/**
+ * Whether a log's map field names several maps: a combined upload ("vigil +
+ * cascade", "prod,vigil,ash", "vigil ashville"), or two known maps joined by
+ * a hyphen ("cornyard-valor"). `known` is every single map name seen.
+ */
+export function isCombinedMap(map: string | null, known: Set<string>): boolean {
+  if (!map) return false;
+  const raw = map.trim().toLowerCase();
+  if (/[+,&/|]|\s/.test(raw)) return true;
+  const key = mapKey(raw);
+  const parts = key.split("-").filter(Boolean);
+  if (parts.length >= 2 && parts.filter((p) => known.has(p) || [...known].some((k) => k.startsWith(p) && p.length >= 4)).length >= 1) return true;
+  return false;
+}
+
+/** The single map names among some games and a league's pools. */
+export function knownMaps(games: FunGame[], pools: string[]): Set<string> {
+  const out = new Set(pools.map(mapKey));
+  for (const g of games) {
+    const k = mapKey(g.map);
+    if (k && !/[+,&/|\s-]/.test(g.map?.toLowerCase() ?? "")) out.add(k);
+  }
+  return out;
+}
+
+/**
+ * The map a log's map field means, among `known` names: itself when known,
+ * else the longest known name it starts with ("product_rcx" is product), or
+ * the known name it abbreviates ("prod" is product, four letters or more).
+ * Unknown names are kept as they are.
+ */
+export function matchMap(map: string | null, known: Iterable<string>): string {
+  const key = mapKey(map);
+  if (!key) return "";
+  const names = [...known];
+  if (names.includes(key)) return key;
+  let best = "";
+  for (const k of names) {
+    if (k.length > best.length && key.startsWith(k) && /^[^a-z]?/.test(key.slice(k.length))) best = k;
+  }
+  if (best) return best;
+  if (key.length >= 4) {
+    const hits = names.filter((k) => k.startsWith(key));
+    if (hits.length === 1) return hits[0];
+  }
+  return key;
 }
 
 export interface MapPoolRow {
@@ -320,10 +368,10 @@ export interface MapPoolRow {
 }
 
 /** Your record and rating on each map, the most played first. */
-export function mapPool(games: FunGame[]): MapPoolRow[] {
+export function mapPool(games: FunGame[], resolve: (map: string | null) => string = mapKey): MapPoolRow[] {
   const by = new Map<string, FunGame[]>();
   for (const g of games) {
-    const m = mapKey(g.map);
+    const m = resolve(g.map);
     if (!m) continue;
     by.set(m, [...(by.get(m) ?? []), g]);
   }
@@ -395,7 +443,9 @@ export function wrapped(all: FunGame[], year: number, duels: Duel[], mates: Peri
   }
   const totalTime = sum(games, (g) => g.timeS);
   const topSlot = [...time.entries()].sort((a, b) => b[1] - a[1])[0] ?? null;
-  const pool = mapPool(games);
+  const known = knownMaps(games, []);
+  const singles = games.filter((g) => !isCombinedMap(g.map, known));
+  const pool = mapPool(singles, (m) => matchMap(m, known));
   const r = rated(games);
   const months: Array<number | null> = Array.from({ length: 12 }, (_, m) => {
     const xs = r.filter((g) => new Date(g.playedAt * 1000).getMonth() === m).map((g) => g.rating as number);

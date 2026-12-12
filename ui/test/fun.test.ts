@@ -5,6 +5,9 @@ import {
   coachPick,
   goalProgress,
   highlights,
+  isCombinedMap,
+  matchMap,
+  knownMaps,
   mapKey,
   mapPool,
   newBests,
@@ -109,6 +112,7 @@ test("map names lose their prefix and version", () => {
   assert.equal(mapKey("pl_vigil_rc10"), "vigil");
   assert.equal(mapKey("cp_steel_f12"), "steel");
   assert.equal(mapKey("pl_swiftwater_final1"), "swiftwater");
+  assert.equal(mapKey("koth_product_rcx"), "product");
   assert.equal(mapKey(null), "");
 });
 
@@ -205,4 +209,24 @@ test("the CSV quotes what needs it and defuses formulas", () => {
   assert.ok(row.includes('"koth_""x"",y"'));
   const evil = toCsv([g({ map: "=HYPERLINK(1)" })]);
   assert.ok(evil.includes("'=HYPERLINK(1)"));
+});
+
+test("combined logs are told from single maps", () => {
+  const known = knownMaps([g({ map: "cp_cornyard_rc4" }), g({ map: "koth_proplant_v8" }), g({ map: "koth_cascade_v2" })], ["pl_vigil_rc10", "pl_upward_f12", "koth_product_final", "cp_steel_f12", "koth_ashville_final"]);
+  for (const m of ["Vigil + cascade", "Upward+product", "Prod,vigil,ash", "Vigil ashville", "Cornyard-valor", "Proplant-cascade", "Proot-product"]) {
+    assert.equal(isCombinedMap(m, known), true, m);
+  }
+  for (const m of ["pl_vigil_rc10", "koth_cascade_v2", "cp_cornyard_rc4", "koth_lakeside_final"]) {
+    assert.equal(isCombinedMap(m, known), false, m);
+  }
+});
+
+test("a map's variants and short names are matched to it", () => {
+  const known = ["product", "proplant", "vigil", "upward", "ashville"];
+  assert.equal(matchMap("Product_rcx", known), "product");
+  assert.equal(matchMap("koth_product_final", known), "product");
+  assert.equal(matchMap("prod", known), "product");
+  assert.equal(matchMap("pro", known), "pro", "three letters is too short to guess");
+  assert.equal(matchMap("cp_trainsawlaser", known), "trainsawlaser", "an unknown map stays itself");
+  assert.equal(matchMap("vigil", known), "vigil");
 });

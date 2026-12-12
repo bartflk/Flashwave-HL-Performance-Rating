@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import type { Duel, FunGame } from "../../api/types";
-import { mapPool, yearSpan, type MapPoolRow } from "../../lib/fun";
+import { isCombinedMap, knownMaps, mapKey, mapPool, matchMap, yearSpan, type MapPoolRow } from "../../lib/fun";
 import { t } from "../../lib/i18n";
 import { cardFileName, ratingTone, type CardSpec } from "../../lib/sharecard";
 import { SortTh, useSort } from "../../lib/sort";
@@ -156,8 +156,8 @@ function DuelCard({ d, kind, share, onPlayer }: { d: Duel; kind: "nemesis" | "vi
  * played first, with the trend of your last five games there. What a
  * captain reads before bans.
  */
-export function MapPoolPanel({ games, title, who, hint, tools }: { games: FunGame[]; title?: string; who: string; hint?: string; tools?: React.ReactNode }) {
-  const rows = useMemo(() => mapPool(games), [games]);
+export function MapPoolPanel({ games, title, who, hint, tools, resolve, note }: { games: FunGame[]; title?: string; who: string; hint?: string; tools?: React.ReactNode; resolve?: (map: string | null) => string; note?: string | null }) {
+  const rows = useMemo(() => mapPool(games, resolve), [games, resolve]);
   const winPct = (r: MapPoolRow) => (r.won + r.lost > 0 ? r.won / (r.won + r.lost) : null);
   const sort = useSort(
     "fun-mappool",
@@ -184,6 +184,7 @@ export function MapPoolPanel({ games, title, who, hint, tools }: { games: FunGam
           <ShareButton card={card} name={cardFileName("map-pool", who)} />
         </div>
       </header>
+      {note && <p className="hint fn-pool-note">{note}</p>}
       {rows.length === 0 && <p className="hint">{t("No match here yet.")}</p>}
       <div className="fn-table-wrap" hidden={rows.length === 0}>
         <table className="fn-table">
@@ -231,17 +232,42 @@ export function MapPoolPanel({ games, title, who, hint, tools }: { games: FunGam
 export function OwnMapPool({ sixes, who }: { sixes: boolean; who: string }) {
   const q = useFunGames();
   const [scope, setScope] = useState<"team" | "all">("team");
-  if (!q.data) return null;
-  const games = q.data.filter((g) => g.sixes === sixes && (scope === "all" || g.kind === "official" || g.kind === "scrim"));
+  const [official, setOfficial] = useState(true);
+  // Every ETF2L season's pool of the format: the official maps.
+  const leagues = useQuery({ queryKey: ["leagues", null, sixes ? "sixes" : "highlander"], queryFn: () => api.getLeagues(undefined, sixes ? "sixes" : "highlander"), staleTime: 30 * 60_000 });
+  const pools = useMemo(() => [...new Set((leagues.data?.seasons ?? []).flatMap((s) => s.pool ?? []))], [leagues.data]);
+  const mine = useMemo(() => (q.data ?? []).filter((g) => g.sixes === sixes), [q.data, sixes]);
+  const known = useMemo(() => knownMaps(mine, pools), [mine, pools]);
+  const poolKeys = useMemo(() => new Set(pools.map(mapKey)), [pools]);
+  // A variant or a short name counts as the map it means (Flashy: "a
+  // matching system to what maps it should be applied to").
+  const resolve = useMemo(() => (m: string | null) => matchMap(m, known), [known]);
+  if (!q.data || mine.length === 0) return null;
+  const scoped = mine.filter((g) => scope === "all" || g.kind === "official" || g.kind === "scrim");
+  // Combined logs name several maps: their numbers are no one map's.
+  const combined = scoped.filter((g) => isCombinedMap(g.map, known));
+  const single = scoped.filter((g) => !isCombinedMap(g.map, known));
+  const games = official && poolKeys.size > 0 ? single.filter((g) => poolKeys.has(resolve(g.map))) : single;
+  const note = combined.length > 0 ? t("{0} combined logs left out: they hold several maps at once.", { "0": combined.length }) : null;
   const tools = (
-    <div className="km-seg" role="group" aria-label={t("Which games")}>
-      <button className={scope === "team" ? "on" : ""} onClick={() => setScope("team")}>
-        {t("Officials and scrims")}
-      </button>
-      <button className={scope === "all" ? "on" : ""} onClick={() => setScope("all")}>
-        {t("All games")}
-      </button>
-    </div>
+    <>
+      <div className="km-seg" role="group" aria-label={t("Which maps")}>
+        <button className={official ? "on" : ""} onClick={() => setOfficial(true)} disabled={poolKeys.size === 0} title={t("Maps from any ETF2L season's map pool")}>
+          {t("Official maps")}
+        </button>
+        <button className={!official ? "on" : ""} onClick={() => setOfficial(false)}>
+          {t("All maps")}
+        </button>
+      </div>
+      <div className="km-seg" role="group" aria-label={t("Which games")}>
+        <button className={scope === "team" ? "on" : ""} onClick={() => setScope("team")}>
+          {t("Officials and scrims")}
+        </button>
+        <button className={scope === "all" ? "on" : ""} onClick={() => setScope("all")}>
+          {t("All games")}
+        </button>
+      </div>
+    </>
   );
-  return q.data.some((g) => g.sixes === sixes) ? <MapPoolPanel games={games} who={who} tools={tools} /> : null;
+  return <MapPoolPanel games={games} who={who} tools={tools} resolve={resolve} note={note} />;
 }
