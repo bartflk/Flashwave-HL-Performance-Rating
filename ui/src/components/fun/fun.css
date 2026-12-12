@@ -349,3 +349,16 @@ button.fn-tile:hover:not(:disabled) { border-color: var(--tone); background: rgb
 button.fn-best { min-height: 0; padding: 0; background: none; border: 0; box-shadow: none; text-align: left; color: inherit; }
 button.fn-best:hover:not(:disabled) { background: none; }
 button.fn-best:hover .fn-slide-title { color: var(--tone); }
+
+/* The replay's players: a name on hover (Flashy). */
+.fn-canvas-wrap { position: relative; align-self: center; width: fit-content; max-width: 100%; }
+.fn-canvas-wrap .fn-canvas { max-width: none; }
+.fn-canvas.on-player { cursor: default; }
+.fn-tip {
+  position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 6px;
+  background: rgba(14, 12, 10, 0.92); border: 1px solid var(--line-2); font-size: var(--fs-small); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.fn-tip.team-red { border-color: #e0473c; }
+.fn-tip.team-blu { border-color: #3d8ee6; }
+.fn-tip-you { padding: 0 6px; border-radius: 4px; background: #fff; color: #111; font: 700 var(--fs-micro) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; }
