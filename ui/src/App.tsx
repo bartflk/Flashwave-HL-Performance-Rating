@@ -30,8 +30,9 @@ import { OwnerBadge } from "./components/OwnerBadge";
 import { RestoreBanner } from "./components/RestoreBanner";
 import { BookmarksMenu } from "./components/Bookmarks";
 import { HelpMenu } from "./components/HelpMenu";
-import { WrappedPage } from "./components/fun/WrappedPage";
 import { ComparePage } from "./components/fun/ComparePage";
+import { WrappedBanner, WrappedPage } from "./components/fun/WrappedPage";
+import { dismissWrapped, useWrappedShown } from "./lib/wrappednotice";
 import { presencePage } from "./lib/presence";
 import { useCvd } from "./lib/cvd";
 import { checkNewBests } from "./lib/newbest";
@@ -63,6 +64,7 @@ export default function App() {
   useLanguage();
   // The colour-blind palette (Q103) recolours what is already drawn.
   useCvd();
+  const wrappedBanner = useWrappedShown("banner");
   // Highlander or 6v6 on each tab that has both (the 6v6 plan, P0).
   const played = useFormatsPlayed();
   const fmt = useTabFormats();
@@ -285,6 +287,11 @@ export default function App() {
       </header>
 
       <div hidden={tab !== "matches" || openLog !== null}>
+        {wrappedBanner && (
+          <div className="fn-matches-banner">
+            <WrappedBanner onOpen={() => go("wrapped")} onClose={() => dismissWrapped("banner")} />
+          </div>
+        )}
         <ErrorBoundary what="The match list"><Matches key={fmt.matches} format={fmt.matches} onOpen={setOpenLog} /></ErrorBoundary>
       </div>
       {visited.has("profile") && (

@@ -275,3 +275,51 @@
 .fn-scout .fn-sub { margin-top: 0; }
 .fn-scout .fn-two > div > .fn-sub ~ .fn-sub { margin-top: 18px; }
 .fn-pool-note { margin: -4px 0 10px; }
+
+/* ---- Wrapped, the fuller one ---------------------------------------------
+   Each card its own colour over the theme, a map's picture behind the map
+   cards, the year written large behind the first. */
+.fn-slide { --tone: var(--accent); --tone-rgb: var(--accent-rgb); min-height: 520px; background: radial-gradient(circle at 88% 0%, rgba(var(--tone-rgb), 0.28), transparent 55%), radial-gradient(circle at 0% 100%, rgba(var(--tone-rgb), 0.12), transparent 50%), var(--panel); border-top-color: var(--tone); }
+.fn-slide.tone-red { --tone: #d9534a; --tone-rgb: 217, 83, 74; }
+.fn-slide.tone-blu { --tone: #5b93cc; --tone-rgb: 91, 147, 204; }
+.fn-slide.tone-gold { --tone: #e3b23c; --tone-rgb: 227, 178, 60; }
+.fn-slide.tone-green { --tone: #6fae6a; --tone-rgb: 111, 174, 106; }
+.fn-slide.tone-violet { --tone: #a77ce0; --tone-rgb: 167, 124, 224; }
+.fn-slide .fn-kicker { color: var(--tone); }
+.fn-slide .fn-accent { color: var(--tone); }
+.fn-slide-art { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0.22; filter: saturate(0.8); mask-image: linear-gradient(90deg, transparent 0%, #000 55%); pointer-events: none; }
+.fn-slide-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; width: 100%; }
+.fn-year-big { position: absolute; right: -10px; top: -40px; font: 700 12rem/1 var(--font-display); color: rgba(var(--tone-rgb), 0.1); pointer-events: none; user-select: none; } /* type-ok: the year drawn as a backdrop */
+.fn-bigs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 22px 32px; width: 100%; }
+.fn-bigs-grid .fn-big-value { font-size: var(--fs-num-l); }
+.fn-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; width: 100%; }
+.fn-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 0; height: 100%; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: rgba(0, 0, 0, 0.18); text-align: left; box-shadow: none; }
+button.fn-tile:hover:not(:disabled) { border-color: var(--tone); background: rgba(var(--tone-rgb), 0.1); }
+.fn-tile-label { font: 700 var(--fs-xs) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--muted); }
+.fn-tile-value { font: 700 var(--fs-num-m)/var(--lh-tight) var(--font-display); color: var(--text-hi); }
+.fn-tile-sub { font-size: var(--fs-small); color: var(--muted); }
+.fn-shares { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 10px; }
+.fn-shares li { display: grid; grid-template-columns: 26px 160px minmax(0, 1fr) 48px; align-items: center; gap: 12px; }
+.fn-share-name { font-weight: 600; }
+.fn-share-bar { height: 12px; border-radius: 6px; background: rgba(0, 0, 0, 0.25); overflow: hidden; }
+.fn-share-bar i { display: block; height: 100%; border-radius: 6px; background: var(--tone); }
+.fn-share-pct { text-align: right; font: 700 var(--fs-ui) var(--font-display); font-variant-numeric: tabular-nums; }
+.fn-maprank, .fn-squad { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 640px; }
+.fn-maprank li, .fn-squad li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: var(--fs-body); }
+.fn-maprank-n, .fn-squad-n { font: 700 var(--fs-num-s)/1 var(--font-display); color: var(--tone); }
+.fn-maprank-name, .fn-squad-name { font-weight: 600; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-best { display: flex; align-items: center; gap: 28px; }
+.fn-best-rating { font: 700 6rem/1 var(--font-display); } /* type-ok: the year's best rating, the card's hero */
+.fn-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.fn-chips li { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(var(--tone-rgb), 0.55); background: rgba(var(--tone-rgb), 0.12); font-weight: 600; font-size: var(--fs-ui); }
+.fn-vs { border-collapse: collapse; min-width: min(520px, 100%); font-size: var(--fs-body); }
+.fn-vs th { font: 700 var(--fs-xs) var(--font-display); letter-spacing: var(--ls-caps); color: var(--muted); padding: 6px 14px; text-align: left; }
+.fn-vs td { padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+.fn-vs .num { text-align: right; font-variant-numeric: tabular-nums; }
+.fn-persona-line { margin: 0; font-size: var(--fs-heading); color: var(--text); max-width: 46ch; }
+
+/* The banner on Matches, with its ×. */
+.fn-matches-banner { width: 100%; max-width: var(--page-w); margin: 14px auto 0; padding: 0 var(--gutter); box-sizing: border-box; }
+.fn-wrapped-banner-wrap { position: relative; }
+.fn-wrapped-banner-wrap .fn-wrapped-banner { padding-right: 56px; }
+.fn-wrapped-banner-x { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }

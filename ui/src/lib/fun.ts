@@ -421,6 +421,46 @@ export interface Wrapped {
   last: FunGame | null;
   /** The best run of 1.00+ games in the year. */
   hotStreak: number;
+  // ---- the fuller Wrapped (Flashy: "put in some nicer stats too") ----
+  deaths: number;
+  assists: number;
+  heal: number;
+  backstabs: number;
+  /** Kills over deaths, the year's totals. */
+  kd: number | null;
+  /** Damage a minute over the year's matches of ten minutes or more. */
+  dpm: number | null;
+  /** Average rating over the year's rated matches. */
+  rating: number | null;
+  /** The three classes (or roles) played longest. */
+  classes: Array<{ slot: string; hours: number; share: number }>;
+  /** The three maps played most, single maps only. */
+  maps: MapPoolRow[];
+  /** A full map name for the top map, for its picture. */
+  topMapRaw: string | null;
+  /** Officials won and lost. */
+  officialsWon: number;
+  officialsLost: number;
+  winStreak: number;
+  /** 0 Sunday to 6 Saturday: the day most played. */
+  weekday: number | null;
+  /** The hour most matches started in, 0-23. */
+  hour: number | null;
+  /** The day with the most matches. */
+  busiestDay: { at: number; games: number } | null;
+  /** Most kills and best DPM in one match. */
+  mostKills: FunGame | null;
+  bestDpm: FunGame | null;
+  /** Personal records set this year, on any class, and achievements earned. */
+  recordsSet: number;
+  achievementsEarned: string[];
+  /** Players met: everyone with a kill between you. */
+  opponents: number;
+  /** The three most frequent teammates. */
+  mates: PeriodMate[];
+  /** The year before, for comparison; null without matches then. */
+  prev: { games: number; hours: number; rating: number | null } | null;
+  persona: { title: string; line: string } | null;
 }
 
 /** The year's start and end, local time, as unix seconds. */
@@ -479,6 +519,87 @@ export function wrapped(all: FunGame[], year: number, duels: Duel[], mates: Peri
     first: games[0] ?? null,
     last: games[games.length - 1] ?? null,
     hotStreak: ratingStreak(games).best,
+    ...fuller(all, games, year, time, totalTime, pool, singles, r, duels, mates),
+  };
+}
+
+const PERSONA: Record<string, [string, string]> = {
+  scout: [k("The Flanker"), k("Fast in, faster out: the Scout was your home.")],
+  soldier: [k("The Rocketeer"), k("Rockets, jumps and pressure: a Soldier's year.")],
+  pyro: [k("The Firestarter"), k("Reflects, puffs and flames: you kept the Pyro burning.")],
+  demoman: [k("The Demolitionist"), k("Stickies on every choke: the Demoman was yours.")],
+  heavyweapons: [k("The Wall"), k("Nobody walked through you: a Heavy's year.")],
+  engineer: [k("The Architect"), k("Sentries up, teleporters down: you built the year.")],
+  medic: [k("The Lifeline"), k("Every push started with your charge.")],
+  sniper: [k("The Marksman"), k("One shot, one pick: the Sniper was your class.")],
+  spy: [k("The Shadow"), k("Nobody saw you coming: a Spy's year.")],
+  pocket: [k("The Pocket"), k("Glued to your Medic, all year long.")],
+  roamer: [k("The Roamer"), k("Ahead of the push, hunting picks.")],
+  pocket_scout: [k("The Combo Scout"), k("Right beside the Medic, cleaning up.")],
+  flank_scout: [k("The Flanker"), k("Off the side, picking off whoever strayed.")],
+};
+
+function fuller(all: FunGame[], games: FunGame[], year: number, time: Map<string, number>, totalTime: number, pool: MapPoolRow[], singles: FunGame[], r: FunGame[], duels: Duel[], mates: PeriodMate[]) {
+  const maxBy = <T,>(xs: T[], f: (x: T) => number): T | null => xs.reduce<T | null>((b, x) => (b === null || f(x) > f(b) ? x : b), null);
+  const deaths = sum(games, (g) => g.deaths);
+  const kills = sum(games, (g) => g.kills);
+  const long = games.filter((g) => g.timeS >= MIN_TIME_S);
+  const longTime = sum(long, (g) => g.timeS);
+  const classes = [...time.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([slot, s]) => ({ slot, hours: s / 3600, share: totalTime > 0 ? s / totalTime : 0 }));
+  const top = pool[0]?.map ?? null;
+  const rawCount = new Map<string, number>();
+  for (const g of singles) if (g.map && mapKey(g.map) === top) rawCount.set(g.map, (rawCount.get(g.map) ?? 0) + 1);
+  const topMapRaw = [...rawCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  const count = <T,>(xs: T[]) => {
+    const m = new Map<T, number>();
+    for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1])[0] ?? null;
+  };
+  const day = (g: FunGame) => new Date(g.playedAt * 1000);
+  const weekday = count(games.map((g) => day(g).getDay()))?.[0] ?? null;
+  const hour = count(games.map((g) => day(g).getHours()))?.[0] ?? null;
+  const busiest = count(games.map((g) => day(g).toDateString()));
+  const busiestAt = busiest ? (games.find((g) => day(g).toDateString() === busiest[0])?.playedAt ?? 0) : 0;
+  const officials = games.filter((g) => g.kind === "official");
+  const [from, to] = yearSpan(year);
+  // Records: on each class, whether this year's best beat everything before.
+  let recordsSet = 0;
+  for (const slot of new Set(all.map(slotOf).filter((x): x is string => x !== null))) {
+    for (const rec of records(all.filter((g) => g.playedAt <= to), slot)) if (rec.game.playedAt >= from) recordsSet += 1;
+  }
+  const achievementsEarned = achievements(all.filter((g) => g.playedAt <= to))
+    .filter((a) => a.earnedAt !== null && a.earnedAt >= from)
+    .map((a) => a.def.name);
+  const [pf, pt] = yearSpan(year - 1);
+  const before = all.filter((g) => g.playedAt >= pf && g.playedAt <= pt);
+  const avg = (xs: FunGame[]) => (xs.length ? sum(xs, (g) => g.rating as number) / xs.length : null);
+  const topSlot = classes[0]?.slot ?? null;
+  const persona = topSlot ? (PERSONA[topSlot] ?? PERSONA[slotClass(topSlot)] ?? null) : null;
+  return {
+    deaths,
+    assists: sum(games, (g) => g.assists),
+    heal: sum(games, (g) => g.heal),
+    backstabs: sum(games, (g) => g.backstabs),
+    kd: deaths > 0 ? kills / deaths : null,
+    dpm: longTime > 0 ? (sum(long, (g) => g.dmg) * 60) / longTime : null,
+    rating: avg(r),
+    classes,
+    maps: pool.slice(0, 3),
+    topMapRaw,
+    officialsWon: officials.filter((g) => g.won === true).length,
+    officialsLost: officials.filter((g) => g.won === false).length,
+    winStreak: winStreak(games).best,
+    weekday,
+    hour,
+    busiestDay: busiest ? { at: busiestAt, games: busiest[1] } : null,
+    mostKills: maxBy(games, (g) => g.kills),
+    bestDpm: maxBy(long, (g) => g.dmg / g.timeS),
+    recordsSet,
+    achievementsEarned,
+    opponents: duels.length,
+    mates: [...mates].sort((a, b) => b.games - a.games).slice(0, 3),
+    prev: before.length ? { games: before.length, hours: sum(before, (g) => g.timeS) / 3600, rating: avg(rated(before)) } : null,
+    persona: persona ? { title: persona[0], line: persona[1] } : null,
   };
 }
 

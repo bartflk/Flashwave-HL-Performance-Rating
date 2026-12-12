@@ -230,3 +230,24 @@ test("a map's variants and short names are matched to it", () => {
   assert.equal(matchMap("cp_trainsawlaser", known), "trainsawlaser", "an unknown map stays itself");
   assert.equal(matchMap("vigil", known), "vigil");
 });
+
+test("the fuller Wrapped: officials, the year before, the persona and the busiest day", () => {
+  const [from] = yearSpan(2026);
+  const [prevFrom] = yearSpan(2025);
+  const d = (days: number, hour = 20) => from + days * 86400 + hour * 3600;
+  const games = [
+    g({ playedAt: d(10), kind: "official", won: true, kills: 20, deaths: 10, class: "medic" }),
+    g({ playedAt: d(10, 21), kind: "official", won: false, kills: 10, deaths: 10, class: "medic" }),
+    g({ playedAt: d(10, 22), won: true, class: "medic" }),
+    g({ playedAt: d(30), won: true, class: "sniper", timeS: 600 }),
+    g({ playedAt: prevFrom + 86400, rating: 0.9 }),
+  ];
+  const w = wrapped(games, 2026, [], []);
+  assert.equal(w.officialsWon, 1);
+  assert.equal(w.officialsLost, 1);
+  assert.equal(w.busiestDay?.games, 3);
+  assert.equal(w.persona?.title, "The Lifeline", "Medic was played longest");
+  assert.equal(w.prev?.games, 1);
+  assert.equal(w.classes[0].slot, "medic");
+  assert.ok(w.kd !== null && Math.abs(w.kd - 50 / 40) < 1e-9);
+});
