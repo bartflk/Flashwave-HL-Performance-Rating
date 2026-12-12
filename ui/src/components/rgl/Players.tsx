@@ -18,6 +18,10 @@ import { RglMark } from "../RglMark";
 import { fullDate } from "../etf2l/Countdown";
 import { MedalGlyph } from "../players/MedalGlyph";
 import { PlayerStatsCard } from "../players/PlayerStats";
+import { DeepPanels } from "../players/DeepPanels";
+import { LivesOnMapTab } from "../players/LivesOnMap";
+import { PlayerCard } from "../players/PlayersPage";
+import { openCompare } from "../../lib/goto";
 import { KEEP, SEARCH_FROM, useNameSearch, usePlayer, day, looksLikeSteamId, secs } from "./data";
 import { SearchHits } from "./bits";
 
@@ -162,9 +166,9 @@ function Headline({ p, more }: { p: RglPlayer; more: ReturnType<typeof useMore> 
 function Results({ more, onTeam, onMatch }: { more: ReturnType<typeof useMore>; onTeam: (id: number) => void; onMatch: (id: number) => void }) {
   const form = more.data?.form ?? [];
   return (
-    <section className="panel e2-panel">
-      <div className="e2-panel-head">
-        <h2>{t("Recent results")}</h2>
+    <section className="rgl-part">
+      <div className="rgl-part-head">
+        <h3>{t("Recent results")}</h3>
         {form.length > 0 && (
           <span className="rgl-form" title={t("Their newest results, the latest on the right")}>
             {formLine(form).map((r, i) => (
@@ -237,9 +241,9 @@ function Timeline({ p, medals, onTeam }: { p: RglPlayer; medals: RglMedal[]; onT
   const rows = byYear(p.seasons);
   const placed = new Map(medals.map((m) => [m.teamId, m.place]));
   return (
-    <section className="panel e2-panel">
-      <div className="e2-panel-head">
-        <h2>{t("Career by year")}</h2>
+    <section className="rgl-part">
+      <div className="rgl-part-head">
+        <h3>{t("Career by year")}</h3>
       </div>
       {rows.length === 0 ? (
         <p className="hint">{t("No NA Highlander seasons.")}</p>
@@ -284,9 +288,9 @@ function Timeline({ p, medals, onTeam }: { p: RglPlayer; medals: RglMedal[]; onT
 function Cabinet({ more, onTeam }: { more: ReturnType<typeof useMore>; onTeam: (id: number) => void }) {
   const medals = [...(more.data?.medals ?? [])].sort((a, b) => b.seasonId - a.seasonId);
   return (
-    <section className="panel e2-panel">
-      <div className="e2-panel-head">
-        <h2>{t("Trophy cabinet")}</h2>
+    <section className="rgl-part">
+      <div className="rgl-part-head">
+        <h3>{t("Trophy cabinet")}</h3>
       </div>
       {more.error ? (
         <ApiError error={more.error} />
@@ -316,30 +320,18 @@ function Cabinet({ more, onTeam }: { more: ReturnType<typeof useMore>; onTeam: (
   );
 }
 
-/** The app's own rating of them, when it has their games: the same card
- *  the app's player page shows, from the logs it holds (no request). */
-function AppRating({ steamId }: { steamId: string }) {
-  const id = accountOf(steamId);
-  return (
-    <section className="panel e2-panel">
-      <div className="e2-panel-head">
-        <h2>{t("In the app")}</h2>
-      </div>
-      {id === null ? <p className="hint">{t("The app has no games of theirs.")}</p> : <PlayerStatsCard accountId={id} />}
-      <p className="hint">{t("The app's own rating, from the logs it holds of their games: their own matches and the league sample.")}</p>
-    </section>
-  );
-}
-
-type RglTab = "overview" | "career" | "app";
+type RglTab = "overview" | "depth" | "teams" | "achievements" | "yours" | "lives";
 
 /**
  * An RGL player's page, laid out as the app's own player pages (Flashy:
  * "do that for rgl as well later, i want to keep consistency on the UI"):
  * the same header -- backdrop, names they went by, class, team and seasons,
- * medals, every site that has them, a rating card -- and the same tabs.
+ * medals, every site that has them, a rating card -- and the same tabs as
+ * an ETF2L player's: Overview, In depth, Teams, Achievements, In your
+ * matches, Lives on a map, and Compare with me. RGL gives the seasons,
+ * teams and medals; the logs the app holds give the rest, as for anyone.
  */
-export function PlayerView({ steamId, onTeam, onMatch }: { steamId: string; onTeam: (id: number) => void; onMatch: (id: number) => void }) {
+export function PlayerView({ steamId, onTeam, onMatch, onOpenLog }: { steamId: string; onTeam: (id: number) => void; onMatch: (id: number) => void; onOpenLog: (logId: number) => void }) {
   const q = usePlayer(steamId);
   const p: RglPlayer | null | undefined = q.data;
   const more = useMore(steamId);
@@ -347,54 +339,58 @@ export function PlayerView({ steamId, onTeam, onMatch }: { steamId: string; onTe
   if (q.error) return <ApiError error={q.error} />;
   if (q.isPending) return <Loading>{t("Loading the player…")}</Loading>;
   if (!p) return <p className="hint">{t("No RGL profile for this SteamID.")}</p>;
-  const tabs: Array<[RglTab, string]> = [
+  const id = accountOf(p.steamId);
+  const medals = more.data?.medals ?? [];
+  const tabs: Array<[RglTab, ReactNode]> = [
     ["overview", t("Overview")],
-    ["career", t("Career")],
-    ["app", t("In the app")],
+    ["depth", t("In depth")],
+    ["teams", t("Teams")],
+    ["achievements", tx("Achievements ({0})", { "0": medals.length })],
+    ["yours", t("In your matches")],
+    ["lives", t("Lives on a map")],
   ];
+  const noLogs = <p className="hint">{t("The app has no games of theirs.")}</p>;
   return (
     <>
-      <RglPlayerHeader p={p} medals={more.data?.medals ?? []} />
-      <nav className="pf-tabs" role="tablist" aria-label={t("Profile sections")}>
-        {tabs.map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "pf-tab on" : "pf-tab"} onClick={() => setTab(id)}>
-            {label}
-          </button>
-        ))}
-      </nav>
-      {tab === "overview" && (
-        <>
-          <Headline p={p} more={more} />
-          <Results more={more} onTeam={onTeam} onMatch={onMatch} />
-        </>
-      )}
-      {tab === "career" && (
-        <div className="rgl-cols">
-          <div className="rgl-col">
-            <Timeline p={p} medals={more.data?.medals ?? []} onTeam={onTeam} />
-            <LogsTfCareerPanel steamId={p.steamId} />
-          </div>
-          <div className="rgl-col">
-            <Cabinet more={more} onTeam={onTeam} />
-          </div>
-        </div>
-      )}
-      {tab === "app" && <AppRating steamId={p.steamId} />}
-    </>
-  );
-}
-
-/** Their logs.tf career, from the summary built into the app. */
-function LogsTfCareerPanel({ steamId }: { steamId: string }) {
-  const id = accountOf(steamId);
-  if (id === null) return null;
-  return (
-    <section className="panel e2-panel">
-      <div className="e2-panel-head">
-        <h2>{t("logs.tf career")}</h2>
+      <RglPlayerHeader p={p} medals={medals} />
+      <div className="panel pp-body">
+        <nav className="pp-tabs" role="tablist" aria-label={t("Profile sections")}>
+          {tabs.map(([k, label]) => (
+            <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "pp-tab on" : "pp-tab"} onClick={() => setTab(k)}>
+              {label}
+            </button>
+          ))}
+          {id !== null && (
+            <button className="km-chip pp-compare" onClick={() => openCompare(null, id)} title={t("Compare them with you, side by side")}>
+              {t("Compare with me")}
+            </button>
+          )}
+        </nav>
+        {tab === "overview" && (
+          <>
+            <Headline p={p} more={more} />
+            <div className="pp-overview">
+              <Results more={more} onTeam={onTeam} onMatch={onMatch} />
+              <section>
+                <h3>{t("Rating")}</h3>
+                {id === null ? noLogs : <PlayerStatsCard accountId={id} />}
+              </section>
+              {id !== null && (
+                <section className="pp-overview-wide">
+                  <h3>{t("logs.tf career")}</h3>
+                  <LogsTfCareer accountId={id} />
+                </section>
+              )}
+            </div>
+          </>
+        )}
+        {tab === "depth" && (id === null ? noLogs : <DeepPanels accountId={id} />)}
+        {tab === "teams" && <Timeline p={p} medals={medals} onTeam={onTeam} />}
+        {tab === "achievements" && <Cabinet more={more} onTeam={onTeam} />}
+        {tab === "yours" && (id === null ? noLogs : <PlayerCard accountId={id} onOpenMatch={onOpenLog} />)}
+        {tab === "lives" && (id === null ? noLogs : <LivesOnMapTab accountId={id} name={p.name} />)}
       </div>
-      <LogsTfCareer accountId={id} />
-    </section>
+    </>
   );
 }
 

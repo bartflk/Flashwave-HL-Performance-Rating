@@ -163,7 +163,7 @@ function Results({
 }
 
 /** One player, once picked. */
-function PlayerCard({ accountId, onOpenMatch }: { accountId: number; onOpenMatch: (logId: number) => void }) {
+export function PlayerCard({ accountId, onOpenMatch }: { accountId: number; onOpenMatch: (logId: number) => void }) {
   const [cls, setCls] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ["player", accountId, cls],
