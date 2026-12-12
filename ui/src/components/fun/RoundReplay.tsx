@@ -139,6 +139,17 @@ function Stage({ r, demo, overview, me }: { r: ReplayRound; demo: ReplayDemo; ov
   const [follow, setFollow] = useState<number | null>(null);
   // Follow the action (Flashy: a whole tall map left everyone tiny), or the whole map.
   const [view, setView] = useState<"action" | "map">("action");
+  // Redrawn at its new size when the window or full screen changes.
+  const [size, setSize] = useState(0);
+  useEffect(() => {
+    const bump = () => setSize((n) => n + 1);
+    window.addEventListener("resize", bump);
+    document.addEventListener("fullscreenchange", bump);
+    return () => {
+      window.removeEventListener("resize", bump);
+      document.removeEventListener("fullscreenchange", bump);
+    };
+  }, []);
   const img = useRef<HTMLImageElement | null>(null);
   const [imgReady, setImgReady] = useState(false);
   const last = r.frames.length - 1;
@@ -231,9 +242,12 @@ function Stage({ r, demo, overview, me }: { r: ReplayRound; demo: ReplayDemo; ov
     const c = canvas.current;
     if (!c) return;
     // A fixed 16:10 stage as wide as the panel allows.
-    const room = Math.min(1000, c.parentElement?.parentElement?.clientWidth ?? 900);
-    const W = room;
-    const H = Math.round(W * 0.62);
+    // The whole width of the panel, and as tall as the window leaves room
+    // for under the controls (Flashy: "the window could be bigger"); the
+    // whole screen in full screen.
+    const full_ = document.fullscreenElement === wrap.current;
+    const W = Math.round(c.parentElement?.parentElement?.clientWidth ?? 900);
+    const H = Math.round(Math.min(full_ ? window.innerHeight - 70 : W * 0.62, full_ ? Infinity : Math.max(380, window.innerHeight - 230)));
     const A = W / H;
     const dpr = window.devicePixelRatio || 1;
     if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
@@ -384,7 +398,7 @@ function Stage({ r, demo, overview, me }: { r: ReplayRound; demo: ReplayDemo; ov
       drawn.push({ x, y, r: R, name: p.name, cls: dt.cls, team: dt.team, health: dt.health, charge: dt.charge, mine });
     }
     spots.current = drawn;
-  }, [f, box, full, imgReady, overview, r, demo, follow, me, iconsReady, view]);
+  }, [f, box, full, imgReady, overview, r, demo, follow, me, iconsReady, view, size]);
 
   const secs = (fr: number) => {
     const s = (fr * r.step) / demo.tickRate;
@@ -453,6 +467,16 @@ function Stage({ r, demo, overview, me }: { r: ReplayRound; demo: ReplayDemo; ov
             </optgroup>
           ))}
         </select>
+        <button
+          className="km-chip fn-full"
+          onClick={() => (document.fullscreenElement ? void document.exitFullscreen() : void wrap.current?.requestFullscreen())}
+          aria-label={t("Full screen")}
+          title={t("Full screen")}
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden focusable="false">
+            <path fill="currentColor" d="M4 4h6v2H6v4H4V4Zm10 0h6v6h-2V6h-4V4ZM4 14h2v4h4v2H4v-6Zm14 0h2v6h-6v-2h4v-4Z" />
+          </svg>
+        </button>
       </div>
     </div>
   );

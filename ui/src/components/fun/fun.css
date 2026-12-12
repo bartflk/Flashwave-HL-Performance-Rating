@@ -362,3 +362,10 @@ button.fn-best:hover .fn-slide-title { color: var(--tone); }
 .fn-tip.team-red { border-color: #e0473c; }
 .fn-tip.team-blu { border-color: #3d8ee6; }
 .fn-tip-you { padding: 0 6px; border-radius: 4px; background: #fff; color: #111; font: 700 var(--fs-micro) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; }
+
+/* The replay as big as the panel (Flashy: "a lot of dead space"), and the
+   whole screen when asked. */
+.fn-canvas-wrap { width: 100%; max-width: none; }
+.fn-canvas-wrap .fn-canvas { display: block; margin: 0 auto; }
+.fn-stagewrap:fullscreen { background: var(--bg); padding: 16px 20px; box-sizing: border-box; justify-content: center; }
+.fn-full { min-width: var(--ctl-h); padding: 0; }
