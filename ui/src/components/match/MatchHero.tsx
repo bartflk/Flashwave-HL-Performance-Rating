@@ -94,7 +94,7 @@ export function MatchHero({ d, ledger }: { d: MatchDetail; ledger?: Ledger | nul
           {!c && d.league && <span className="badge badge-league">{d.league.toUpperCase()}</span>}
           {d.demos.some((x) => x.kind === "pov") && <span className="badge badge-pov">{t("POV demo")}</span>}
           {d.demosTfId && <span className="badge badge-demo">{t("STV demo")}</span>}
-          {d.format && d.format !== "highlander" && <span className="badge">{FORMAT_NAME[d.format] ? t(FORMAT_NAME[d.format]) : d.format}</span>}
+          {d.format && d.format !== "highlander" && <span className="badge badge-format">{FORMAT_NAME[d.format] ? t(FORMAT_NAME[d.format]) : d.format}</span>}
         </div>
       </div>
 
