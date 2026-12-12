@@ -8,6 +8,7 @@ import { t, tx } from "../../lib/i18n";
 import { unitLabel, roleClass } from "../../lib/gameformat";
 import { cardFileName, ratingTone, type CardSpec } from "../../lib/sharecard";
 import { dismissWrappedNotices } from "../../lib/wrappednotice";
+import { BACKDROP_MAPS, backdropUrl, type BackdropMap } from "../../lib/theme";
 import { ApiError } from "../ApiError";
 import { ClassIcon } from "../ClassIcon";
 import { RatingValue } from "../RatingValue";
@@ -27,8 +28,8 @@ type Tone = "accent" | "red" | "blu" | "gold" | "green" | "violet";
 interface Slide {
   id: string;
   tone: Tone;
-  /** A map whose picture fills the card behind it. */
-  art?: string | null;
+  /** The map screenshot behind the card; the card's default when missing. */
+  bg?: BackdropMap | null;
   body: ReactNode;
   card: () => CardSpec;
 }
@@ -102,7 +103,8 @@ export function WrappedPage({ name, onBack, onOpenMatch }: { name: string; onBac
               ‹
             </button>
             <article className={`fn-slide tone-${slide.tone}`} key={`${year}-${slide.id}`}>
-              {slide.art && <MapArt map={slide.art} />}
+              <div className="fn-slide-bg" style={{ backgroundImage: `url("${backdropUrl(bgOf(slide))}")` }} aria-hidden />
+              <div className="fn-slide-shade" aria-hidden />
               <div className="fn-slide-body">{slide.body}</div>
             </article>
             <button className="fn-nav" onClick={() => setI((x) => Math.min(n - 1, x + 1))} disabled={i >= n - 1} aria-label={t("Next card")}>
@@ -110,8 +112,7 @@ export function WrappedPage({ name, onBack, onOpenMatch }: { name: string; onBac
             </button>
           </div>
           <div className="fn-wrapped-foot">
-            <span className="hint">{t("Card {0} of {1} · arrow keys to move", { "0": i + 1, "1": n })}</span>
-            <ShareButton card={slide.card} name={cardFileName("wrapped", year, slide.id, name)} label={t("Share this card")} />
+            <ShareButton card={() => ({ ...slide.card(), backdrop: backdropUrl(bgOf(slide)) })} name={cardFileName("wrapped", year, slide.id, name)} label={t("Share this card")} />
           </div>
         </>
       )}
@@ -119,11 +120,29 @@ export function WrappedPage({ name, onBack, onOpenMatch }: { name: string; onBac
   );
 }
 
-/** A map's picture behind a card, faded into it. */
-function MapArt({ map }: { map: string }) {
-  const q = useQuery({ queryKey: ["overviewImage", map], queryFn: () => api.overviewImage(map), staleTime: Infinity });
-  if (!q.data?.image) return null;
-  return <div className="fn-slide-art" style={{ backgroundImage: `url("${q.data.image}")` }} aria-hidden />;
+/** Each card's map screenshot, unless the card names its own map. */
+const BG_BY_ID: Record<string, BackdropMap> = {
+  year: "upward",
+  when: "coldfront",
+  class: "badlands",
+  map: "swiftwater",
+  best: "process",
+  months: "coldfront",
+  officials: "gravel",
+  milestones: "dustbowl",
+  rivals: "badlands",
+  squad: "swiftwater",
+  numbers: "process",
+  vs: "dustbowl",
+  persona: "gravel",
+  summary: "upward",
+};
+const bgOf = (s: Slide): BackdropMap => s.bg ?? BG_BY_ID[s.id] ?? "upward";
+
+/** The screenshot of a map, when the app has one: "pl_upward_f12" is Upward. */
+function backdropFor(map: string | null): BackdropMap | null {
+  const key = (map ?? "").toLowerCase();
+  return BACKDROP_MAPS.find((b) => key.includes(b)) ?? null;
 }
 
 /** A number counting up to its value when the card opens. */
@@ -307,7 +326,7 @@ function buildSlides(w: Wrapped, name: string, onOpenMatch: (logId: number) => v
     out.push({
       id: "map",
       tone: "green",
-      art: w.topMapRaw,
+      bg: backdropFor(w.maps[0].map),
       body: (
         <>
           <span className="fn-kicker">{t("Your map")}</span>
@@ -350,11 +369,11 @@ function buildSlides(w: Wrapped, name: string, onOpenMatch: (logId: number) => v
     out.push({
       id: "best",
       tone: "accent",
-      art: b.map,
+      bg: backdropFor(b.map),
       body: (
         <>
           <span className="fn-kicker">{t("Your best match")}</span>
-          <div className="fn-best">
+          <button className="fn-best" onClick={() => onOpenMatch(b.logId)} title={t("Open the match")}>
             <span className="fn-best-rating">
               <RatingValue v={b.rating ?? 0} />
             </span>
@@ -367,9 +386,8 @@ function buildSlides(w: Wrapped, name: string, onOpenMatch: (logId: number) => v
                 {t("{0} kills, {1} deaths, {2} assists", { "0": b.kills, "1": b.deaths, "2": b.assists })} · {t("{0} DPM", { "0": dpmOf(b) })}
               </p>
             </div>
-          </div>
+          </button>
           <div className="fn-tiles">
-            <Tile label={t("Your best match")} value={t("Open it")} sub={mapLabel(b.map)} onClick={() => onOpenMatch(b.logId)} />
             {w.mostKills && <Tile label={t("Most kills")} value={w.mostKills.kills} sub={`${mapLabel(w.mostKills.map)} · ${formatDate(w.mostKills.playedAt)}`} onClick={() => onOpenMatch(w.mostKills!.logId)} />}
             {w.bestDpm && <Tile label={t("Highest DPM")} value={dpmOf(w.bestDpm)} sub={`${mapLabel(w.bestDpm.map)} · ${formatDate(w.bestDpm.playedAt)}`} onClick={() => onOpenMatch(w.bestDpm!.logId)} />}
             {w.longestStreak && <Tile label={t("Longest killstreak")} value={w.longestStreak.longestStreak} sub={`${mapLabel(w.longestStreak.map)} · ${formatDate(w.longestStreak.playedAt)}`} onClick={() => onOpenMatch(w.longestStreak!.logId)} />}
@@ -419,7 +437,6 @@ function buildSlides(w: Wrapped, name: string, onOpenMatch: (logId: number) => v
           </div>
           <p className="fn-slide-note">
             {w.rating !== null && <>{tx("Your average for the year: {0}.", { "0": <RatingValue key="r" v={w.rating} /> })} </>}
-            {t("Each month with three or more rated matches.")}
           </p>
         </>
       ),
@@ -714,7 +731,6 @@ function buildSlides(w: Wrapped, name: string, onOpenMatch: (logId: number) => v
           {w.duo && <li><span>{t("Duo")}</span><strong>{w.duo.name}</strong></li>}
           {w.persona && <li><span>{t("Who you were")}</span><strong>{t(w.persona.title)}</strong></li>}
         </ul>
-        <p className="fn-slide-note">{t("Share it with the button below.")}</p>
       </>
     ),
     card: () => ({

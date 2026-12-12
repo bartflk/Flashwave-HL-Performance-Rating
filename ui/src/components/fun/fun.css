@@ -166,7 +166,7 @@
 .fn-summary { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
 .fn-summary li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: var(--fs-body); }
 .fn-summary li span { color: var(--muted); }
-.fn-wrapped-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fn-wrapped-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
 .fn-wrapped-banner {
   width: 100%; display: flex; align-items: center; gap: 18px; padding: 14px 18px; min-height: 0; text-align: left;
   border-radius: var(--radius); border: 1px solid rgba(var(--accent-rgb), 0.5);
@@ -323,3 +323,29 @@ button.fn-tile:hover:not(:disabled) { border-color: var(--tone); background: rgb
 .fn-wrapped-banner-wrap { position: relative; }
 .fn-wrapped-banner-wrap .fn-wrapped-banner { padding-right: 56px; }
 .fn-wrapped-banner-x { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
+
+/* Wrapped, stylised (Flashy: "use them in the 2026 wrapped ... look more
+   stylized"): a TF2 map screenshot behind every card, shaded into the
+   card's colour, a diagonal band of it, the kicker as a pill. */
+.fn-slide { isolation: isolate; background: var(--panel); }
+.fn-slide-bg { position: absolute; inset: -12px; z-index: -2; background-size: cover; background-position: center; filter: blur(2px) saturate(1.15); opacity: 0.55; transform: scale(1.04); animation: fn-pan 18s ease-in-out infinite alternate; }
+@keyframes fn-pan { from { transform: scale(1.04) translateX(0); } to { transform: scale(1.1) translateX(-14px); } }
+.fn-slide-shade {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(115deg, transparent 62%, rgba(var(--tone-rgb), 0.32) 62%, rgba(var(--tone-rgb), 0.32) 66%, transparent 66%),
+    linear-gradient(90deg, rgba(10, 8, 7, 0.92) 0%, rgba(10, 8, 7, 0.78) 45%, rgba(var(--tone-rgb), 0.28) 100%),
+    radial-gradient(circle at 85% 15%, rgba(var(--tone-rgb), 0.35), transparent 50%);
+}
+@media (prefers-reduced-motion: reduce) { .fn-slide-bg { animation: none; } }
+.fn-slide .fn-kicker { align-self: flex-start; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(var(--tone-rgb), 0.7); background: rgba(var(--tone-rgb), 0.16); color: var(--text-hi); }
+.fn-slide .fn-slide-title { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); text-transform: uppercase; font-family: var(--font-display); }
+.fn-slide .fn-big { padding-left: 12px; border-left: 3px solid var(--tone); }
+.fn-slide .fn-big-value { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+.fn-slide .fn-tile, .fn-slide .fn-rival { background: rgba(10, 8, 7, 0.55); backdrop-filter: blur(4px); }
+.fn-slide .fn-month-bar { background: rgba(0, 0, 0, 0.35); }
+.fn-slide .fn-month.best .fn-month-bar i { background: var(--tone); }
+.fn-slide .fn-year-big { color: transparent; -webkit-text-stroke: 2px rgba(var(--tone-rgb), 0.35); }
+button.fn-best { min-height: 0; padding: 0; background: none; border: 0; box-shadow: none; text-align: left; color: inherit; }
+button.fn-best:hover:not(:disabled) { background: none; }
+button.fn-best:hover .fn-slide-title { color: var(--tone); }

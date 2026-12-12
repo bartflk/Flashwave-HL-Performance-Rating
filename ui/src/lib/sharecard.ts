@@ -28,6 +28,8 @@ export interface CardSpec {
   bars?: { title: string; items: Array<{ label: string; value: number | null }>; base?: number; highlight?: number | null; decimals?: number };
   /** The player or team it is about, bottom left. */
   who?: string;
+  /** A picture (same origin) behind the card, toned down. */
+  backdrop?: string;
 }
 
 export const CARD_W = 1200;
@@ -110,6 +112,21 @@ export async function drawCard(spec: CardSpec, canvas: HTMLCanvasElement = docum
   // Ground: the theme's background, a soft accent glow top right, a panel.
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
+  if (spec.backdrop) {
+    const img = await loadImage(spec.backdrop).catch(() => null);
+    if (img) {
+      // Cover the card, then darken it so the text reads.
+      const k = Math.max(CARD_W / img.width, CARD_H / img.height);
+      ctx.globalAlpha = 0.55;
+      ctx.drawImage(img, (CARD_W - img.width * k) / 2, (CARD_H - img.height * k) / 2, img.width * k, img.height * k);
+      ctx.globalAlpha = 1;
+      const shade = ctx.createLinearGradient(0, 0, CARD_W, 0);
+      shade.addColorStop(0, "rgba(0,0,0,0.75)");
+      shade.addColorStop(1, "rgba(0,0,0,0.35)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, CARD_W, CARD_H);
+    }
+  }
   const glow = ctx.createRadialGradient(CARD_W - 120, 40, 20, CARD_W - 120, 40, 620);
   const rgb = css("--accent-rgb", "224, 118, 58");
   glow.addColorStop(0, `rgba(${rgb}, 0.25)`);
@@ -119,7 +136,7 @@ export async function drawCard(spec: CardSpec, canvas: HTMLCanvasElement = docum
   const P = 40;
   roundRect(ctx, P, P, CARD_W - 2 * P, CARD_H - 2 * P, 18);
   ctx.fillStyle = panel;
-  ctx.globalAlpha = 0.92;
+  ctx.globalAlpha = spec.backdrop ? 0.62 : 0.92;
   ctx.fill();
   ctx.globalAlpha = 1;
   ctx.strokeStyle = border;
@@ -281,6 +298,15 @@ export async function drawCard(spec: CardSpec, canvas: HTMLCanvasElement = docum
   ctx.fillText(tf, R, fy);
   ctx.textAlign = "left";
   return canvas;
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((ok, fail) => {
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = fail;
+    i.src = src;
+  });
 }
 
 async function png(spec: CardSpec): Promise<Uint8Array> {

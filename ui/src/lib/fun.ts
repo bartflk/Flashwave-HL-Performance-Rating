@@ -473,6 +473,16 @@ export function wrappedYear(now: Date = new Date()): number {
   return now.getMonth() >= 11 ? now.getFullYear() : now.getFullYear() - 1;
 }
 
+/** The year's big games come from officials and scrims when there are
+ *  enough of them: a 65-kill pug on a fun map is not a best match. */
+function team(games: FunGame[]): FunGame[] {
+  // A combined log holds several maps' kills: never one match's best.
+  const known = knownMaps(games, []);
+  const single = games.filter((g) => !isCombinedMap(g.map, known));
+  const real = single.filter((g) => g.kind === "official" || g.kind === "scrim");
+  return real.length >= 5 ? real : single;
+}
+
 export function wrapped(all: FunGame[], year: number, duels: Duel[], mates: PeriodMate[]): Wrapped {
   const [from, to] = yearSpan(year);
   const games = all.filter((g) => g.playedAt >= from && g.playedAt <= to).sort((a, b) => a.playedAt - b.playedAt);
@@ -509,8 +519,8 @@ export function wrapped(all: FunGame[], year: number, duels: Duel[], mates: Peri
     airshots: sum(games, (g) => g.airshots),
     topClass: topSlot ? { slot: topSlot[0], hours: topSlot[1] / 3600, share: totalTime > 0 ? topSlot[1] / totalTime : 0 } : null,
     topMap: pool[0] ? { map: pool[0].map, games: pool[0].games, won: pool[0].won } : null,
-    best: maxBy(r, (g) => g.rating as number),
-    longestStreak: maxBy(games.filter((g) => g.longestStreak > 0), (g) => g.longestStreak),
+    best: maxBy(team(r), (g) => g.rating as number),
+    longestStreak: maxBy(team(games).filter((g) => g.longestStreak > 0), (g) => g.longestStreak),
     months,
     bestMonth,
     nemesis: maxBy(duels.filter((d) => d.onMe > 0), (d) => d.onMe),
@@ -592,8 +602,8 @@ function fuller(all: FunGame[], games: FunGame[], year: number, time: Map<string
     weekday,
     hour,
     busiestDay: busiest ? { at: busiestAt, games: busiest[1] } : null,
-    mostKills: maxBy(games, (g) => g.kills),
-    bestDpm: maxBy(long, (g) => g.dmg / g.timeS),
+    mostKills: maxBy(team(games), (g) => g.kills),
+    bestDpm: maxBy(team(long), (g) => g.dmg / g.timeS),
     recordsSet,
     achievementsEarned,
     opponents: duels.length,

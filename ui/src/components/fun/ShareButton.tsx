@@ -67,7 +67,6 @@ export function ShareButton({ card, name, label }: { card: () => CardSpec; name:
           <div ref={pop} className="fn-share-pop" style={at} role="dialog" aria-label={t("Share as an image")}>
             <canvas ref={canvas} className="fn-share-preview" width={CARD_W} height={CARD_H} />
             <div className="fn-share-actions">
-              <span className="hint">{t("1200 × 675, sized for Discord")}</span>
               <button className="km-chip" disabled={!spec} onClick={() => spec && void saveCard(spec, name)}>
                 {t("Save…")}
               </button>
