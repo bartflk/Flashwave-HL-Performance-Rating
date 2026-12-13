@@ -1,0 +1,230 @@
+{
+ "map": "badlands",
+ "overview": "overviews/badlands.png",
+ "M": [
+  [
+   -0.0005333620793563131,
+   -0.5864966017024016,
+   977.7482740935534
+  ],
+  [
+   0.5910656275110986,
+   0.0005463320693416123,
+   -194.61966217686083
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   393,
+   435
+  ],
+  [
+   "Last point",
+   513,
+   450
+  ],
+  [
+   "Last",
+   630,
+   510
+  ],
+  [
+   "Top left",
+   558,
+   333
+  ],
+  [
+   "Top right",
+   560,
+   568
+  ],
+  [
+   "Lower left",
+   559,
+   235
+  ],
+  [
+   "Left stairs",
+   552,
+   290
+  ],
+  [
+   "Lower right",
+   490,
+   610
+  ],
+  [
+   "Upper lobby",
+   810,
+   430
+  ],
+  [
+   "Lower lobby",
+   848,
+   300
+  ],
+  [
+   "Stairs",
+   790,
+   518
+  ],
+  [
+   "Dropdown",
+   922,
+   447
+  ],
+  [
+   "Forward spawn",
+   860,
+   578
+  ],
+  [
+   "Batts",
+   890,
+   217
+  ],
+  [
+   "Trash",
+   890,
+   112
+  ],
+  [
+   "Spire",
+   1088,
+   127
+  ],
+  [
+   "Second point",
+   1090,
+   200
+  ],
+  [
+   "Second",
+   1035,
+   268
+  ],
+  [
+   "Bridge",
+   1058,
+   330
+  ],
+  [
+   "Pride",
+   1292,
+   150
+  ],
+  [
+   "Yard",
+   1287,
+   285
+  ],
+  [
+   "Patio",
+   1340,
+   350
+  ],
+  [
+   "Spawn (mid)",
+   1400,
+   380
+  ],
+  [
+   "Choke",
+   1447,
+   340
+  ],
+  [
+   "Flank",
+   1060,
+   492
+  ],
+  [
+   "Diag",
+   1140,
+   510
+  ],
+  [
+   "House",
+   1288,
+   495
+  ],
+  [
+   "Window",
+   1270,
+   575
+  ],
+  [
+   "Hill",
+   1340,
+   568
+  ],
+  [
+   "Balcony",
+   1273,
+   647
+  ],
+  [
+   "Hoodoos",
+   1335,
+   665
+  ],
+  [
+   "Valley",
+   1250,
+   730
+  ],
+  [
+   "Lower",
+   1400,
+   710
+  ],
+  [
+   "Left train",
+   1485,
+   500
+  ],
+  [
+   "Right train",
+   1485,
+   775
+  ],
+  [
+   "Closet",
+   1555,
+   430
+  ],
+  [
+   "Mid",
+   1615,
+   712
+  ],
+  [
+   "Mid point",
+   1485,
+   635
+  ]
+ ],
+ "source": "Callouts by Java59 (cp_badlands v5.1, callouts.tf), placed on the demos.tf overview; RED's half traced, BLU's turned from it; zones grown from each name. Not yet checked in game.",
+ "placement": [
+  -4285,
+  4858,
+  6862
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   604.5308893246843,
+   683.4597155411525
+  ],
+  "first": "RED",
+  "second": "BLU",
+  "first_at": [
+   713.551188580763,
+   108.8428541675365
+  ],
+  "shared": [
+   "Mid point"
+  ]
+ }
+}

@@ -1,0 +1,215 @@
+{
+ "map": "sultry",
+ "overview": "overviews/sultry.png",
+ "M": [
+  [
+   0.0013740847172028705,
+   -0.6388542280991542,
+   712.6976918175519
+  ],
+  [
+   0.6410959114744073,
+   -0.0013451054019550188,
+   -196.875860339253
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   375,
+   860
+  ],
+  [
+   "Left spawn exit",
+   413,
+   780
+  ],
+  [
+   "Right spawn exit",
+   407,
+   968
+  ],
+  [
+   "Behind point",
+   462,
+   875
+  ],
+  [
+   "Last point",
+   550,
+   880
+  ],
+  [
+   "Last",
+   655,
+   880
+  ],
+  [
+   "Rock",
+   595,
+   925
+  ],
+  [
+   "Truck",
+   667,
+   945
+  ],
+  [
+   "Left",
+   617,
+   728
+  ],
+  [
+   "Right",
+   647,
+   1013
+  ],
+  [
+   "Shed",
+   493,
+   1040
+  ],
+  [
+   "Window",
+   760,
+   781
+  ],
+  [
+   "Dungeon",
+   780,
+   832
+  ],
+  [
+   "Lobby",
+   895,
+   810
+  ],
+  [
+   "Shutter",
+   980,
+   770
+  ],
+  [
+   "Main",
+   1005,
+   880
+  ],
+  [
+   "Alley",
+   1025,
+   1025
+  ],
+  [
+   "Elbow",
+   1175,
+   1015
+  ],
+  [
+   "Banana",
+   1237,
+   990
+  ],
+  [
+   "Forward spawn",
+   1235,
+   1078
+  ],
+  [
+   "Second",
+   1115,
+   740
+  ],
+  [
+   "Second point",
+   1228,
+   840
+  ],
+  [
+   "Batts",
+   1240,
+   770
+  ],
+  [
+   "Roof",
+   1112,
+   655
+  ],
+  [
+   "Cheese",
+   1190,
+   530
+  ],
+  [
+   "Choke",
+   1298,
+   570
+  ],
+  [
+   "Frog",
+   1383,
+   685
+  ],
+  [
+   "Spawn (mid)",
+   1467,
+   600
+  ],
+  [
+   "Mid",
+   1310,
+   470
+  ],
+  [
+   "Stairs",
+   1325,
+   353
+  ],
+  [
+   "Trench",
+   1407,
+   355
+  ],
+  [
+   "Ramp",
+   1478,
+   358
+  ],
+  [
+   "Slope",
+   1505,
+   340
+  ],
+  [
+   "Seagull",
+   1245,
+   282
+  ],
+  [
+   "Mid point",
+   1408,
+   290
+  ]
+ ],
+ "source": "Callouts by Java59 (cp_sultry_b7 v5.0, callouts.tf), placed on the demos.tf overview; BLU's half traced, RED's turned from it; zones grown from each name. Not yet checked in game.",
+ "placement": [
+  -3778,
+  4972,
+  7541
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   529.3646769506188,
+   705.3971024501454
+  ],
+  "first": "BLU",
+  "second": "RED",
+  "first_at": [
+   151.26171768475785,
+   154.5431982179506
+  ],
+  "shared": [
+   "Mid point"
+  ]
+ }
+}

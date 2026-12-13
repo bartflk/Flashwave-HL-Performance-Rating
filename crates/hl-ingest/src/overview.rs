@@ -86,6 +86,9 @@ const BOUNDARIES: &[(&str, f64, f64, f64, f64)] = &[
     ("clearcut", -4432.0, -1283.0, 4438.0, 1255.0),
     ("villa", -5988.0, -2466.0, 5988.0, 2466.0),
     ("gravelpit", -5359.0, -328.0, 1795.0, 5610.0),
+    // Fitted to the control points in cp_sultry_b8a.bsp: both lasts land on
+    // the image's capture points to within 3 px, 7.107 units a pixel.
+    ("sultry", -3778.0, -5042.0, 3763.0, 4972.0),
     // maps.tf2.lol's world info, `world.min` and `world.max`.
     ("dustbowl", -3800.0, -3194.0, 3328.0, 3582.0),
     ("egypt", -5536.4, -6924.0, 3231.6, 9120.0),
@@ -548,7 +551,8 @@ mod tests {
             Some((-2427.0, 2922.0, 6212.0))
         );
         assert_eq!(placement("koth_proworks"), placement("metalworks"));
-        assert!(placement("cp_sultry_b8a").is_none());
+        // Sultry's bounds come from its control points, not demos.tf.
+        assert_eq!(placement("cp_sultry_b8a"), Some((-3778.0, 4972.0, 7541.0)));
         assert!(placement("alloy").is_none());
 
         let square_placement = placement("cp_gullywash_f6");

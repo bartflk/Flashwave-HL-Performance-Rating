@@ -363,7 +363,7 @@ export function Settings({
             </SettingsSection>
 
             {shows("about") && <h2 className="settings-group">{t("About")}</h2>}
-            <SettingsSection id="sources" icon="globe" title={t("Data sources")} keywords="sources credits vbsp drops.tf logs.tf trends.tf etf2l rgl demos.tf more.tf maps.tf2.lol wiki steam flagcdn tf2esports icewind emiel"
+            <SettingsSection id="sources" icon="globe" title={t("Data sources")} keywords="sources credits callouts.tf java59 vbsp drops.tf logs.tf trends.tf etf2l rgl demos.tf more.tf maps.tf2.lol wiki steam flagcdn tf2esports icewind emiel"
               summary={t("Where every match, log and demo comes from")}>
               <SourcesPanel />
             </SettingsSection>
@@ -407,6 +407,7 @@ function SourcesPanel() {
     ["RGL", "https://rgl.gg", t("NA Highlander's seasons, divisions, teams, results and player careers, read from its public API.")],
     ["demos.tf", "https://demos.tf", t("By Icewind. SourceTV demos, downloaded only when you ask. Its files go back to 14 October 2019; older demos are listed but gone. Also the top-down images for 38 more maps under the kill map, added by Emiel.")],
     ["more.tf", "https://more.tf", t("The top-down map images under the kill map, and logs while logs.tf is resting.")],
+    ["callouts.tf", "https://callouts.tf", t("By Java59. The callout names on 23 maps and where each one is, traced from its annotated map pictures onto the overviews.")],
     ["vbsp", "https://docs.rs/crate/vbsp/latest", t("By Icewind. Reads the map files in your TF2 folder: a top-down picture of where players can stand, for maps with no image, and each map's control points, capture zones, spawn rooms and payload track.")],
     ["maps.tf2.lol", "https://maps.tf2.lol", t("The top-down images for 7 more maps under the kill map (Dustbowl, Egypt, Gorge, Junction, Mountain Lab, Barnblitz, King), made with tf2-map-render.")],
     ["TF2 Wiki", "https://wiki.teamfortress.com", t("The ETF2L Highlander medal, the kill map's building and skull icons, and the map screenshots behind the map themes.")],

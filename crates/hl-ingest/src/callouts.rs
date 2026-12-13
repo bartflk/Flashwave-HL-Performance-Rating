@@ -55,6 +55,22 @@ const BUILT_IN: &[(&str, &str)] = &[
     ("proot", include_str!("../../../callouts/proot.json")),
     ("ashville", include_str!("../../../callouts/ashville.json")),
     ("vigil", include_str!("../../../callouts/vigil.json")),
+    ("badlands", include_str!("../../../callouts/badlands.json")),
+    ("badwater", include_str!("../../../callouts/badwater.json")),
+    ("bagel", include_str!("../../../callouts/bagel.json")),
+    ("borneo", include_str!("../../../callouts/borneo.json")),
+    ("cascade", include_str!("../../../callouts/cascade.json")),
+    ("clearcut", include_str!("../../../callouts/clearcut.json")),
+    ("granary", include_str!("../../../callouts/granary.json")),
+    ("gullywash", include_str!("../../../callouts/gullywash.json")),
+    ("metalworks", include_str!("../../../callouts/metalworks.json")),
+    ("process", include_str!("../../../callouts/process.json")),
+    ("reckoner", include_str!("../../../callouts/reckoner.json")),
+    ("snakewater", include_str!("../../../callouts/snakewater.json")),
+    ("sultry", include_str!("../../../callouts/sultry.json")),
+    ("sunshine", include_str!("../../../callouts/sunshine.json")),
+    ("villa", include_str!("../../../callouts/villa.json")),
+    ("warmtic", include_str!("../../../callouts/warmtic.json")),
 ];
 
 /// The base a map's files are named by, or an error when the name could not
