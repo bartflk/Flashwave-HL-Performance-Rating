@@ -33,6 +33,7 @@ import "./replay.css";
 /** The speed slider's stops, slowest first; 1 is real time. */
 const SPEEDS = [0.1, 0.2, 0.25, 0.33, 0.4, 0.5, 0.6, 0.75, 0.9, 1, 1.25, 1.5, 2, 3, 4];
 const SPEED_KEY = "hl.replay.speed";
+const CAMERA_KEY = "hl.replay.camera";
 const speedText = (s: number) => `${s}×`;
 type Camera = "action" | "map" | "follow" | "free";
 type Tool = "arrow" | "pen" | "circle" | "note" | null;
@@ -107,7 +108,26 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
     }
   };
   const nudgeSpeed = (d: number) => setSpeed(SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1, SPEEDS.indexOf(speed) + d))]);
-  const [camera, setCamera] = useState<Camera>("action");
+  // Free camera by default (Flashy: "i wanted a free cam"), on the whole map
+  // until it is moved; the last camera picked is kept, Follow aside.
+  const [camera, setCameraRaw] = useState<Camera>(() => {
+    try {
+      const v = localStorage.getItem(CAMERA_KEY);
+      if (v === "action" || v === "map" || v === "free") return v;
+    } catch {
+      /* storage off: the default */
+    }
+    return "free";
+  });
+  const setCamera = (v: Camera) => {
+    setCameraRaw(v);
+    if (v === "follow") return;
+    try {
+      localStorage.setItem(CAMERA_KEY, v);
+    } catch {
+      /* storage full or off: the camera is still used this time */
+    }
+  };
   const [free, setFree] = useState<{ cx: number; cy: number; w: number } | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   // Players switched off in the team boxes (Flashy): not drawn, rows faded.
@@ -276,7 +296,7 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
   const A = size.w / size.h;
   const cam = useMemo(() => {
     if (camera === "free" && free) return free;
-    if (camera === "map") return { cx: ground.cx, cy: ground.cy, w: Math.max(ground.w, ground.h * A) };
+    if (camera === "map" || camera === "free") return { cx: ground.cx, cy: ground.cy, w: Math.max(ground.w, ground.h * A) };
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     const from = Math.max(0, Math.floor(f) - 6);
     const to = Math.min(last, Math.ceil(f) + 6);
