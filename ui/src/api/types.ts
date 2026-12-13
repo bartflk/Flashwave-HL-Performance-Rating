@@ -3731,16 +3731,61 @@ export interface ReplayDemo {
   map: string | null;
   tickRate: number;
   players: Array<{ slot: number; accountId: number | null; name: string }>;
-  rounds: Array<{ n: number; from: number; to: number; winner: number }>;
+  /** `totals`, per slot over the round: kills, deaths, assists, damage, healing. */
+  rounds: Array<{ n: number; from: number; to: number; winner: number; totals?: Array<[number, number, number, number, number]> }>;
+}
+
+export interface ReplayKill {
+  tick: number;
+  killer: number;
+  victim: number;
+  assister: number;
+  weapon: string;
+  /** 1 crit, 4 headshot, 8 backstab. */
+  flags: number;
+}
+
+export interface ReplayPoint {
+  tick: number;
+  cp: number;
+  name: string;
+  /** 0 none, 2 RED, 3 BLU. */
+  owner: number;
+  capping: number;
+  cappers: number;
+  capTime: number;
+  blocked: boolean;
 }
 
 export interface ReplayRound {
   from: number;
   step: number;
-  /** Per frame, six numbers per player in slot order: x, y, yaw, state, health, charge. */
+  /** Per frame, nine numbers per player in slot order: x, y, yaw, state,
+   *  health, charge, max health, healed slot + 1, ping. */
   frames: number[][];
   /** [tick, killer slot or -1, victim slot] */
   kills: Array<[number, number, number]>;
+  feed: ReplayKill[];
+  /** [tick, attacker or -1, victim, damage, flags: 1 crit, 2 mini-crit, 4 headshot] */
+  hurts: Array<[number, number, number, number, number]>;
+  /** [frame, healer, amount] */
+  heals: Array<[number, number, number]>;
+  /** Per frame, eight numbers per object: kind (1 sentry, 2 dispenser, 3 teleporter,
+   *  4 cart), x, y, team, level, health, flags (1 building, 2 sapped, 4 entrance, 8 exit), builder + 1. */
+  objects: number[][];
+  points: ReplayPoint[];
+  pointSpots: Array<{ cp: number; x: number; y: number }>;
+  /** Projectiles in flight (timelines from version 3; empty before). */
+  shots: ReplayShot[];
+}
+
+export interface ReplayShot {
+  what: string;
+  team: number;
+  owner: number;
+  /** [tick, x, y] */
+  path: Array<[number, number, number]>;
+  ended: boolean;
 }
 
 // ---- The full scouting report (Flashy, 13 Dec 2026) ----------------------

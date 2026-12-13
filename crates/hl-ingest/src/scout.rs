@@ -581,7 +581,7 @@ fn slot_teams(r: &crate::fun::ReplayRound, people: usize) -> Vec<Option<usize>> 
     let mut counts = vec![[0u32; 4]; people];
     for f in (0..r.frames.len()).step_by(4) {
         for (s, c) in counts.iter_mut().enumerate() {
-            let st = r.frames[f][s * 6 + 3];
+            let st = r.frames[f][s * crate::fun::REPLAY_PER + 3];
             if st & 1 == 1 {
                 c[((st >> 1) & 3) as usize] += 1;
             }
@@ -606,7 +606,7 @@ fn read_demo(tl: &hl_demos::timeline::Timeline, roster: &HashSet<u32>, log_id: i
         }
         let at = |f: usize, slot: usize| -> (i32, i32, i32) {
             let row = &r.frames[f];
-            (row[slot * 6], row[slot * 6 + 1], row[slot * 6 + 3])
+            (row[slot * crate::fun::REPLAY_PER], row[slot * crate::fun::REPLAY_PER + 1], row[slot * crate::fun::REPLAY_PER + 3])
         };
         // Their team this round: the one most of the roster played on.
         let teams = slot_teams(&r, n);

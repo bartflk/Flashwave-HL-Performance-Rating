@@ -307,6 +307,9 @@ pub struct ReplayRoundSpan {
     pub to: u32,
     /// 2 RED, 3 BLU, 0 a stalemate or not finished.
     pub winner: u8,
+    /// Per slot over the whole round: kills, deaths, assists, damage, healing.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub totals: Vec<[i32; 5]>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -319,6 +322,9 @@ pub struct ReplayDemo {
     pub rounds: Vec<ReplayRoundSpan>,
 }
 
+/// Numbers per player per frame in [`ReplayRound::frames`].
+pub const REPLAY_PER: usize = 9;
+
 /// One round, frame by frame.
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -326,13 +332,82 @@ pub struct ReplayRound {
     pub from: u32,
     /// Ticks between frames.
     pub step: u32,
-    /// `frames[i]` is every player at `from + i * step`, five numbers each in
-    /// slot order: x, y, yaw in degrees, state (bit 0 alive, bits 1-2 team
-    /// minus one, bits 3-6 class, bit 7 ubered), health; and the Medic's
-    /// charge as a sixth.
+    /// `frames[i]` is every player at `from + i * step`, [`REPLAY_PER`]
+    /// numbers each in slot order: x, y, yaw in degrees, state (bit 0 alive,
+    /// bits 1-2 team minus one, bits 3-6 class, bit 7 ubered, bit 8 cloaked,
+    /// bit 9 disguised), health, the Medic's charge, max health, the slot
+    /// being healed plus one (0 none), ping.
     pub frames: Vec<Vec<i32>>,
     /// `(tick, killer slot or -1, victim slot)`.
     pub kills: Vec<(u32, i32, usize)>,
+    /// The kill feed: every death with its weapon and assister.
+    pub feed: Vec<ReplayKill>,
+    /// Every hit: `[tick, attacker slot or -1, victim slot, damage, flags]`,
+    /// flags 1 crit, 2 mini-crit, 4 headshot.
+    pub hurts: Vec<[i32; 5]>,
+    /// Healing per frame: `[frame, healer slot, amount]`, summed.
+    pub heals: Vec<[i32; 3]>,
+    /// Buildings and the cart, per frame: 8 numbers each, kind (1 sentry,
+    /// 2 dispenser, 3 teleporter, 4 cart), x, y, team, level, health, flags
+    /// (1 building, 2 sapped, 4 teleporter entrance, 8 exit), builder slot
+    /// plus one.
+    pub objects: Vec<Vec<i32>>,
+    /// Each control point's state as it changed, from the round's start.
+    pub points: Vec<ReplayPoint>,
+    /// Where each control point is, from the players who stood on it.
+    pub point_spots: Vec<ReplayPointSpot>,
+    /// Every projectile in the round (timelines from version 3): what, whose,
+    /// and its path as `[tick, x, y]`, the last point where it ended.
+    pub shots: Vec<ReplayShot>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplayShot {
+    pub what: String,
+    pub team: u8,
+    /// The shooter's slot, or -1.
+    pub owner: i32,
+    pub path: Vec<[i32; 3]>,
+    /// It ended in view (exploded, hit, was detonated); false when the round
+    /// ended first.
+    pub ended: bool,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplayKill {
+    pub tick: u32,
+    pub killer: i32,
+    pub victim: usize,
+    pub assister: i32,
+    pub weapon: String,
+    /// 1 crit, 4 headshot, 8 backstab.
+    pub flags: i32,
+}
+
+/// A control point from `tick`: owned by `owner` (0 none, 2 RED, 3 BLU),
+/// being taken by `capping` with `cappers` on it, at `cap_time` seconds for a
+/// full capture; `blocked` when the cap was blocked at that moment.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplayPoint {
+    pub tick: u32,
+    pub cp: u8,
+    pub name: String,
+    pub owner: u8,
+    pub capping: u8,
+    pub cappers: u8,
+    pub cap_time: f32,
+    pub blocked: bool,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplayPointSpot {
+    pub cp: u8,
+    pub x: i32,
+    pub y: i32,
 }
 
 /// The STV demos of a match with a timeline, their players and rounds.
@@ -351,7 +426,10 @@ pub async fn replay_demos(db: &Db, log_id: i64) -> Result<Vec<ReplayDemo>> {
                 .enumerate()
                 .map(|(slot, p)| ReplayPlayer { slot, account_id: crate::aim::account_of(&p.steamid), name: p.name.clone() })
                 .collect(),
-            rounds: rounds_of(&tl),
+            rounds: rounds_of(&tl).into_iter().map(|mut r| {
+                r.totals = totals(&tl, r.from, r.to);
+                r
+            }).collect(),
         });
     }
     Ok(out)
@@ -409,7 +487,7 @@ pub fn rounds_of(tl: &hl_demos::timeline::Timeline) -> Vec<ReplayRoundSpan> {
     let push = |from: u32, to: u32, winner: u8, out: &mut Vec<ReplayRoundSpan>| {
         // A restart a few seconds long is not a round.
         if f64::from(to.saturating_sub(from)) / tl.tick_rate.max(1.0) >= 20.0 {
-            out.push(ReplayRoundSpan { n: out.len() + 1, from, to, winner });
+            out.push(ReplayRoundSpan { n: out.len() + 1, from, to, winner, totals: Vec::new() });
         }
     };
     for (t, e) in &tl.events {
@@ -440,6 +518,10 @@ pub fn rounds_of(tl: &hl_demos::timeline::Timeline) -> Vec<ReplayRoundSpan> {
 
 /// TF2's ubercharged condition (`Invulnerable`).
 const UBERED: usize = 5;
+/// A cloaked Spy (`Stealthed`).
+const CLOAKED: usize = 4;
+/// A disguised Spy (`Disguised`).
+const DISGUISED: usize = 3;
 
 fn frames(tl: &hl_demos::timeline::Timeline, from: u32, to: u32) -> ReplayRound {
     use hl_demos::timeline::GameEvent;
@@ -449,7 +531,7 @@ fn frames(tl: &hl_demos::timeline::Timeline, from: u32, to: u32) -> ReplayRound 
     let mut frames = Vec::new();
     let mut t = from;
     while t <= to {
-        let mut f = Vec::with_capacity(tl.people.len() * 6);
+        let mut f = Vec::with_capacity(tl.people.len() * REPLAY_PER);
         for slot in 0..tl.people.len() {
             let samples = &tl.tracks[slot].samples;
             let c = &mut cursor[slot];
@@ -461,9 +543,15 @@ fn frames(tl: &hl_demos::timeline::Timeline, from: u32, to: u32) -> ReplayRound 
             let sample = samples.get(*c).filter(|x| x.t <= t + step * 4);
             let (x, y, yaw) = sample.map_or((0, 0, 0), |x| (x.pos[0].round() as i32, x.pos[1].round() as i32, x.yaw.round() as i32));
             let alive = now.live() && sample.is_some();
-            let ubered = now.conds.get(UBERED / 8).is_some_and(|b| (b >> (UBERED % 8)) & 1 == 1);
-            let state = i32::from(alive) | (i32::from(now.team.saturating_sub(1) & 3) << 1) | (i32::from(now.class & 15) << 3) | (i32::from(ubered) << 7);
-            f.extend_from_slice(&[x, y, yaw, state, i32::from(now.health), i32::from(now.charge)]);
+            let cond = |c: usize| now.conds.get(c / 8).is_some_and(|b| (b >> (c % 8)) & 1 == 1);
+            let state = i32::from(alive)
+                | (i32::from(now.team.saturating_sub(1) & 3) << 1)
+                | (i32::from(now.class & 15) << 3)
+                | (i32::from(cond(UBERED)) << 7)
+                | (i32::from(cond(CLOAKED)) << 8)
+                | (i32::from(now.disguise_class != 0 && cond(DISGUISED)) << 9);
+            let healing = now.heal_target.map_or(0, |s| i32::from(s) + 1);
+            f.extend_from_slice(&[x, y, yaw, state, i32::from(now.health), i32::from(now.charge), i32::from(now.max_health), healing, i32::from(now.ping)]);
         }
         frames.push(f);
         t += step;
@@ -479,7 +567,273 @@ fn frames(tl: &hl_demos::timeline::Timeline, from: u32, to: u32) -> ReplayRound 
             Some((*t, killer, victim))
         })
         .collect();
-    ReplayRound { from, step, frames, kills }
+    let frame_of = |t: u32| (t.saturating_sub(from) / step) as i32;
+    let slot = |user: u16| tl.slot_of_user(user).map_or(-1, |s| s as i32);
+    let mut feed = Vec::new();
+    let mut hurts = Vec::new();
+    let mut heal_sum: std::collections::BTreeMap<(i32, i32), i32> = std::collections::BTreeMap::new();
+    for (t, e) in tl.events.iter().filter(|(t, _)| *t >= from && *t <= to) {
+        match e {
+            GameEvent::PlayerDeath(d) => {
+                let Some(victim) = tl.slot_of_user(d.user_id) else { continue };
+                let killer = slot(d.attacker);
+                let killer = if killer == victim as i32 { -1 } else { killer };
+                let mut flags = 0;
+                if d.damage_bits & (1 << 20) != 0 {
+                    flags |= 1;
+                }
+                if d.custom_kill == 1 {
+                    flags |= 4;
+                }
+                if d.custom_kill == 2 {
+                    flags |= 8;
+                }
+                feed.push(ReplayKill { tick: *t, killer, victim, assister: slot(d.assister), weapon: d.weapon.to_string(), flags });
+            }
+            GameEvent::PlayerHurt(h) => {
+                let Some(victim) = tl.slot_of_user(h.user_id) else { continue };
+                let attacker = slot(h.attacker);
+                if attacker == victim as i32 || h.damage_amount == 0 {
+                    continue;
+                }
+                let flags = i32::from(h.crit) | (i32::from(h.mini_crit) << 1) | (i32::from(h.custom == 1) << 2);
+                hurts.push([*t as i32, attacker, victim as i32, i32::from(h.damage_amount), flags]);
+            }
+            GameEvent::PlayerHealed(h) => {
+                let healer = slot(h.healer);
+                if healer >= 0 && slot(h.patient) != healer {
+                    *heal_sum.entry((frame_of(*t), healer)).or_default() += i32::from(h.amount);
+                }
+            }
+            _ => {}
+        }
+    }
+    let heals = heal_sum.into_iter().map(|((f, s), a)| [f, s, a]).collect();
+    ReplayRound {
+        from,
+        step,
+        frames,
+        kills,
+        feed,
+        hurts,
+        heals,
+        objects: objects_per_frame(tl, from, to, step),
+        points: points_of(tl, from, to),
+        point_spots: point_spots(tl),
+        shots: shots_of(tl, from, to),
+    }
+}
+
+/// Each projectile's flight in a round, from the timeline's "shot" rows.
+fn shots_of(tl: &hl_demos::timeline::Timeline, from: u32, to: u32) -> Vec<ReplayShot> {
+    let mut open: std::collections::HashMap<u32, ReplayShot> = std::collections::HashMap::new();
+    let mut out = Vec::new();
+    let mut rows: Vec<&hl_demos::timeline::ObjectRow> = tl.objects.iter().filter(|o| o.kind == "shot" || o.kind == "shot_end").collect();
+    rows.sort_by_key(|o| o.t);
+    for o in rows {
+        if o.t > to {
+            break;
+        }
+        let point = [o.t as i32, o.pos[0], o.pos[1]];
+        let what = o.what.as_deref().unwrap_or("projectile");
+        // A new launch on an entity still open: the old flight ended unseen.
+        let fresh = open
+            .get(&o.entity)
+            .is_none_or(|s| (s.what != what && o.kind == "shot") || s.path.last().is_some_and(|p| o.t as i32 - p[0] > 400));
+        if fresh {
+            if let Some(old) = open.remove(&o.entity) {
+                out.push(old);
+            }
+            open.insert(
+                o.entity,
+                ReplayShot { what: what.to_string(), team: o.team.unwrap_or(0), owner: o.by.map_or(-1, i32::from), path: Vec::new(), ended: false },
+            );
+        }
+        let s = open.get_mut(&o.entity).expect("just inserted");
+        s.path.push(point);
+        if o.kind == "shot_end" {
+            s.ended = true;
+            if let Some(done) = open.remove(&o.entity) {
+                out.push(done);
+            }
+        }
+    }
+    out.extend(open.into_values());
+    // Only flights that touch the round.
+    out.retain(|s| s.path.last().is_some_and(|p| p[0] >= from as i32) && s.path.first().is_some_and(|p| p[0] <= to as i32));
+    out.sort_by_key(|s| s.path.first().map_or(0, |p| p[0]));
+    out
+}
+
+/// Every building and the cart, as they stood at each frame.
+fn objects_per_frame(tl: &hl_demos::timeline::Timeline, from: u32, to: u32, step: u32) -> Vec<Vec<i32>> {
+    let kind = |k: &str| match k {
+        "sentry" => 1,
+        "dispenser" => 2,
+        "teleporter" => 3,
+        "cart" => 4,
+        _ => 0,
+    };
+    let mut rows: Vec<&hl_demos::timeline::ObjectRow> = tl.objects.iter().filter(|o| o.kind != "reflect").collect();
+    rows.sort_by_key(|o| o.t);
+    let mut now: std::collections::BTreeMap<u32, &hl_demos::timeline::ObjectRow> = std::collections::BTreeMap::new();
+    let mut i = 0;
+    let mut out = Vec::new();
+    let mut t = from;
+    while t <= to {
+        while i < rows.len() && rows[i].t <= t {
+            let o = rows[i];
+            if o.kind == "gone" {
+                now.remove(&o.entity);
+            } else if kind(&o.kind) != 0 {
+                now.insert(o.entity, o);
+            }
+            i += 1;
+        }
+        let mut f = Vec::with_capacity(now.len() * 8);
+        for o in now.values() {
+            let end = match o.what.as_deref() {
+                Some("entrance") => 4,
+                Some("exit") => 8,
+                _ => 0,
+            };
+            let flags = i32::from(o.building) | (i32::from(o.sapped) << 1) | end;
+            f.extend_from_slice(&[
+                kind(&o.kind),
+                o.pos[0],
+                o.pos[1],
+                i32::from(o.team.unwrap_or(0)),
+                i32::from(o.level.unwrap_or(0)),
+                i32::from(o.health.unwrap_or(0)),
+                flags,
+                o.builder.map_or(0, |b| i32::from(b) + 1),
+            ]);
+        }
+        out.push(f);
+        t += step;
+    }
+    out
+}
+
+/// Each control point's state through a round, from its capture events: who
+/// owns it, who is taking it and how many, blocks. Owners before the first
+/// event of a point are unknown (0).
+fn points_of(tl: &hl_demos::timeline::Timeline, from: u32, to: u32) -> Vec<ReplayPoint> {
+    use hl_demos::timeline::GameEvent;
+    let mut state: std::collections::BTreeMap<u8, ReplayPoint> = std::collections::BTreeMap::new();
+    let mut out = Vec::new();
+    for (t, e) in tl.events.iter().filter(|(t, _)| *t >= from && *t <= to) {
+        let (cp, change): (u8, Box<dyn Fn(&mut ReplayPoint)>) = match e {
+            GameEvent::TeamPlayPointStartCapture(c) => {
+                let (cap_team, n, secs) = (c.cap_team, c.cappers.as_ref().len() as u8, c.cap_time);
+                (c.cp, Box::new(move |p: &mut ReplayPoint| {
+                    p.capping = cap_team;
+                    p.cappers = n;
+                    p.cap_time = secs;
+                    p.blocked = false;
+                }))
+            }
+            GameEvent::TeamPlayPointCaptured(c) => {
+                let team = c.team;
+                (c.cp, Box::new(move |p: &mut ReplayPoint| {
+                    p.owner = team;
+                    p.capping = 0;
+                    p.cappers = 0;
+                    p.blocked = false;
+                }))
+            }
+            GameEvent::TeamPlayCaptureBroken(c) => (c.cp, Box::new(|p: &mut ReplayPoint| {
+                p.capping = 0;
+                p.cappers = 0;
+                p.blocked = false;
+            })),
+            GameEvent::TeamPlayCaptureBlocked(c) => (c.cp, Box::new(|p: &mut ReplayPoint| p.blocked = true)),
+            _ => continue,
+        };
+        let name = match e {
+            GameEvent::TeamPlayPointStartCapture(c) => c.cp_name.to_string(),
+            GameEvent::TeamPlayPointCaptured(c) => c.cp_name.to_string(),
+            GameEvent::TeamPlayCaptureBroken(c) => c.cp_name.to_string(),
+            GameEvent::TeamPlayCaptureBlocked(c) => c.cp_name.to_string(),
+            _ => String::new(),
+        };
+        let p = state.entry(cp).or_insert_with(|| ReplayPoint { tick: *t, cp, name: name.clone(), owner: 0, capping: 0, cappers: 0, cap_time: 0.0, blocked: false });
+        change(p);
+        p.tick = *t;
+        if !name.is_empty() {
+            p.name = name;
+        }
+        out.push(p.clone());
+    }
+    out
+}
+
+/// Where each control point stands: the middle of everyone who started or
+/// finished capturing it, over the whole demo.
+fn point_spots(tl: &hl_demos::timeline::Timeline) -> Vec<ReplayPointSpot> {
+    use hl_demos::timeline::GameEvent;
+    let mut sums: std::collections::BTreeMap<u8, (f64, f64, f64)> = std::collections::BTreeMap::new();
+    for (t, e) in &tl.events {
+        let (cp, cappers) = match e {
+            GameEvent::TeamPlayPointStartCapture(c) => (c.cp, &c.cappers),
+            GameEvent::TeamPlayPointCaptured(c) => (c.cp, &c.cappers),
+            _ => continue,
+        };
+        let raw: Vec<u8> = match cappers {
+            hl_demos::timeline::MaybeUtf8String::Valid(s) => s.bytes().collect(),
+            hl_demos::timeline::MaybeUtf8String::Invalid(b) => b.clone(),
+        };
+        for ent in raw {
+            for slot in tl.slots_of_entity(u32::from(ent)) {
+                if let Some(s) = tl.sample_near(slot, *t, 66) {
+                    let e = sums.entry(cp).or_default();
+                    e.0 += f64::from(s.pos[0]);
+                    e.1 += f64::from(s.pos[1]);
+                    e.2 += 1.0;
+                }
+            }
+        }
+    }
+    sums.into_iter().filter(|(_, v)| v.2 > 0.0).map(|(cp, (x, y, n))| ReplayPointSpot { cp, x: (x / n).round() as i32, y: (y / n).round() as i32 }).collect()
+}
+
+/// Per slot over a stretch: kills, deaths, assists, damage, healing.
+fn totals(tl: &hl_demos::timeline::Timeline, from: u32, to: u32) -> Vec<[i32; 5]> {
+    use hl_demos::timeline::GameEvent;
+    let mut out = vec![[0i32; 5]; tl.people.len()];
+    let slot = |user: u16| tl.slot_of_user(user);
+    for (_, e) in tl.events.iter().filter(|(t, _)| *t >= from && *t <= to) {
+        match e {
+            GameEvent::PlayerDeath(d) => {
+                let victim = slot(d.user_id);
+                if let Some(v) = victim {
+                    out[v][1] += 1;
+                }
+                if let Some(k) = slot(d.attacker).filter(|k| Some(*k) != victim) {
+                    out[k][0] += 1;
+                }
+                if let Some(a) = slot(d.assister).filter(|a| Some(*a) != victim) {
+                    out[a][2] += 1;
+                }
+            }
+            GameEvent::PlayerHurt(h) => {
+                if let (Some(a), Some(v)) = (slot(h.attacker), slot(h.user_id)) {
+                    if a != v {
+                        out[a][3] += i32::from(h.damage_amount);
+                    }
+                }
+            }
+            GameEvent::PlayerHealed(h) => {
+                if let (Some(m), Some(p)) = (slot(h.healer), slot(h.patient)) {
+                    if m != p {
+                        out[m][4] += i32::from(h.amount);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 #[cfg(test)]
