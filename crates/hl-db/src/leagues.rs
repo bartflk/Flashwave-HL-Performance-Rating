@@ -240,6 +240,11 @@ impl Db {
             .await?)
     }
 
+    /// Matches stored with a time of 0 by an older version: no time.
+    pub async fn clear_zero_match_times(&self) -> Result<u64> {
+        Ok(sqlx::query("UPDATE etf2l_season_match SET time = NULL WHERE time <= 0").execute(self.pool()).await?.rows_affected())
+    }
+
     /// A competition's season, season name, division and stage, as read again.
     pub async fn set_competition_reading(&self, competition_id: i64, season: i64, season_name: &str, division: &str, stage: &str) -> Result<()> {
         sqlx::query("UPDATE etf2l_competition SET season = ?2, season_name = ?3, division = ?4, stage = ?5 WHERE competition_id = ?1")
@@ -283,7 +288,9 @@ impl Db {
         .bind(m.competition_id)
         .bind(m.week)
         .bind(m.round)
-        .bind(m.time)
+        // ETF2L gives some old matches a time of 0 (S20 Mid, week 5): no
+        // time, not 1 January 1970.
+        .bind(m.time.filter(|t| *t > 0))
         .bind(m.clan1_id)
         .bind(m.clan2_id)
         .bind(m.r1)

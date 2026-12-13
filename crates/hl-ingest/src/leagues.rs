@@ -668,9 +668,10 @@ pub fn season_names(rows: &[(i64, String)]) -> HashMap<i64, String> {
 /// given its one name ([`season_names`]): a competition stored by an older
 /// version keeps the reading it had then (Seasons 26 and 27's preseason cups
 /// were "Playoffs" of a division called "Preseason Cup: Open" and gave
-/// season medals). Quick; run at startup and after each league read.
-/// Returns how many competitions changed.
+/// season medals), and a match time of 0 is no time. Quick; run at startup
+/// and after each league read. Returns how many rows changed.
 pub async fn tidy_competitions(db: &Db) -> Result<usize> {
+    let mut changed = db.clear_zero_match_times().await? as usize;
     let rows = db.competition_readings().await?;
     let mut read: Vec<(i64, String, i64, String, String, String)> = Vec::with_capacity(rows.len());
     for (id, format, season, season_name, division, stage, name) in &rows {
@@ -698,7 +699,6 @@ pub async fn tidy_competitions(db: &Db) -> Result<usize> {
             read.iter().filter(|r| r.1 == format && !is_tournament(&r.3) && r.5 != "Cup").map(|r| (r.2, r.3.clone())).collect();
         names.insert(format.to_string(), season_names(&of));
     }
-    let mut changed = 0;
     for ((id, format, s, sn, d, st), (_, _, season, season_name, division, stage, _)) in read.iter().zip(&rows) {
         let sn = if is_tournament(sn) { sn.clone() } else { names.get(format).and_then(|n| n.get(s)).cloned().unwrap_or_else(|| sn.clone()) };
         if (s, &sn, d, st) != (season, season_name, division, stage) {
@@ -1213,6 +1213,10 @@ mod tests {
                 .bind(id).bind(season).bind(sn).bind(div).bind(stage).bind(name).bind(format)
                 .execute(db.pool()).await.unwrap();
         }
+        sqlx::query("INSERT INTO etf2l_season_match (match_id, competition_id, week, time, clan1_id, clan2_id) VALUES (89793, 797, 5, 0, 1, 2)")
+            .execute(db.pool())
+            .await
+            .unwrap();
         let changed = tidy_competitions(&db).await.unwrap();
         let got: HashMap<i64, (i64, String, String, String)> =
             db.competition_readings().await.unwrap().into_iter().map(|(id, _, s, sn, d, st, _)| (id, (s, sn, d, st))).collect();
@@ -1226,9 +1230,11 @@ mod tests {
         assert_eq!(got[&768], t(41, "Season 41", "Open", "Cup"));
         // A name not read is left alone.
         assert_eq!(got[&1], t(36, "Autumn 2026", "Open", "regular"));
-        assert_eq!(changed, 5, "{got:?}");
+        assert_eq!(changed, 6, "{got:?}");
         // A second pass has nothing left to do.
         assert_eq!(tidy_competitions(&db).await.unwrap(), 0);
+        let time: Option<i64> = sqlx::query_scalar("SELECT time FROM etf2l_season_match WHERE match_id = 89793").fetch_one(db.pool()).await.unwrap();
+        assert_eq!(time, None);
     }
 
     #[test]
