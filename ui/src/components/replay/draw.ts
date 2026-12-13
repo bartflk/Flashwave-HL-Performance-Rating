@@ -1,7 +1,7 @@
 // Drawing one moment of a round on the replay's canvas: the map, buildings,
 // the cart and points, hits, heal beams, then every player.
 
-import type { ReplayDemo, ReplayRound } from "../../api/types";
+import type { MapGeo, ReplayDemo, ReplayRound } from "../../api/types";
 import { capProgress, dotAt, frameOfTick, PER, pointsAt, tickOfFrame, type Dot } from "../../lib/replay";
 
 export interface View {
@@ -34,7 +34,7 @@ export const LAYERS_DEFAULT: Layers = {
   beams: true,
   facing: true,
   sightlines: false,
-  trails: false,
+  trails: true,
   callouts: false,
   drawings: true,
   teams: true,
@@ -79,6 +79,10 @@ export interface Scene {
   /** Where anyone stood this round, in cells of `cell` units: the map's
    *  outline when it has no overview. */
   footprint: { cells: Array<[number, number]>; cell: number } | null;
+  /** The map's own file: exact points, capture zones, spawn rooms, track. */
+  geo: MapGeo | null;
+  /** Players switched off in the team boxes: not drawn. */
+  hidden: Set<number>;
 }
 
 const RED = "#e0473c";
@@ -143,9 +147,71 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, s
     }
   }
 
-  // Control points: owner, capture in progress, a block.
+  // From the map's file: spawn rooms faintly in their team's colour, the
+  // payload track, each point's capture zone in its owner's colour.
   const pts = pointsAt(r.points, tick);
-  for (const spot of r.pointSpots) {
+  if (s.geo) {
+    for (const sp of s.geo.spawns) {
+      const [x0, y0, x1, y1] = sp.area;
+      ctx.fillStyle = sp.team === 2 ? "rgba(224,71,60,0.12)" : sp.team === 3 ? "rgba(61,142,230,0.12)" : "rgba(255,255,255,0.05)";
+      ctx.fillRect(px(x0), py(y1), (x1 - x0) * scale, (y1 - y0) * scale);
+    }
+    if (s.geo.track.length > 1) {
+      ctx.beginPath();
+      s.geo.track.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(px(x), py(y)) : ctx.lineTo(px(x), py(y))));
+      ctx.strokeStyle = "rgba(243,224,138,0.35)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (const gp of s.geo.points) {
+      const p = pts.find((x) => x.cp === gp.index);
+      const owner = p ? p.owner : gp.defaultOwner;
+      const fill = owner === 2 ? "rgba(224,71,60,0.32)" : owner === 3 ? "rgba(61,142,230,0.34)" : "rgba(255,255,255,0.12)";
+      if (gp.area) {
+        const [x0, y0, x1, y1] = gp.area;
+        ctx.fillStyle = fill;
+        ctx.fillRect(px(x0), py(y1), (x1 - x0) * scale, (y1 - y0) * scale);
+        ctx.strokeStyle = "rgba(255,255,255,0.7)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(px(x0), py(y1), (x1 - x0) * scale, (y1 - y0) * scale);
+      }
+      const x = px(gp.x);
+      const y = py(gp.y);
+      ctx.beginPath();
+      ctx.arc(x, y, 9, 0, Math.PI * 2);
+      ctx.fillStyle = owner === 2 ? "#b8433b" : owner === 3 ? "#3e6a8e" : "#5a5f66";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#fff";
+      ctx.stroke();
+      if (s.geo.points.length > 1) {
+        ctx.font = "700 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(String(s.geo.points.indexOf(gp) + 1), x, y + 0.5);
+      }
+      if (p && p.capping) {
+        const prog = capProgress(p, tick, rate);
+        ctx.beginPath();
+        ctx.arc(x, y, 15, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
+        ctx.strokeStyle = teamColour(p.capping);
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+      if (p?.blocked && tick - p.tick < rate * 2) {
+        ctx.beginPath();
+        ctx.arc(x, y, 20, 0, Math.PI * 2);
+        ctx.strokeStyle = "#f3e08a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  }
+  // Without the file: each point where the players capping it stood.
+  for (const spot of s.geo && s.geo.points.length > 0 ? [] : r.pointSpots) {
     const p = pts.find((x) => x.cp === spot.cp);
     const x = px(spot.x);
     const y = py(spot.y);
@@ -270,8 +336,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, s
     }
   }
 
-  const players = demo.players;
-  const dots = players.map((p) => dotAt(r, p.slot, f));
+  const players = demo.players.filter((p) => !s.hidden.has(p.slot));
+  const dots = demo.players.map((p) => dotAt(r, p.slot, f));
 
   // Trails: the last five seconds of everyone alive.
   if (layers.trails) {
@@ -292,8 +358,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, s
         else ctx.lineTo(px(fr[o]), py(fr[o + 1]));
         started = true;
       }
-      ctx.strokeStyle = d.team === 2 ? "rgba(224,71,60,0.35)" : "rgba(61,142,230,0.35)";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = d.team === 2 ? "rgba(240,96,84,0.7)" : "rgba(90,165,245,0.7)";
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
       ctx.stroke();
     }
   }
@@ -302,7 +369,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, s
   if (layers.beams) {
     for (const p of players) {
       const d = dots[p.slot];
-      if (!d.alive || d.cls !== 5 || d.healing < 0 || d.healing >= dots.length) continue;
+      if (!d.alive || d.cls !== 5 || d.healing < 0 || d.healing >= dots.length || s.hidden.has(d.healing)) continue;
       const t = dots[d.healing];
       if (!t.alive) continue;
       ctx.beginPath();
@@ -340,6 +407,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, s
       const age = (tick - h[0]) / rate;
       if (age < 0) break;
       if (age > 1) continue;
+      if (s.hidden.has(h[2]) || (h[1] >= 0 && s.hidden.has(h[1]))) continue;
       const v = dotAt(r, h[2], frameOfTick(r, h[0]));
       const x = px(v.x);
       const y = py(v.y);

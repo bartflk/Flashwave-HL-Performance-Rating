@@ -92,6 +92,15 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
   const [camera, setCamera] = useState<Camera>("action");
   const [free, setFree] = useState<{ cx: number; cy: number; w: number } | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  // Players switched off in the team boxes (Flashy): not drawn, rows faded.
+  const [hidden, setHidden] = useState<Set<number>>(() => new Set());
+  const toggleHidden = (slot: number) =>
+    setHidden((h) => {
+      const n = new Set(h);
+      if (n.has(slot)) n.delete(slot);
+      else n.add(slot);
+      return n;
+    });
   const [layers, setLayers] = useState<Layers>(loadLayers);
   const [menu, setMenu] = useState(false);
   const [board, setBoard] = useState(false);
@@ -118,6 +127,7 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
   const players = demo.players.length;
   const tick = tickOfFrame(r, f);
   const roster = useMemo(() => rosterOf(r, players), [r, players]);
+  const geo = useQuery({ queryKey: ["map_geo", map], queryFn: () => api.getMapGeo(map), enabled: map !== "", staleTime: Infinity });
   const zones = useQuery({ queryKey: ["callouts", map], queryFn: () => api.getCallouts(map), enabled: layers.callouts && map !== "", staleTime: Infinity });
 
   useEffect(() => {
@@ -304,8 +314,10 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
       zones: zs,
       marks: draft ? [...marks, draft] : marks,
       footprint,
+      geo: geo.data ?? null,
+      hidden,
     });
-  }, [f, cam, A, size, img, full, r, map, demo, layers, selected, me, zones.data, marks, draft, iconsReady, footprint]);
+  }, [f, cam, A, size, img, full, r, map, demo, layers, selected, me, zones.data, marks, draft, iconsReady, footprint, geo.data, hidden]);
 
   const toWorld = (mx: number, my: number): [number, number] => {
     const v = view.current;
@@ -512,8 +524,8 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
 
       {layers.teams && (
         <>
-          <TeamBox team={2} title={`RED · ${t("{0} alive", { "0": red.filter((p) => dots[p.slot].alive).length })}`} uber={uberOf(2)} rows={red} dots={dots} r={r} f={f} fps={fps} selected={selected} onPick={setSelected} cls={cls} />
-          <TeamBox team={3} title={`BLU · ${t("{0} alive", { "0": blu.filter((p) => dots[p.slot].alive).length })}`} uber={uberOf(3)} rows={blu} dots={dots} r={r} f={f} fps={fps} selected={selected} onPick={setSelected} cls={cls} />
+          <TeamBox team={2} title={`RED · ${t("{0} alive", { "0": red.filter((p) => dots[p.slot].alive).length })}`} uber={uberOf(2)} rows={red} dots={dots} r={r} f={f} fps={fps} selected={selected} hidden={hidden} onToggle={toggleHidden} cls={cls} />
+          <TeamBox team={3} title={`BLU · ${t("{0} alive", { "0": blu.filter((p) => dots[p.slot].alive).length })}`} uber={uberOf(3)} rows={blu} dots={dots} r={r} f={f} fps={fps} selected={selected} hidden={hidden} onToggle={toggleHidden} cls={cls} />
         </>
       )}
 
@@ -679,7 +691,8 @@ function TeamBox(props: {
   f: number;
   fps: number;
   selected: number | null;
-  onPick: (slot: number) => void;
+  hidden: Set<number>;
+  onToggle: (slot: number) => void;
   cls: (slot: number) => string;
 }) {
   const { team, rows, dots } = props;
@@ -696,7 +709,13 @@ function TeamBox(props: {
         const pct = d.alive ? Math.min(100, (d.health / max) * 100) : 0;
         const colour = d.health > max ? "#8fd3ff" : pct > 50 ? "#6fcf7f" : pct > 25 ? "#e8c547" : "#e86a62";
         return (
-          <button key={p.slot} className={`rv-prow${d.alive ? "" : " dead"}${props.selected === p.slot ? " on" : ""}`} onClick={() => props.onPick(p.slot)}>
+          <button
+            key={p.slot}
+            className={`rv-prow${d.alive ? "" : " dead"}${props.selected === p.slot ? " on" : ""}${props.hidden.has(p.slot) ? " off" : ""}`}
+            onClick={() => props.onToggle(p.slot)}
+            aria-pressed={!props.hidden.has(p.slot)}
+            title={props.hidden.has(p.slot) ? t("Show {0} on the map", { "0": p.name }) : t("Hide {0} on the map", { "0": p.name })}
+          >
             <img src={`/classes/${props.cls(p.slot)}.png`} alt="" width={18} height={18} />
             <span className="rv-pname">
               {p.name}

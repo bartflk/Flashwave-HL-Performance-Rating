@@ -1234,6 +1234,7 @@ export const mockApi: Api = {
   scoutCancel: async () => {},
   getScoutReport: async () => delay<ScoutReport | null>(null, 100),
   getScoutHead: async () => delay(null, 50),
+  getMapGeo: async () => delay(null, 50),
   onScout: async () => () => {},
   onMass: async (h: MassHandlers) => {
     massListeners.push(h);

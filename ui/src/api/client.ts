@@ -136,6 +136,7 @@ import type {
   MassRunStep,
   MassSearchStep,
   MassSummary,
+  MapGeo,
   ScoutHead,
   ScoutPlan,
   ScoutPlanStep,
@@ -466,6 +467,8 @@ const realApi = {
   getMapView: (map: string) => invoke<MapView | null>("get_map_view", { map }),
   /** Null when no image for the map is saved in the app's overviews folder. */
   getMapOverview: (map: string) => invoke<Overview | null>("get_map_overview", { map }),
+  /** A map's points, capture zones, spawn rooms and track, from its file in the TF2 folder. */
+  getMapGeo: (map: string) => invoke<MapGeo | null>("get_map_geo", { map }),
   /** Q31: the Maps section of Settings. */
   mapsOverview: () => invoke<MapsOverview>("maps_overview"),
   overviewImage: (map: string) => invoke<OverviewImage | null>("overview_image", { map }),

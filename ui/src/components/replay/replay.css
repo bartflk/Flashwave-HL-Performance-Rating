@@ -43,6 +43,8 @@
 .rv .rv-prow:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); }
 .rv .rv-prow.on { background: rgba(var(--accent-rgb), 0.3); color: #fff; }
 .rv-prow.dead { opacity: 0.45; }
+.rv .rv-prow.off { opacity: 0.28; }
+.rv .rv-prow.off .rv-pname { text-decoration: line-through; }
 .rv-pname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rv-pnum { font: 700 var(--fs-small) var(--font-display); text-align: right; font-variant-numeric: tabular-nums; }
 .rv-hbar { grid-column: 2 / 4; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }

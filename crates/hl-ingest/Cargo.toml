@@ -23,6 +23,9 @@ base64 = "0.22"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 zip = { version = "2", default-features = false, features = ["deflate"] }
 flate2 = "1"
+# TF2 map files (.bsp), read for a top-down outline and the objectives: vbsp
+# by Icewind (icewind1991), the author of drops.tf.
+vbsp = "0.9"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip"] }
 
 [dev-dependencies]

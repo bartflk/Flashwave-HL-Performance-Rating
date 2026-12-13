@@ -2363,7 +2363,7 @@ export interface Overview {
   /** A data URL (or, in the browser mock, a plain URL). */
   image: string;
   /** Whose image it is, for the line under the map. */
-  source: "yours" | "maps.tf2.lol" | "more.tf";
+  source: "yours" | "maps.tf2.lol" | "more.tf" | "your map file";
 }
 
 /** Where an overview image sits, in game units (Q31). */
@@ -3942,4 +3942,17 @@ export interface ScoutReport {
   matches: ScoutMatch[];
   maps: ScoutMapCompare[];
   detail: ScoutMapDetail[];
+}
+
+/** What a map's own file says (read from the TF2 folder with vbsp). */
+export interface MapGeo {
+  map: string;
+  minX: number;
+  maxY: number;
+  size: number;
+  aspect: number;
+  points: Array<{ index: number; name: string; x: number; y: number; z: number; area: [number, number, number, number] | null; defaultOwner: number }>;
+  spawns: Array<{ team: number; area: [number, number, number, number] }>;
+  /** The payload track, [x, y] in order. */
+  track: Array<[number, number]>;
 }

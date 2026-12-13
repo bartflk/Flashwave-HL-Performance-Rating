@@ -1695,7 +1695,49 @@ pub async fn get_map_view(state: State<'_, AppState>, map: String) -> CmdResult<
 #[tauri::command]
 pub async fn get_map_overview(state: State<'_, AppState>, map: String) -> CmdResult<Option<hl_ingest::overview::Overview>> {
     let dir = state.db_path.with_file_name("overviews");
-    Ok(hl_ingest::overview::load(&dir, &map)?)
+    if let Some(o) = hl_ingest::overview::load(&dir, &map)? {
+        return Ok(Some(o));
+    }
+    // No image for it: one drawn from the player's own map file, if TF2 has
+    // it (made once, a second or two, then kept).
+    let Ok(tf) = tf_path(&state).await else { return Ok(None) };
+    let made = tokio::task::spawn_blocking(move || -> anyhow::Result<Option<hl_ingest::overview::Overview>> {
+        let Some((geo, png)) = hl_ingest::mapgeo::load(&tf, &dir, &map)? else { return Ok(None) };
+        Ok(Some(hl_ingest::overview::Overview {
+            map_base: hl_core::maps::map_base(&map),
+            min_x: geo.min_x,
+            max_y: geo.max_y,
+            size: geo.size,
+            aspect: geo.aspect,
+            image: hl_ingest::mapgeo::data_url(&png)?,
+            source: "your map file",
+        }))
+    })
+    .await
+    .map_err(|e| anyhow::anyhow!("{e}"))?;
+    match made {
+        Ok(o) => Ok(o),
+        Err(e) => {
+            tracing::warn!(error = %format!("{e:#}"), "drawing a map from its file failed");
+            Ok(None)
+        }
+    }
+}
+
+/// What a map's own file says about it (control points, capture zones,
+/// spawn rooms, the payload track), when TF2 has the file.
+#[tauri::command]
+pub async fn get_map_geo(state: State<'_, AppState>, map: String) -> CmdResult<Option<hl_ingest::mapgeo::MapGeo>> {
+    let dir = state.db_path.with_file_name("overviews");
+    let Ok(tf) = tf_path(&state).await else { return Ok(None) };
+    let got = tokio::task::spawn_blocking(move || hl_ingest::mapgeo::load(&tf, &dir, &map)).await.map_err(|e| anyhow::anyhow!("{e}"))?;
+    match got {
+        Ok(g) => Ok(g.map(|(geo, _)| geo)),
+        Err(e) => {
+            tracing::warn!(error = %format!("{e:#}"), "reading a map file failed");
+            Ok(None)
+        }
+    }
 }
 
 #[tauri::command]

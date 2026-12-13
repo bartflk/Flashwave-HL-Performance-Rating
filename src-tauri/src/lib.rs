@@ -250,6 +250,7 @@ pub fn run() {
             sync_commands::get_player,
             sync_commands::get_map_view,
             sync_commands::get_map_overview,
+            sync_commands::get_map_geo,
             sync_commands::scan_demos,
             sync_commands::demo_stats,
             sync_commands::fetch_stv,

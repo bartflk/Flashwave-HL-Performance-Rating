@@ -609,7 +609,9 @@ export function KillMap({ a, player, slice, stv }: { a: Analysis; player: number
               : overview
               ? overview.source === "maps.tf2.lol"
                 ? tr("Map image from maps.tf2.lol.")
-                : tr("Map image from more.tf.")
+                : overview.source === "your map file"
+                  ? tr("Map drawn from the map file in your TF2 folder.")
+                  : tr("Map image from more.tf.")
               : view
                 ? tr("Map drawn from {0} positions in {games} stored {2} matches; brighter is busier.", { "0": view.points.toLocaleString(), "2": shortMap ?? "", games: view.games })
                 : tr("Too few matches on this map to draw it; only this match's positions are shown.")}

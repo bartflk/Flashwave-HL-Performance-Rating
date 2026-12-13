@@ -53,6 +53,7 @@ function external(k: string): boolean {
       "overviewImage",
       "overview",
       "mapsOverview",
+      "map_geo",
       "team_info",
       "team_transfers",
       "team_etf2l",

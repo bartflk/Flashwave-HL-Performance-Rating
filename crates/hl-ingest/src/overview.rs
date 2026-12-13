@@ -193,7 +193,8 @@ pub struct Overview {
     /// The image itself, as a data URL the page can draw.
     pub image: String,
     /// Whose image it is, for the line under the map: "yours",
-    /// "maps.tf2.lol" or "more.tf".
+    /// "maps.tf2.lol", "more.tf", or "your map file" (drawn from the map's
+    /// .bsp in the player's TF2 folder, `mapgeo`).
     pub source: &'static str,
 }
 

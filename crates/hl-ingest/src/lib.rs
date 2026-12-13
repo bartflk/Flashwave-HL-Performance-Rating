@@ -57,6 +57,7 @@ pub mod rgl;
 pub mod rgl_own;
 pub mod rgl_divs;
 pub mod scout;
+pub mod mapgeo;
 pub mod rgl_rank;
 pub mod rgl_stats;
 pub mod roles;
