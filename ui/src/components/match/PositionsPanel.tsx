@@ -93,8 +93,13 @@ export function PositionsPanel({ d }: { d: MatchDetail }) {
 
 function Row({ p, paired, sided, team }: { p: Player; paired: Set<string>; sided: boolean; team: number }) {
   const [barW, barRef] = useMeasuredWidth(120, 360);
-  const zoned = p.zones.reduce((a, z) => a + z.seconds, 0);
-  const top = p.zones.slice(0, TOP);
+  // A callout drawn as more than one shape ("BLU Main" in two pieces) is one
+  // place: its time is added up under the one name.
+  const byName = new Map<string, number>();
+  for (const z of p.zones) byName.set(z.zone, (byName.get(z.zone) ?? 0) + z.seconds);
+  const zones = [...byName].map(([zone, seconds]) => ({ zone, seconds })).sort((a, b) => b.seconds - a.seconds);
+  const zoned = zones.reduce((a, z) => a + z.seconds, 0);
+  const top = zones.slice(0, TOP);
   const other = zoned - top.reduce((a, z) => a + z.seconds, 0);
   const coverage = Math.round((100 * zoned) / Math.max(1, p.aliveS));
   const pct = (s: number) => Math.round((100 * s) / Math.max(1, zoned));
