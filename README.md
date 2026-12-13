@@ -151,7 +151,8 @@ ui                 the interface (React + TypeScript)
 | [demos.tf](https://demos.tf) by Icewind | STV demos, downloaded when you ask; top-down images for 38 maps (added by Emiel) |
 | [more.tf](https://more.tf) | The original top-down map images |
 | [maps.tf2.lol](https://maps.tf2.lol) | Top-down images for 7 more maps |
-| [callouts.tf](https://callouts.tf) | The callouts for Product (by Emiel) and Proot, Ashville, Swiftwater, Upward and Vigil (by Java59), traced onto the overviews |
+| [callouts.tf](https://callouts.tf) by Java59 | The callouts on 23 maps (Emiel's for Product), traced onto the overviews |
+| [vbsp](https://docs.rs/crate/vbsp/latest) by Icewind | Reads the map files in your TF2 folder: a top-down picture for maps with no image, and the control points, spawn rooms and payload track for the round replay |
 | [Official TF2 Wiki](https://wiki.teamfortress.com) | The medal, building and kill-feed icons, and the map screenshots behind the themes |
 | [flagcdn](https://flagcdn.com) | Country flags |
 | [Steam](https://steamcommunity.com) | Your name and avatar, from your public profile |

@@ -69,6 +69,8 @@ import type {
   MassRunStep,
   MassSearchStep,
   MassSummary,
+  ScoutPlan,
+  ScoutReport,
   LifeOnMap,
   LivesOnMap as LivesOnMapView,
   MapPlayer,
@@ -1226,6 +1228,14 @@ export const mockApi: Api = {
   massForget: async (batchId: number) => {
     mockBatches = mockBatches.filter((b) => b.batchId !== batchId);
   },
+  // The full scouting report: nothing to scout in the browser.
+  scoutPlan: async (teamId: number) => delay<ScoutPlan>({ teamId, since: Math.floor(Date.now() / 1000) - 40 * 86_400, logs: [], toDownload: 0 }, 200),
+  scoutStart: async () => {},
+  scoutCancel: async () => {},
+  getScoutReport: async () => delay<ScoutReport | null>(null, 100),
+  getScoutHead: async () => delay(null, 50),
+  getMapGeo: async () => delay(null, 50),
+  onScout: async () => () => {},
   onMass: async (h: MassHandlers) => {
     massListeners.push(h);
     return () => {
@@ -2511,6 +2521,27 @@ export const mockApi: Api = {
 
   rawlogStats: () => delay({ stored: 740, pending: 16, missing: 2, bytes: 79_900_000, kills: 226_784 }),
 
+  getFunGames: () => delay(mockFunGames()),
+  getDuels: () => delay([
+    { accountId: 11, name: "Sandvich Thief", onMe: 41, byMe: 22, matches: 12 },
+    { accountId: 12, name: "pocket rocket", onMe: 18, byMe: 37, matches: 15 },
+    { accountId: 13, name: "Mr. Paladin", onMe: 25, byMe: 24, matches: 20 },
+  ]),
+  getPeriodMates: () => delay([
+    { accountId: 21, name: "medic main", games: 64, won: 40 },
+    { accountId: 22, name: "demoknight", games: 51, won: 29 },
+  ]),
+  getTeamOfWeek: () => delay({ season: null, seasons: [], weeks: [] }),
+  getWinChance: () => delay(null),
+  getReplayDemos: () => delay([]),
+  getReplayRound: () => delay(null),
+  saveExport: async () => null,
+  savePng: async () => null,
+  setDiscordPresence: async () => false,
+  discordAvailable: async () => false,
+  copyImage: async (png: Uint8Array) => {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": new Blob([png.slice()], { type: "image/png" }) })]);
+  },
   getTeammates: (all: boolean) => delay((all ? teammatesAll : teammatesTeam) as unknown as Teammates),
 
   myTournaments: () =>
@@ -2696,6 +2727,7 @@ export const mockApi: Api = {
   // The numbers the owner's real profile gave on a copy of the database.
   // The browser build: every player of the match gets a division by the
   // account number, a few from a nearby season.
+  getRglStint: async (_accountId: number) => null,
   getMatchDivisions: async (logId: number) => {
     const d = (await mockApi.getMatch(logId)) as MatchDetail | null;
     const names = ["Premiership", "High", "Mid", "Low", "Open"];
@@ -3044,4 +3076,42 @@ function mockRglMatches(id: number): RglMatch[] {
       };
     }),
   );
+}
+
+/** A year of made-up games for the browser preview of the fun features. */
+function mockFunGames(): import("./types").FunGame[] {
+  const classes = ["sniper", "soldier", "demoman", "scout", "medic"];
+  const maps = ["koth_product_final", "pl_upward_f12", "cp_steel_f12", "pl_vigil_rc10", "koth_proot_b6c"];
+  const out: import("./types").FunGame[] = [];
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const start = Date.UTC(2026, 0, 3) / 1000;
+  for (let i = 0; i < 160; i++) {
+    const cls = classes[i % 7 === 0 ? 1 + (i % 4) : 0];
+    const time = 900 + Math.round(rnd() * 1200);
+    const kills = Math.round(rnd() * 30);
+    out.push({
+      logId: 4_000_000 + i,
+      playedAt: start + i * 2.1 * 86400,
+      map: maps[i % maps.length],
+      title: null,
+      class: cls,
+      role: null,
+      timeS: time,
+      kills,
+      deaths: Math.round(rnd() * 20),
+      assists: Math.round(rnd() * 10),
+      dmg: Math.round(time * (3 + rnd() * 4)),
+      heal: cls === "medic" ? Math.round(time * 20) : 0,
+      airshots: cls === "soldier" ? Math.round(rnd() * 4) : 0,
+      headshots: cls === "sniper" ? Math.round(kills * 0.6) : 0,
+      backstabs: 0,
+      longestStreak: Math.round(rnd() * 9),
+      rating: Math.round((0.6 + rnd() * 0.9) * 100) / 100,
+      won: rnd() > 0.45,
+      kind: i % 3 === 0 ? "official" : i % 3 === 1 ? "scrim" : "pug",
+      sixes: false,
+    });
+  }
+  return out;
 }

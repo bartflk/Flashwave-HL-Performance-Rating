@@ -160,15 +160,60 @@ pub async fn export(source: &Db, source_path: &Path, w: &Weights, out: &Path) ->
     Ok(meta)
 }
 
+const UNPACKED_PREFIX: &str = "hl-league-snapshot-";
+
+/// Delete an unpacked snapshot. On Windows a database file can stay held for
+/// a moment after its pool closes, and a delete then fails: each start of the
+/// app left its 118 MB copy in the temp folder (Flashy's had 224 of them,
+/// 15 GB). So a failed delete is tried again for a few seconds.
+fn remove_unpacked(path: std::path::PathBuf) {
+    let gone = |p: &Path| {
+        for ext in ["", "-wal", "-shm", "-journal"] {
+            let mut f = p.as_os_str().to_owned();
+            f.push(ext);
+            let _ = std::fs::remove_file(std::path::PathBuf::from(f));
+        }
+        !p.exists()
+    };
+    if gone(&path) {
+        return;
+    }
+    tokio::spawn(async move {
+        for _ in 0..40 {
+            tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+            if gone(&path) {
+                return;
+            }
+        }
+        tracing::warn!(path = %path.display(), "could not delete the unpacked league snapshot");
+    });
+}
+
+/// Unpacked snapshots an earlier run could not delete: anything of ours in
+/// the temp folder older than an hour (a running unpack is seconds old).
+fn sweep_unpacked() {
+    let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else { return };
+    let hour_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+    for e in entries.flatten() {
+        let name = e.file_name();
+        let Some(name) = name.to_str() else { continue };
+        let old = e.metadata().and_then(|m| m.modified()).is_ok_and(|t| t < hour_ago);
+        if name.starts_with(UNPACKED_PREFIX) && old {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+}
+
 /// The built-in snapshot, unpacked to a temporary file, with its meta.
 async fn unpack_built_in() -> Result<(std::path::PathBuf, Meta)> {
+    sweep_unpacked();
     let mut bytes = Vec::new();
     flate2::read::GzDecoder::new(BUILT_IN).read_to_end(&mut bytes).context("unpacking the league snapshot")?;
     // Its own name each time: two unpacks at once (the startup import and a
     // check) must not delete each other's file.
     static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let path = std::env::temp_dir().join(format!("hl-league-snapshot-{}-{n}.sqlite3", std::process::id()));
+    let path = std::env::temp_dir().join(format!("{UNPACKED_PREFIX}{}-{n}.sqlite3", std::process::id()));
     std::fs::write(&path, bytes)?;
     let meta = read_meta(&path).await?;
     Ok((path, meta))
@@ -194,7 +239,7 @@ async fn read_meta(path: &Path) -> Result<Meta> {
 /// What the built-in snapshot is, for `hl snapshot --check` and Settings.
 pub async fn built_in_meta() -> Result<Meta> {
     let (path, meta) = unpack_built_in().await?;
-    let _ = std::fs::remove_file(path);
+    remove_unpacked(path);
     Ok(meta)
 }
 
@@ -211,7 +256,7 @@ pub struct Applied {
 pub async fn apply_built_in(db: &Db) -> Result<Applied> {
     let (path, meta) = unpack_built_in().await?;
     let result = apply(db, &path, &meta).await;
-    let _ = std::fs::remove_file(&path);
+    remove_unpacked(path);
     result
 }
 
@@ -300,6 +345,8 @@ mod tests {
             // A model change waits on a new snapshot (`hl snapshot --check`
             // stops the release); nothing to import meanwhile.
             assert!(!apply_built_in(&db).await.unwrap().imported);
+            db.pool().close().await;
+            let _ = std::fs::remove_dir_all(&dir);
             return;
         }
         let a = apply_built_in(&db).await.unwrap();
@@ -309,6 +356,8 @@ mod tests {
         let rated = db.rated_games(MODEL_VERSION, None).await.unwrap();
         assert!(rated.len() > 50_000, "every official's players, rated: {}", rated.len());
         assert!(db.league_rateable().await.unwrap().is_empty(), "nothing to rate: the logs are not here");
+        db.pool().close().await;
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[tokio::test]
@@ -359,6 +408,8 @@ mod tests {
         // A snapshot for another model is not imported.
         let other = Meta { made_at: 44, model: "v0".into(), ..meta };
         assert!(!apply(&db, &snap_path, &other).await.unwrap().imported);
+        db.pool().close().await;
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
 

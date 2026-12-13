@@ -1,4 +1,5 @@
 import { MissingDemosPanel } from "./match/StvParts";
+import { CvdPanel, DiscordPanel, ExportPanel } from "./fun/FunSettings";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { friendlyText } from "../lib/apierror";
 import { setTournamentDividers, useTournamentDividers } from "../lib/tourneys";
@@ -101,6 +102,7 @@ export function Settings({
       sections: [
         ...(played.sixesEnabled ? [{ id: "formats", title: t("Formats you play"), icon: "list" as const }] : []),
         { id: "history", title: t("How far back"), icon: "clock" },
+        { id: "export", title: t("Export and share"), icon: "drive" },
         { id: "import", title: t("Logs that didn't import"), icon: "fileX" },
         { id: "etf2l", title: t("ETF2L and match types"), icon: "shield" },
         { id: "rawlogs", title: t("Raw logs"), icon: "list" },
@@ -209,6 +211,7 @@ export function Settings({
               summary={t("How big everything is drawn")}>
               <ScalePanel />
               <StatColoursPanel />
+              <CvdPanel />
               <TournamentDividersPanel />
             </SettingsSection>
             <SettingsSection id="problems" icon="alert" title={t("Problems")} keywords="errors bug report discord"
@@ -238,6 +241,11 @@ export function Settings({
                 </div>
               </SettingsSection>
             )}
+            <SettingsSection id="export" icon="drive" title={t("Export and share")} keywords="export csv json excel sheets discord presence status share"
+              summary={t("Your matches as a file, and your Discord status")}>
+              <ExportPanel />
+              <DiscordPanel />
+            </SettingsSection>
             <SettingsSection id="history" icon="clock" title={t("How far back")} keywords="history years old scrims pugs"
               summary={t("Which of your older matches are downloaded")}
               info={t("Officials always count, however old. Older scrims and pugs are only listed: they cost nothing until you open one.")}>
@@ -355,7 +363,7 @@ export function Settings({
             </SettingsSection>
 
             {shows("about") && <h2 className="settings-group">{t("About")}</h2>}
-            <SettingsSection id="sources" icon="globe" title={t("Data sources")} keywords="sources credits drops.tf logs.tf trends.tf etf2l rgl demos.tf more.tf maps.tf2.lol wiki steam flagcdn tf2esports icewind emiel"
+            <SettingsSection id="sources" icon="globe" title={t("Data sources")} keywords="sources credits callouts.tf java59 vbsp drops.tf logs.tf trends.tf etf2l rgl demos.tf more.tf maps.tf2.lol wiki steam flagcdn tf2esports icewind emiel"
               summary={t("Where every match, log and demo comes from")}>
               <SourcesPanel />
             </SettingsSection>
@@ -399,6 +407,8 @@ function SourcesPanel() {
     ["RGL", "https://rgl.gg", t("NA Highlander's seasons, divisions, teams, results and player careers, read from its public API.")],
     ["demos.tf", "https://demos.tf", t("By Icewind. SourceTV demos, downloaded only when you ask. Its files go back to 14 October 2019; older demos are listed but gone. Also the top-down images for 38 more maps under the kill map, added by Emiel.")],
     ["more.tf", "https://more.tf", t("The top-down map images under the kill map, and logs while logs.tf is resting.")],
+    ["callouts.tf", "https://callouts.tf", t("By Java59. The callout names on 23 maps and where each one is, traced from its annotated map pictures onto the overviews.")],
+    ["vbsp", "https://docs.rs/crate/vbsp/latest", t("By Icewind. Reads the map files in your TF2 folder: a top-down picture of where players can stand, for maps with no image, and each map's control points, capture zones, spawn rooms and payload track.")],
     ["maps.tf2.lol", "https://maps.tf2.lol", t("The top-down images for 7 more maps under the kill map (Dustbowl, Egypt, Gorge, Junction, Mountain Lab, Barnblitz, King), made with tf2-map-render.")],
     ["TF2 Wiki", "https://wiki.teamfortress.com", t("The ETF2L Highlander medal, the kill map's building and skull icons, and the map screenshots behind the map themes.")],
     ["Steam", "https://steamcommunity.com", t("Your own name and avatar, from your public Steam profile.")],

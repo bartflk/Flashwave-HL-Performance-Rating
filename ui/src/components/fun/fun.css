@@ -1,0 +1,418 @@
+/* The fun features (PLAN.md Q88-Q103): records, goals, achievements,
+   rivals, the map pool, Wrapped, highlights, the round replay, scouting,
+   the team of the week, Compare, the coach line and share cards. Built
+   from the app's own pieces: panels, the segmented control (km-seg), chips
+   and the type scale. */
+
+.fn-stack { display: flex; flex-direction: column; gap: 16px; }
+.fn-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .fn-two { grid-template-columns: minmax(0, 1fr); } }
+.fn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* A panel's title on the left, its controls together on the right; the
+   controls wrap as one group under the title when they do not fit. */
+.fn-panel > .fn-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+}
+.fn-head h2 { margin: 0; display: inline-flex; align-items: center; gap: 6px; }
+.fn-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.fn-count { font: 400 var(--fs-small) var(--font-text); letter-spacing: 0; text-transform: none; }
+.fn-kicker { font: 700 var(--fs-xs) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--accent-text); }
+.fn-sub { margin: 4px 0 10px; font: 700 var(--fs-small) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--muted); }
+.fn-pos { color: var(--rt-pos); }
+.fn-neg { color: var(--rt-neg); }
+.fn-accent { color: var(--accent-text); }
+.fn-link { background: none; border: 0; padding: 0; min-height: 0; box-shadow: none; color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+.fn-link:hover:not(:disabled) { background: none; color: var(--accent-text); text-decoration: underline; }
+.fn-input {
+  box-sizing: border-box; height: var(--ctl-h); padding: 0 12px; border-radius: var(--ctl-radius);
+  border: 1px solid var(--border); background: var(--sunken); color: var(--text); font: inherit; font-size: var(--fs-ui);
+}
+.fn-input:focus { outline: none; border-color: var(--accent-dim); }
+.fn-x { min-height: 0; height: 26px; width: 26px; padding: 0; border-radius: 6px; background: none; border: 1px solid transparent; color: var(--muted); }
+.fn-x:hover:not(:disabled) { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+
+/* ---- Share (Q89) --------------------------------------------------------- */
+.fn-share { position: relative; display: inline-flex; }
+.fn-share-pop {
+  position: fixed; z-index: 200; width: min(560px, 80vw);
+  background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--radius);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); padding: 12px; display: flex; flex-direction: column; gap: 10px;
+}
+.fn-share-preview { width: 100%; height: auto; aspect-ratio: 1200 / 675; border-radius: 6px; border: 1px solid var(--border); background: var(--sunken); display: block; }
+.fn-share-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.fn-share-actions .hint { margin-right: auto; }
+
+/* ---- Records (Q90) ------------------------------------------------------- */
+.fn-records { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.fn-record {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 0; height: 100%;
+  padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--panel-2); text-align: left;
+}
+.fn-record:hover:not(:disabled) { border-color: var(--line-2); }
+.fn-record-label { font: 700 var(--fs-xs) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--muted); }
+.fn-record-value { font: 700 var(--fs-num-m)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.fn-record-where { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-small); color: var(--muted); }
+
+/* ---- Streaks and goals (Q98) -------------------------------------------- */
+.fn-streak { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.fn-streak:last-child { border-bottom: 0; }
+.fn-streak-label { font-weight: 600; }
+.fn-streak-nums { display: flex; align-items: baseline; gap: 14px; font-size: var(--fs-small); }
+.fn-streak-now strong { font: 700 var(--fs-num-s) var(--font-display); }
+.fn-streak-now.hot strong { color: var(--accent-text); }
+.fn-goal-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.fn-goal-form .fn-input { width: 90px; }
+.fn-goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.fn-goal { padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--panel-2); display: flex; flex-direction: column; gap: 8px; }
+.fn-goal.reached { border-color: rgba(var(--ok-rgb), 0.6); }
+.fn-goal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-ui); }
+.fn-goal-bar, .fn-ach-bar { display: block; height: 8px; border-radius: 4px; background: var(--sunken); overflow: hidden; }
+.fn-goal-bar i, .fn-ach-bar i { display: block; height: 100%; background: var(--accent-2); border-radius: 4px; }
+.fn-goal.reached .fn-goal-bar i { background: var(--ok); }
+.fn-goal-foot { display: flex; align-items: center; gap: 12px; font-size: var(--fs-small); color: var(--muted); }
+.fn-goal-foot strong { color: var(--text); }
+.fn-goal-done { margin-left: auto; color: var(--ok); font: 700 var(--fs-xs) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; }
+.fn-spark { flex: none; }
+.fn-spark-line { fill: none; stroke: var(--accent-2); stroke-width: 2; }
+.fn-spark-target { stroke: var(--muted); stroke-dasharray: 3 3; stroke-width: 1; }
+
+/* ---- Achievements (Q97) -------------------------------------------------- */
+.fn-achs { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.fn-ach { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--panel-2); }
+.fn-ach:not(.on) .fn-ach-medal { filter: grayscale(1); opacity: 0.35; }
+.fn-ach.on.tier-3 { border-color: rgba(var(--warn-rgb), 0.55); }
+.fn-ach-medal { flex: none; display: grid; place-items: center; width: 30px; height: 30px; }
+.fn-ach-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; font-size: var(--fs-small); }
+.fn-ach-text strong { font-size: var(--fs-ui); }
+.fn-ach-when { color: var(--ok); }
+.fn-ach-bar { margin-top: 4px; height: 6px; }
+
+/* ---- Moments (Q94) ------------------------------------------------------- */
+.fn-moments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.fn-moment { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.fn-moment:last-child { border-bottom: 0; }
+.fn-moment-n { font: 700 var(--fs-num-s)/1 var(--font-display); color: var(--faint); text-align: right; }
+.fn-moment-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: var(--fs-small); }
+.fn-moment-what strong { font-size: var(--fs-ui); }
+.fn-moment-tools { display: flex; align-items: center; gap: 8px; }
+
+/* ---- Tables ---------------------------------------------------------------- */
+.fn-table-wrap { overflow-x: auto; }
+.fn-table { width: 100%; border-collapse: collapse; font-size: var(--fs-ui); }
+.fn-table th { text-align: left; font: 700 var(--fs-xs) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.fn-table td { padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.fn-table tr:nth-child(even) td { background: var(--row-alt); }
+.fn-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fn-table tr.fn-picked td { background: rgba(var(--accent-rgb), 0.1); }
+.fn-tag { margin-left: 8px; padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(var(--accent-rgb), 0.5); color: var(--accent-text); font: 700 var(--fs-micro) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; }
+.fn-pool-own { display: flex; flex-direction: column; gap: 10px; }
+.fn-pool-scope { align-self: flex-end; }
+
+/* ---- Rivals (Q93) -------------------------------------------------------- */
+.fn-duo-cards { margin-top: 2px; }
+.fn-duel { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--panel-2); }
+.fn-duel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fn-duel-name { align-self: flex-start; min-height: 0; padding: 0; background: none; border: 0; box-shadow: none; font: 700 var(--fs-heading) var(--font-display); color: var(--text-hi); text-align: left; }
+.fn-duel-name:hover:not(:disabled) { background: none; color: var(--accent-text); }
+.fn-duel-name:disabled { opacity: 1; cursor: default; }
+.fn-duel-nums { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-small); }
+.fn-duel-nums strong { font: 700 var(--fs-num-s) var(--font-display); }
+
+/* ---- Wrapped (Q88) ------------------------------------------------------- */
+.fn-wrapped-page, .fn-compare-page { width: 100%; max-width: var(--page-w); margin: 0 auto; padding: 18px var(--gutter) 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; }
+.fn-wrapped-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.fn-wrapped-title { margin: 0; flex: 1; font: 700 var(--fs-title) var(--font-display); letter-spacing: var(--ls-heading); text-transform: uppercase; }
+.fn-dots { display: flex; justify-content: center; gap: 6px; }
+.fn-dot { min-height: 0; width: 28px; height: 6px; padding: 0; border-radius: 3px; border: 0; background: var(--panel-2); box-shadow: none; }
+.fn-dot.seen { background: var(--accent-dim); }
+.fn-dot.on { background: var(--accent); }
+.fn-dot:hover:not(:disabled) { background: var(--line-2); }
+.fn-stage { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: stretch; gap: 14px; }
+.fn-nav { min-height: 0; height: 100%; padding: 0; border-radius: var(--radius); font: 700 var(--fs-num-l)/1 var(--font-display); color: var(--muted); }
+.fn-nav:disabled { opacity: 0.25; }
+.fn-slide {
+  position: relative; overflow: hidden; min-height: 470px; padding: 44px 52px; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 18px;
+  border-radius: 16px; border: 1px solid var(--border);
+  background: radial-gradient(circle at 88% 0%, rgba(var(--accent-rgb), 0.22), transparent 55%), var(--panel);
+  animation: fn-in 280ms ease-out;
+}
+@keyframes fn-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fn-slide { animation: none; } }
+.fn-slide-title { margin: 0; font: 700 var(--fs-hero)/var(--lh-tight) var(--font-display); letter-spacing: var(--ls-heading); color: var(--text-hi); }
+.fn-slide-title.fn-huge { font-size: var(--fs-num-xl); }
+.fn-slide-note { margin: 0; color: var(--muted); font-size: var(--fs-body); }
+.fn-slide-hero { display: flex; align-items: center; gap: 22px; }
+.fn-bigs { display: flex; flex-wrap: wrap; gap: 18px 44px; }
+.fn-big { display: flex; flex-direction: column; gap: 4px; }
+.fn-big-value { font: 700 var(--fs-num-xl)/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--text-hi); }
+.fn-big-label { font: 700 var(--fs-xs) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--muted); }
+.fn-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; width: 100%; height: 220px; }
+.fn-month { display: grid; grid-template-rows: auto 1fr auto; gap: 6px; text-align: center; min-width: 0; }
+.fn-month-v { font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+.fn-month-bar { display: flex; align-items: flex-end; background: var(--sunken); border-radius: 6px; overflow: hidden; }
+.fn-month-bar i { display: block; width: 100%; background: var(--line-2); border-radius: 6px 6px 0 0; }
+.fn-month.best .fn-month-bar i { background: var(--accent); }
+.fn-month.best .fn-month-v { color: var(--accent-text); font-weight: 700; }
+.fn-month-l { font: 700 var(--fs-xs) var(--font-display); letter-spacing: var(--ls-caps); color: var(--muted); text-transform: uppercase; }
+.fn-rivals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; width: 100%; }
+.fn-rival { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: var(--radius); background: var(--panel-2); border: 1px solid var(--border); }
+.fn-rival strong { font: 700 var(--fs-num-m) var(--font-display); color: var(--text-hi); }
+.fn-rival b { font: 700 var(--fs-num-s) var(--font-display); }
+.fn-summary { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+.fn-summary li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: var(--fs-body); }
+.fn-summary li span { color: var(--muted); }
+.fn-wrapped-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+.fn-wrapped-banner {
+  width: 100%; display: flex; align-items: center; gap: 18px; padding: 14px 18px; min-height: 0; text-align: left;
+  border-radius: var(--radius); border: 1px solid rgba(var(--accent-rgb), 0.5);
+  background: radial-gradient(circle at 100% 0%, rgba(var(--accent-rgb), 0.25), transparent 60%), var(--panel);
+}
+.fn-wrapped-banner:hover:not(:disabled) { border-color: var(--accent); background: radial-gradient(circle at 100% 0%, rgba(var(--accent-rgb), 0.32), transparent 60%), var(--panel); }
+.fn-wrapped-banner-y { font: 700 var(--fs-num-l)/1 var(--font-display); color: var(--accent-text); }
+.fn-wrapped-banner-text { display: flex; flex-direction: column; gap: 2px; flex: 1; font-size: var(--fs-small); }
+.fn-wrapped-banner-text strong { font: 700 var(--fs-section) var(--font-display); letter-spacing: var(--ls-heading); text-transform: uppercase; color: var(--text-hi); }
+.fn-wrapped-banner-go { font: 700 var(--fs-num-m)/1 var(--font-display); color: var(--accent-text); }
+
+/* ---- Round replay (Q96) ------------------------------------------------- */
+.fn-replay { display: flex; flex-direction: column; gap: 10px; }
+.fn-replay-rounds { display: flex; flex-wrap: wrap; gap: 6px; }
+.fn-round { min-height: 0; height: 30px; min-width: 34px; padding: 0 8px; border-radius: 6px; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.fn-round.w2 { box-shadow: inset 0 -3px 0 var(--red-deep); }
+.fn-round.w3 { box-shadow: inset 0 -3px 0 var(--blu-deep); }
+.fn-round.on { border-color: var(--accent); color: var(--text-hi); background: rgba(var(--accent-rgb), 0.16); }
+.fn-stagewrap { display: flex; flex-direction: column; gap: 10px; }
+.fn-canvas { width: 100%; max-width: 900px; align-self: center; border-radius: var(--radius); border: 1px solid var(--border); cursor: pointer; display: block; }
+.fn-replay-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.fn-play { min-width: 44px; }
+.fn-time { font-variant-numeric: tabular-nums; font-size: var(--fs-small); min-width: 38px; }
+.fn-scrub { flex: 1; min-width: 160px; accent-color: var(--accent); }
+
+/* ---- Scouting (Q91) ------------------------------------------------------ */
+.fn-chance { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.fn-chance-names { display: flex; justify-content: space-between; font-weight: 600; }
+.fn-chance-bar { display: flex; height: 28px; border-radius: 8px; overflow: hidden; background: var(--sunken); font: 700 var(--fs-small) var(--font-display); }
+.fn-chance-bar i { display: flex; align-items: center; padding: 0 10px; font-style: normal; color: #111; }
+.fn-chance-bar i.us { background: var(--accent-2); }
+.fn-chance-bar i.them { flex: 1; justify-content: flex-end; background: var(--line-2); color: var(--text); }
+.fn-lineups td { white-space: nowrap; }
+.fn-lineup-cls { text-align: center; width: 30px; }
+.fn-strong { font-weight: 700; color: var(--text-hi); }
+.fn-total td { font-weight: 700; border-top: 1px solid var(--border); }
+.fn-form { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fn-form li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: var(--fs-small); }
+.fn-form-res { display: grid; place-items: center; height: 22px; border-radius: 5px; font: 700 var(--fs-xs) var(--font-display); color: #111; background: var(--rt-even); }
+.fn-form-W .fn-form-res { background: var(--rt-pos); }
+.fn-form-L .fn-form-res { background: var(--rt-neg); }
+.fn-form-opp { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Team of the week (Q99) --------------------------------------------- */
+.fn-totw-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.fn-totw-list { list-style: none; margin: 0; padding: 0; }
+.fn-totw-list li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 52px; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.fn-totw-list li:last-child { border-bottom: 0; }
+.fn-totw-cls { display: grid; place-items: center; }
+.fn-totw-who { display: flex; flex-direction: column; min-width: 0; font-size: var(--fs-small); }
+.fn-totw-who > :first-child { font-size: var(--fs-ui); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-totw-maps { font-size: var(--fs-xs); white-space: nowrap; }
+.fn-totw-r { text-align: right; font: 700 var(--fs-ui) var(--font-display); font-variant-numeric: tabular-nums; justify-self: end; }
+
+/* ---- Compare (Q92) ------------------------------------------------------- */
+.fn-pick { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.fn-pick-who { display: flex; align-items: center; gap: 10px; font: 700 var(--fs-heading) var(--font-display); min-height: 40px; }
+.fn-avatar { width: 40px; height: 40px; border-radius: 6px; }
+.fn-hits { list-style: none; margin: 0; padding: 4px; position: absolute; z-index: 30; top: 100%; left: 0; right: 0; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--radius); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); }
+.fn-hits button { width: 100%; justify-content: flex-start; min-height: 34px; background: none; border-color: transparent; box-shadow: none; gap: 8px; }
+.fn-hits button:hover:not(:disabled) { background: var(--panel-2); }
+.fn-hits .hint { padding: 8px; }
+.fn-cmp { display: flex; flex-direction: column; gap: 6px; }
+.fn-cmp-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) 210px minmax(0, 1fr) 70px; align-items: center; gap: 10px; }
+.fn-cmp-v { font: 700 var(--fs-ui) var(--font-display); font-variant-numeric: tabular-nums; text-align: center; color: var(--muted); }
+.fn-cmp-v.win { color: var(--text-hi); }
+.fn-cmp-label { text-align: center; font-size: var(--fs-small); color: var(--muted); }
+.fn-cmp-bar { display: flex; height: 10px; background: var(--sunken); border-radius: 5px; overflow: hidden; }
+.fn-cmp-bar.left { justify-content: flex-end; }
+.fn-cmp-bar i { display: block; height: 100%; background: var(--line-2); border-radius: 5px; }
+.fn-cmp-bar i.win { background: var(--accent-2); }
+.fn-cmp-sep { margin: 10px 0 2px; text-align: center; font: 700 var(--fs-xs) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--faint); }
+.fn-kv { display: grid; grid-template-columns: 100px 1fr; gap: 6px 12px; margin: 0 0 12px; font-size: var(--fs-ui); }
+.fn-kv dt { color: var(--muted); }
+.fn-kv dd { margin: 0; }
+.fn-ranks { list-style: none; margin: 0; padding: 0; }
+.fn-ranks li { display: grid; grid-template-columns: 90px auto 1fr 50px; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: var(--fs-small); }
+.fn-ranks li > :last-child { text-align: right; font-weight: 700; }
+
+/* ---- Coach line (Q100) --------------------------------------------------- */
+.fn-coach { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: var(--radius); border: 1px solid rgba(var(--accent-rgb), 0.45); background: rgba(var(--accent-rgb), 0.08); }
+.fn-coach.good { border-color: rgba(var(--ok-rgb), 0.45); background: rgba(var(--ok-rgb), 0.08); }
+.fn-coach p { margin: 0; font-size: var(--fs-ui); line-height: var(--lh-snug); }
+.fn-coach-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-2); color: #111; font: 700 var(--fs-ui)/1 var(--font-display); }
+.fn-coach.good .fn-coach-icon { background: var(--ok); }
+
+/* ---- Colour-blind palette (Q103) ---------------------------------------- */
+.fn-cvd-sample { display: inline-flex; gap: 12px; font: 700 var(--fs-ui) var(--font-display); }
+:root[data-cvd] {
+  --rt-pos: #4ea4f0;
+  --rt-neg: #f08a2c;
+  --ok: #4ea4f0;
+  --bad: #f08a2c;
+  --ok-rgb: 78, 164, 240;
+  --bad-rgb: 240, 138, 44;
+}
+
+/* "Compare with me" at the end of a player's tabs (Q92). */
+.pp-tabs { align-items: center; }
+.pp-tabs .pp-compare { margin-left: auto; margin-bottom: 6px; }
+
+/* Every control in a panel's header one height, the switch included. */
+.fn-head .km-seg, .fn-pool-scope.km-seg, .fn-replay-ctl .km-seg { box-sizing: border-box; height: var(--ctl-h); padding: 3px; align-items: stretch; }
+.fn-head .km-seg > button, .fn-pool-scope.km-seg > button, .fn-replay-ctl .km-seg > button { min-height: 0; height: 100%; display: inline-flex; align-items: center; }
+.fn-chance-none { margin: 0 0 14px; }
+.fn-scout .fn-sub { margin-top: 0; }
+.fn-scout .fn-two > div > .fn-sub ~ .fn-sub { margin-top: 18px; }
+.fn-pool-note { margin: -4px 0 10px; }
+
+/* ---- Wrapped, the fuller one ---------------------------------------------
+   Each card its own colour over the theme, a map's picture behind the map
+   cards, the year written large behind the first. */
+.fn-slide { --tone: var(--accent); --tone-rgb: var(--accent-rgb); min-height: 520px; background: radial-gradient(circle at 88% 0%, rgba(var(--tone-rgb), 0.28), transparent 55%), radial-gradient(circle at 0% 100%, rgba(var(--tone-rgb), 0.12), transparent 50%), var(--panel); }
+.fn-slide.tone-red { --tone: #d9534a; --tone-rgb: 217, 83, 74; }
+.fn-slide.tone-blu { --tone: #5b93cc; --tone-rgb: 91, 147, 204; }
+.fn-slide.tone-gold { --tone: #e3b23c; --tone-rgb: 227, 178, 60; }
+.fn-slide.tone-green { --tone: #6fae6a; --tone-rgb: 111, 174, 106; }
+.fn-slide.tone-violet { --tone: #a77ce0; --tone-rgb: 167, 124, 224; }
+.fn-slide .fn-kicker { color: var(--tone); }
+.fn-slide .fn-accent { color: var(--tone); }
+.fn-slide-art { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0.22; filter: saturate(0.8); mask-image: linear-gradient(90deg, transparent 0%, #000 55%); pointer-events: none; }
+.fn-slide-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; width: 100%; }
+.fn-year-big { position: absolute; right: -10px; top: -40px; font: 700 12rem/1 var(--font-display); color: rgba(var(--tone-rgb), 0.1); pointer-events: none; user-select: none; } /* type-ok: the year drawn as a backdrop */
+.fn-bigs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 22px 32px; width: 100%; }
+.fn-bigs-grid .fn-big-value { font-size: var(--fs-num-l); }
+.fn-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; width: 100%; }
+.fn-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 0; height: 100%; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: rgba(0, 0, 0, 0.18); text-align: left; box-shadow: none; }
+button.fn-tile:hover:not(:disabled) { border-color: var(--tone); background: rgba(var(--tone-rgb), 0.1); }
+.fn-tile-label { font: 700 var(--fs-xs) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--muted); }
+.fn-tile-value { font: 700 var(--fs-num-m)/var(--lh-tight) var(--font-display); color: var(--text-hi); }
+.fn-tile-sub { font-size: var(--fs-small); color: var(--muted); }
+.fn-shares { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 10px; }
+.fn-shares li { display: grid; grid-template-columns: 26px 160px minmax(0, 1fr) 48px; align-items: center; gap: 12px; }
+.fn-share-name { font-weight: 600; }
+.fn-share-bar { height: 12px; border-radius: 6px; background: rgba(0, 0, 0, 0.25); overflow: hidden; }
+.fn-share-bar i { display: block; height: 100%; border-radius: 6px; background: var(--tone); }
+.fn-share-pct { text-align: right; font: 700 var(--fs-ui) var(--font-display); font-variant-numeric: tabular-nums; }
+.fn-maprank, .fn-squad { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 640px; }
+.fn-maprank li, .fn-squad li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: var(--fs-body); }
+.fn-maprank-n, .fn-squad-n { font: 700 var(--fs-num-s)/1 var(--font-display); color: var(--tone); }
+.fn-maprank-name, .fn-squad-name { font-weight: 600; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-best { display: flex; align-items: center; gap: 28px; }
+.fn-best-rating { font: 700 6rem/1 var(--font-display); } /* type-ok: the year's best rating, the card's hero */
+.fn-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.fn-chips li { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(var(--tone-rgb), 0.55); background: rgba(var(--tone-rgb), 0.12); font-weight: 600; font-size: var(--fs-ui); }
+.fn-vs { border-collapse: collapse; min-width: min(520px, 100%); font-size: var(--fs-body); }
+.fn-vs th { font: 700 var(--fs-xs) var(--font-display); letter-spacing: var(--ls-caps); color: var(--muted); padding: 6px 14px; text-align: left; }
+.fn-vs td { padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+.fn-vs .num { text-align: right; font-variant-numeric: tabular-nums; }
+.fn-persona-line { margin: 0; font-size: var(--fs-heading); color: var(--text); max-width: 46ch; }
+
+/* The banner on Matches, with its ×. */
+.fn-matches-banner { width: 100%; max-width: var(--page-w); margin: 14px auto 0; padding: 0 var(--gutter); box-sizing: border-box; }
+.fn-wrapped-banner-wrap { position: relative; }
+.fn-wrapped-banner-wrap .fn-wrapped-banner { padding-right: 56px; }
+.fn-wrapped-banner-x { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
+
+/* Wrapped, stylised (Flashy: "use them in the 2026 wrapped ... look more
+   stylized"): a TF2 map screenshot behind every card under a dark scrim
+   (left for the text, a bottom fade, a glow of the card's colour top right),
+   the kicker as a pill. No stripes or coloured edge lines (Flashy). */
+.fn-slide { isolation: isolate; background: var(--panel); }
+.fn-slide-bg { position: absolute; inset: -12px; z-index: -2; background-size: cover; background-position: center; filter: blur(2px) saturate(1.15); opacity: 0.55; transform: scale(1.04); animation: fn-pan 18s ease-in-out infinite alternate; }
+@keyframes fn-pan { from { transform: scale(1.04) translateX(0); } to { transform: scale(1.1) translateX(-14px); } }
+.fn-slide-shade {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(10, 8, 7, 0.94) 0%, rgba(10, 8, 7, 0.84) 38%, rgba(10, 8, 7, 0.4) 72%, rgba(10, 8, 7, 0.2) 100%),
+    linear-gradient(0deg, rgba(10, 8, 7, 0.75) 0%, transparent 45%),
+    radial-gradient(110% 90% at 100% 0%, rgba(var(--tone-rgb), 0.3), transparent 60%);
+  box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.55);
+}
+@media (prefers-reduced-motion: reduce) { .fn-slide-bg { animation: none; } }
+.fn-slide .fn-kicker { align-self: flex-start; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(var(--tone-rgb), 0.7); background: rgba(var(--tone-rgb), 0.16); color: var(--text-hi); }
+.fn-slide .fn-slide-title { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); text-transform: uppercase; font-family: var(--font-display); }
+.fn-slide .fn-big-value { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+.fn-slide .fn-tile, .fn-slide .fn-rival { background: rgba(10, 8, 7, 0.55); backdrop-filter: blur(4px); }
+.fn-slide .fn-month-bar { background: rgba(0, 0, 0, 0.35); }
+.fn-slide .fn-month.best .fn-month-bar i { background: var(--tone); }
+.fn-slide .fn-year-big { color: transparent; -webkit-text-stroke: 2px rgba(var(--tone-rgb), 0.35); }
+button.fn-best { min-height: 0; padding: 0; background: none; border: 0; box-shadow: none; text-align: left; color: inherit; }
+button.fn-best:hover:not(:disabled) { background: none; }
+button.fn-best:hover .fn-slide-title { color: var(--tone); }
+
+/* The replay's players: a name on hover (Flashy). */
+.fn-canvas-wrap { position: relative; align-self: center; width: fit-content; max-width: 100%; }
+.fn-canvas-wrap .fn-canvas { max-width: none; }
+.fn-canvas.on-player { cursor: default; }
+.fn-tip {
+  position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 6px;
+  background: rgba(14, 12, 10, 0.92); border: 1px solid var(--line-2); font-size: var(--fs-small); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.fn-tip.team-red { border-color: #e0473c; }
+.fn-tip.team-blu { border-color: #3d8ee6; }
+.fn-tip-you { padding: 0 6px; border-radius: 4px; background: #fff; color: #111; font: 700 var(--fs-micro) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; }
+
+/* The replay as big as the panel (Flashy: "a lot of dead space"), and the
+   whole screen when asked. */
+.fn-canvas-wrap { width: 100%; max-width: none; }
+.fn-canvas-wrap .fn-canvas { display: block; margin: 0 auto; }
+.fn-stagewrap:fullscreen { background: var(--bg); padding: 16px 20px; box-sizing: border-box; justify-content: center; }
+.fn-full { min-width: var(--ctl-h); padding: 0; }
+
+/* The full scouting report (Flashy, 13 Dec 2026). The import takes the
+   whole window: a box in the middle, one bar, one line of what it is on. */
+.fn-scout-import { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--gutter); background: rgba(8, 7, 6, 0.86); backdrop-filter: blur(6px); }
+.fn-scout-import-box { width: min(640px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 28px 32px; border-radius: 16px; border: 1px solid var(--border); background: var(--panel); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+.fn-scout-import-title { margin: 0; font: 700 var(--fs-title)/var(--lh-tight) var(--font-display); letter-spacing: var(--ls-heading); text-transform: uppercase; color: var(--text-hi); }
+.fn-scout-import-found { margin: 0; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--text); font-size: var(--fs-ui); }
+.fn-scout-bar { height: 12px; border-radius: 6px; background: var(--sunken); overflow: hidden; }
+.fn-scout-bar i { display: block; height: 100%; border-radius: 6px; background: var(--accent); transition: width 300ms ease-out; }
+.fn-scout-import-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: var(--fs-small); color: var(--muted); min-height: 1.5em; }
+.fn-scout-pct { font: 700 var(--fs-ui) var(--font-display); font-variant-numeric: tabular-nums; color: var(--text-hi); }
+.fn-scout-import-actions { display: flex; justify-content: flex-end; gap: 10px; min-height: var(--ctl-h); }
+
+.fn-scout-roster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 16px; }
+.fn-scout-roster li { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.fn-scout-roster-name { font-weight: 600; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-scout-tag-theirs { border-color: rgba(232, 106, 98, 0.6); color: var(--red); }
+.fn-scout-tag-ours { border-color: rgba(var(--accent-rgb), 0.6); color: var(--accent-text); }
+.fn-scout-replay { min-height: 0; height: 26px; padding: 0 10px; font-size: var(--fs-small); }
+
+.fn-scout-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.fn-scout-cell { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fn-scout-cell > .fn-sub { margin: 0; }
+.fn-scout-wide { grid-column: 1 / -1; }
+@media (max-width: 1100px) { .fn-scout-map { grid-template-columns: minmax(0, 1fr); } }
+.fn-scout-canvas { width: 100%; aspect-ratio: 1; border-radius: var(--radius); border: 1px solid var(--border); background: var(--sunken); display: block; }
+.fn-scout-roll { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 1100px) { .fn-scout-roll { grid-template-columns: minmax(0, 1fr); } }
+.fn-scout-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.fn-scout-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.fn-scout-list li:not(:has(.fn-scout-n)) { grid-template-columns: minmax(0, 1fr) auto; }
+.fn-scout-n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(90, 176, 232, 0.25); color: var(--text-hi); font: 700 var(--fs-xs) var(--font-display); }
+.fn-scout-what { font-weight: 600; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-scout-legend { margin: 0; display: flex; flex-wrap: wrap; gap: 16px; font-size: var(--fs-small); color: var(--muted); }
+.fn-scout-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.fn-scout-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.fn-scout-classes { display: flex; flex-wrap: wrap; gap: 6px; }
+.fn-scout-classes .class-tab { display: inline-flex; align-items: center; gap: 6px; }
+.fn-scout-reach td:first-child { white-space: nowrap; }
+.fn-scout-reach td:first-child > * { vertical-align: middle; }
+.fn-scout-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 800px) { .fn-scout-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fn-scout-side { display: flex; justify-content: flex-end; margin: -4px 0 14px; }
+.fn-scout-side .km-seg { box-sizing: border-box; height: var(--ctl-h); padding: 3px; align-items: stretch; }
+.fn-scout-side .km-seg > button, .fn-head .km-seg > button .fn-count { display: inline-flex; align-items: center; }
+.fn-head .km-seg > button .fn-count { margin-left: 6px; }
+.fn-scout-cls { display: inline-flex; align-items: center; gap: 6px; }
+.fn-th-help { display: inline-flex; align-items: center; gap: 6px; }

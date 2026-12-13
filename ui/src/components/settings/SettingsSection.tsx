@@ -124,6 +124,8 @@ export function SettingsSection({
             <SettingsIcon name="chevron" />
           </span>
         </button>
+        {/* Without help text the ⓘ's place stays, so every chevron lines up. */}
+        {!info && <span className="set-info set-info-none" aria-hidden />}
         {info && (
           <span className="set-info" onMouseEnter={() => setInfoOpen(true)} onMouseLeave={() => setInfoOpen(false)}>
             <button

@@ -1,0 +1,249 @@
+{
+ "map": "reckoner",
+ "overview": "overviews/reckoner.png",
+ "M": [
+  [
+   -0.01696125383006893,
+   -0.47653234729144855,
+   946.7135073176289
+  ],
+  [
+   0.47685192692533224,
+   -0.0005473265051211996,
+   -82.74624454311733
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   270,
+   265
+  ],
+  [
+   "Left spawn exit",
+   305,
+   125
+  ],
+  [
+   "Right spawn exit",
+   308,
+   430
+  ],
+  [
+   "Last point",
+   465,
+   275
+  ],
+  [
+   "Last",
+   540,
+   360
+  ],
+  [
+   "Left",
+   542,
+   113
+  ],
+  [
+   "Right",
+   435,
+   463
+  ],
+  [
+   "Far left",
+   777,
+   90
+  ],
+  [
+   "Lobby",
+   782,
+   273
+  ],
+  [
+   "Stairs",
+   893,
+   365
+  ],
+  [
+   "Secret",
+   950,
+   365
+  ],
+  [
+   "Rollout",
+   755,
+   457
+  ],
+  [
+   "Connector",
+   780,
+   563
+  ],
+  [
+   "Balcony",
+   875,
+   600
+  ],
+  [
+   "Forward spawn",
+   800,
+   635
+  ],
+  [
+   "Forklift",
+   958,
+   633
+  ],
+  [
+   "Platform",
+   945,
+   470
+  ],
+  [
+   "Little door",
+   987,
+   443
+  ],
+  [
+   "Bamboo",
+   1032,
+   232
+  ],
+  [
+   "Second (behind)",
+   1080,
+   378
+  ],
+  [
+   "Second point",
+   1185,
+   350
+  ],
+  [
+   "Second (front)",
+   1283,
+   335
+  ],
+  [
+   "Greenhouse",
+   1153,
+   470
+  ],
+  [
+   "Secret (second)",
+   1095,
+   525
+  ],
+  [
+   "Ramp",
+   1070,
+   612
+  ],
+  [
+   "Grass",
+   1200,
+   568
+  ],
+  [
+   "Toxic",
+   1500,
+   520
+  ],
+  [
+   "Spawn (mid)",
+   1580,
+   430
+  ],
+  [
+   "Choke",
+   1120,
+   753
+  ],
+  [
+   "Little floor",
+   1277,
+   790
+  ],
+  [
+   "RED patio",
+   1460,
+   697
+  ],
+  [
+   "RED stairs",
+   1455,
+   752
+  ],
+  [
+   "RED hut",
+   1425,
+   795
+  ],
+  [
+   "RED container",
+   1583,
+   790
+  ],
+  [
+   "Mid",
+   1258,
+   958
+  ],
+  [
+   "BLU container",
+   1378,
+   1037
+  ],
+  [
+   "BLU hut",
+   1538,
+   1033
+  ],
+  [
+   "BLU patio",
+   1350,
+   1085
+  ],
+  [
+   "BLU stairs",
+   1505,
+   1083
+  ],
+  [
+   "Bridge",
+   1480,
+   930
+  ]
+ ],
+ "source": "Callouts by Java59 (cp_reckoner_rc6 v5.1, callouts.tf), placed on the demos.tf overview; RED's half traced, BLU's turned from it; zones grown from each name. Not yet checked in game.",
+ "placement": [
+  -3800,
+  4879,
+  7594
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   478.43576866807973,
+   622.4855936566116
+  ],
+  "first": "RED",
+  "second": "BLU",
+  "first_at": [
+   807.7801287814984,
+   138.83938668825385
+  ],
+  "shared": [
+   "RED patio",
+   "RED stairs",
+   "RED hut",
+   "RED container",
+   "Mid",
+   "BLU container",
+   "BLU hut",
+   "BLU patio",
+   "BLU stairs",
+   "Bridge"
+  ]
+ }
+}

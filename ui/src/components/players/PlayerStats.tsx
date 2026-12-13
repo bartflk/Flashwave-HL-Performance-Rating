@@ -22,7 +22,7 @@ import { Loading, Refreshing, Spinner } from "../Spinner";
  * percentile against the league on their class -- and their ranks.
  */
 
-const GROUP_LABEL: Record<string, string> = {
+export const GROUP_LABEL: Record<string, string> = {
   fragging: "Kills and damage",
   survival: "Staying alive",
   teamplay: "Playing for the team",

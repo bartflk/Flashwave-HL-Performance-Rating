@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { TeamOfWeek } from "../fun/TeamOfWeek";
+import { openSixesMatch } from "../../lib/goto";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import type { SixesMatch, SixesSeason, SixesTeam } from "../../api/types";
@@ -93,6 +95,7 @@ export function SixesHome(props: {
       </div>
       <aside className="e2-rail">
         <Leaders s={s} avatars={avatarsOf(matches)} onTeam={onTeam} onAll={() => go("season")} />
+        <TeamOfWeek sixes onMatch={openSixesMatch} />
         <Results rows={played.slice(0, 8)} waiting={matchesQ.isPending} onTeam={onTeam} onAll={() => go("matches")} />
         <RecruitPreview format="sixes" onAll={() => go("recruitment")} onOpen={onRecruit} />
       </aside>

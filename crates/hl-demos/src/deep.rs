@@ -57,7 +57,29 @@ pub struct DeepAnalyser {
     pub reflects: Vec<Reflect>,
     /// Where each reflected projectile ended, oldest first.
     pub reflect_ends: Vec<ReflectEnd>,
+    /// Every projectile's flight (timeline v3): launched, then where it was
+    /// every few ticks while it moved, then where it ended. Oldest first:
+    /// the timeline drains these.
+    pub flights: Vec<FlightPoint>,
 }
+
+/// One point of a projectile's flight.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FlightPoint {
+    pub tick: u32,
+    pub entity: u32,
+    /// "rocket", "pipe", "sticky", "flare", "arrow", "bolt", "jar"...
+    pub what: &'static str,
+    pub pos: [f32; 3],
+    pub team: u8,
+    /// The shooter's entity, when the projectile says.
+    pub owner: Option<u32>,
+    /// 0 launched, 1 moving, 2 ended.
+    pub stage: u8,
+}
+
+/// Ticks between two recorded points of one flight: about eight a second.
+const FLIGHT_EVERY: u32 = 8;
 
 /// A rocket, pipe or other reflectable projectile, as last seen.
 #[derive(Debug, Clone, Default)]
@@ -77,6 +99,10 @@ struct Flying {
     /// Reflected at least once since entering: its end is worth noting.
     reflected: bool,
     sticky: bool,
+    /// Its launch has been recorded (timeline v3), and the last tick a point
+    /// of its flight was.
+    launched: bool,
+    logged_tick: u32,
 }
 
 /// One reflect, as the demo showed it.
@@ -220,6 +246,20 @@ impl DeepAnalyser {
         if let Some(d) = deflected {
             f.deflected = Some(d);
         }
+        // Its flight: the launch once it has a place, then a point every
+        // FLIGHT_EVERY ticks it moves. A sticky lying still sends nothing.
+        if let Some(pos) = f.origin {
+            let what = if f.what == "pipe" && f.sticky { "sticky" } else { f.what };
+            let moved = old_origin.is_some_and(|o| o != pos);
+            if !f.launched {
+                f.launched = true;
+                f.logged_tick = tick;
+                self.flights.push(FlightPoint { tick, entity: u32::from(id), what, pos, team: f.team, owner: f.owner, stage: 0 });
+            } else if moved && tick.saturating_sub(f.logged_tick) >= FLIGHT_EVERY {
+                f.logged_tick = tick;
+                self.flights.push(FlightPoint { tick, entity: u32::from(id), what, pos, team: f.team, owner: f.owner, stage: 1 });
+            }
+        }
         // A rise seen, not a projectile that came into view already sent
         // back: that one's reflect happened where the demo could not see.
         let rose = matches!((was_deflected, deflected), (Some(a), Some(b)) if b > a);
@@ -256,6 +296,12 @@ impl DeepAnalyser {
     /// A projectile is gone: exploded (`seen`), or out of a POV demo's view.
     fn projectile_gone(&mut self, id: EntityId, tick: u32, seen: bool) {
         let Some(f) = self.projectiles.remove(&id) else { return };
+        if f.launched {
+            if let Some(pos) = f.origin {
+                let what = if f.what == "pipe" && f.sticky { "sticky" } else { f.what };
+                self.flights.push(FlightPoint { tick, entity: u32::from(id), what, pos, team: f.team, owner: f.owner, stage: 2 });
+            }
+        }
         if f.reflected {
             if let Some(pos) = f.origin {
                 self.reflect_ends.push(ReflectEnd { tick, entity: u32::from(id), pos, seen });

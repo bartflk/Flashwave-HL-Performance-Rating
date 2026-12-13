@@ -18,9 +18,10 @@ tauri-build = { version = "2", features = [] }
 hl-core.workspace = true
 hl-db.workspace = true
 hl-ingest.workspace = true
+discord-rich-presence = "1.1"
 hl-rating.workspace = true
 
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["image-png"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-clipboard-manager = "2"

@@ -768,3 +768,19 @@ input:where(:not([type])) {
 .tc-facts { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); }
 .tc-facts b { color: var(--text-hi); font-weight: 700; font-variant-numeric: tabular-nums; }
 .tc-note { color: var(--muted); font-size: var(--fs-xs); line-height: var(--lh-snug); }
+
+/* Content that waited on a request or a sum fades in instead of popping
+   (Flashy, 12 Dec 2026: "use some light fade into existance so it doesnt
+   look jarring"). A page, a panel's parts and a tab's body each fade when
+   they are put on screen; numbers updated in place do not. The waiting line
+   itself shows only after a quarter of a second, so a quick answer never
+   flashes a spinner first. :where() keeps this below any element's own
+   animation; "backwards" leaves nothing behind once it ends (no stacking
+   context to trap a tooltip). */
+@keyframes appear { from { opacity: 0; } }
+:where(.content, .panel, .pp-body, .e2-panel) > * { animation: appear 180ms ease-out backwards; }
+:where(.content, .panel, .pp-body, .e2-panel) > .hint.loading,
+.hint.loading { animation: appear 160ms ease-out 250ms backwards; }
+@media (prefers-reduced-motion: reduce) {
+  :where(.content, .panel, .pp-body, .e2-panel) > *, .hint.loading { animation: none; }
+}

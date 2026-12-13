@@ -1206,8 +1206,21 @@ export interface Rankings {
 }
 
 /** Every player's ETF2L division at the time of a match (Q38). */
+/** A player's stay on an RGL Highlander team, from RGL's roster lists. */
+export interface RglStint {
+  account: number;
+  seasonId: number;
+  seasonName: string;
+  division: string;
+  tier: number;
+  from: number;
+  to: number | null;
+  teamId: number;
+  teamName: string;
+}
+
 export interface MatchDivisions {
-  players: Record<number, { tier: number; division: string; season: number; seasonName?: string; exact: boolean }>;
+  players: Record<number, { tier: number; division: string; season: number; seasonName?: string; exact: boolean; /** "rgl": no ETF2L division, placed by their RGL one. */ league?: "rgl" }>;
   tierNames: Record<number, string>;
 }
 
@@ -2350,7 +2363,7 @@ export interface Overview {
   /** A data URL (or, in the browser mock, a plain URL). */
   image: string;
   /** Whose image it is, for the line under the map. */
-  source: "yours" | "maps.tf2.lol" | "more.tf";
+  source: "yours" | "maps.tf2.lol" | "more.tf" | "your map file";
 }
 
 /** Where an overview image sits, in game units (Q31). */
@@ -3640,4 +3653,306 @@ export interface RglLink {
   team: string;
   opponent: string;
   won: boolean | null;
+}
+
+// ---- The fun features (PLAN.md Q88-Q103) ------------------------------------
+
+/** One of your games, for records, goals, achievements and Wrapped. */
+export interface FunGame {
+  logId: number;
+  playedAt: number;
+  map: string | null;
+  title: string | null;
+  class: string | null;
+  /** 6v6: the main role rated in the game. */
+  role: string | null;
+  timeS: number;
+  kills: number;
+  deaths: number;
+  assists: number;
+  dmg: number;
+  heal: number;
+  airshots: number;
+  headshots: number;
+  backstabs: number;
+  longestStreak: number;
+  rating: number | null;
+  won: boolean | null;
+  kind: ContextKind | null;
+  sixes: boolean;
+}
+
+/** Kills between you and one other player. */
+export interface Duel {
+  accountId: number;
+  name: string;
+  /** Their kills on you. */
+  onMe: number;
+  /** Your kills on them. */
+  byMe: number;
+  matches: number;
+}
+
+export interface PeriodMate {
+  accountId: number;
+  name: string;
+  games: number;
+  won: number;
+}
+
+export interface WeekPick {
+  slot: string;
+  accountId: number;
+  name: string | null;
+  teamId: number | null;
+  team: string | null;
+  rating: number;
+  maps: number;
+  matchId: number;
+}
+
+export interface TeamOfTheWeek {
+  season: number | null;
+  seasons: Array<[number, string]>;
+  weeks: Array<{ week: number; from: number; divisions: Array<{ division: string; tier: number | null; picks: WeekPick[] }> }>;
+}
+
+export interface WinChance {
+  /** The first team's chance, 0 to 1. */
+  chance: number;
+  strength: [number, number];
+  games: [number, number];
+  favouriteWon: number;
+  measuredOn: number;
+}
+
+export interface ReplayDemo {
+  demoId: number;
+  map: string | null;
+  tickRate: number;
+  players: Array<{ slot: number; accountId: number | null; name: string }>;
+  /** `totals`, per slot over the round: kills, deaths, assists, damage, healing. */
+  rounds: Array<{ n: number; from: number; to: number; winner: number; totals?: Array<[number, number, number, number, number]> }>;
+}
+
+export interface ReplayKill {
+  tick: number;
+  killer: number;
+  victim: number;
+  assister: number;
+  weapon: string;
+  /** 1 crit, 4 headshot, 8 backstab. */
+  flags: number;
+}
+
+export interface ReplayPoint {
+  tick: number;
+  cp: number;
+  name: string;
+  /** 0 none, 2 RED, 3 BLU. */
+  owner: number;
+  capping: number;
+  cappers: number;
+  capTime: number;
+  blocked: boolean;
+}
+
+export interface ReplayRound {
+  from: number;
+  step: number;
+  /** Per frame, nine numbers per player in slot order: x, y, yaw, state,
+   *  health, charge, max health, healed slot + 1, ping. */
+  frames: number[][];
+  /** [tick, killer slot or -1, victim slot] */
+  kills: Array<[number, number, number]>;
+  feed: ReplayKill[];
+  /** [tick, attacker or -1, victim, damage, flags: 1 crit, 2 mini-crit, 4 headshot] */
+  hurts: Array<[number, number, number, number, number]>;
+  /** [frame, healer, amount] */
+  heals: Array<[number, number, number]>;
+  /** Per frame, eight numbers per object: kind (1 sentry, 2 dispenser, 3 teleporter,
+   *  4 cart), x, y, team, level, health, flags (1 building, 2 sapped, 4 entrance, 8 exit), builder + 1. */
+  objects: number[][];
+  points: ReplayPoint[];
+  pointSpots: Array<{ cp: number; x: number; y: number }>;
+  /** Projectiles in flight (timelines from version 3; empty before). */
+  shots: ReplayShot[];
+}
+
+export interface ReplayShot {
+  what: string;
+  team: number;
+  owner: number;
+  /** [tick, x, y] */
+  path: Array<[number, number, number]>;
+  ended: boolean;
+}
+
+// ---- The full scouting report (Flashy, 13 Dec 2026) ----------------------
+
+export interface ScoutLog {
+  logId: number;
+  map: string;
+  playedAt: number;
+  kind: "official" | "scrim";
+  /** How many of their roster played in it. */
+  roster: number;
+  demosTfId: number | null;
+  demoId: number | null;
+  state: "todo" | "done" | "log" | "failed";
+  note: string | null;
+}
+
+export interface ScoutHead {
+  teamId: number;
+  since: number;
+  builtAt: number;
+  roster: number[];
+}
+
+export interface ScoutPlan {
+  teamId: number;
+  since: number;
+  logs: ScoutLog[];
+  toDownload: number;
+}
+
+export type ScoutPlanStep = { step: "logs"; done: number; of: number; found: number } | { step: "demos"; page: number };
+
+export interface ScoutRunStep {
+  teamId: number;
+  done: number;
+  total: number;
+  logId: number | null;
+  map: string | null;
+  kind: string | null;
+  stage: "log" | "download" | "read" | "finished";
+  bytes: number;
+  ofBytes: number | null;
+}
+
+export interface ScoutRunSummary {
+  teamId: number;
+  demos: number;
+  logsOnly: number;
+  failed: number;
+  skipped: number;
+}
+
+export interface ScoutRecord {
+  played: number;
+  won: number;
+  lost: number;
+  officials: number;
+  scrims: number;
+}
+
+export interface ScoutMapCompare {
+  map: string;
+  theirs: ScoutRecord;
+  ours: ScoutRecord;
+}
+
+export interface ScoutMatch {
+  logId: number;
+  map: string;
+  playedAt: number;
+  kind: "official" | "scrim";
+  state: ScoutLog["state"];
+  note: string | null;
+  hasDemo: boolean;
+  /** Their rounds first. */
+  score: [number, number] | null;
+}
+
+export interface ScoutRosterPlayer {
+  accountId: number;
+  name: string;
+  class: string | null;
+  games: number;
+}
+
+export interface ScoutHold {
+  x: number;
+  y: number;
+  seconds: number;
+  share: number;
+  callout: string | null;
+  kills: number;
+  /** 0 either side; 2 while they were RED, 3 while BLU. */
+  side: number;
+}
+
+export interface ScoutPassed {
+  callout: string;
+  share: number;
+}
+
+export interface ScoutSniper {
+  holds: ScoutHold[];
+  /** [killer x, killer y, victim x, victim y, their team] */
+  kills: Array<[number, number, number, number, number]>;
+  deaths: Array<[number, number, number]>;
+  secondsAlive: number;
+  names: string[];
+}
+
+export interface ScoutSpy {
+  routes: Array<{ team: number; points: Array<[number, number]> }>;
+  /** [x, y, their team] */
+  stabs: Array<[number, number, number]>;
+  deaths: Array<[number, number, number]>;
+  passed: ScoutPassed[];
+  lives: number;
+  names: string[];
+}
+
+export interface ScoutRollout {
+  class: string;
+  /** 2 RED, 3 BLU. */
+  team: number;
+  logId: number;
+  round: number;
+  points: Array<[number, number]>;
+  reached: string | null;
+}
+
+export interface ScoutMapDetail {
+  map: string;
+  demos: number;
+  rounds: number;
+  /** Attack and defence: BLU attacks. */
+  sided: boolean;
+  /** Cells anyone stood in, `cell` units each: the map's outline. */
+  footprint: Array<[number, number]>;
+  cell: number;
+  sniper: ScoutSniper;
+  spy: ScoutSpy;
+  rollouts: ScoutRollout[];
+  rolloutSummary: Array<{ class: string; reached: ScoutPassed[] }>;
+}
+
+export interface ScoutReport {
+  teamId: number;
+  teamName: string;
+  format: string;
+  since: number;
+  builtAt: number;
+  roster: ScoutRosterPlayer[];
+  matches: ScoutMatch[];
+  maps: ScoutMapCompare[];
+  detail: ScoutMapDetail[];
+}
+
+/** What a map's own file says (read from the TF2 folder with vbsp). */
+export interface MapGeo {
+  map: string;
+  minX: number;
+  maxY: number;
+  size: number;
+  aspect: number;
+  points: Array<{ index: number; name: string; x: number; y: number; z: number; area: [number, number, number, number] | null; defaultOwner: number }>;
+  spawns: Array<{ team: number; area: [number, number, number, number] }>;
+  /** The payload track, [x, y] in order. */
+  track: Array<[number, number]>;
 }

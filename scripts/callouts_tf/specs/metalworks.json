@@ -1,0 +1,280 @@
+{
+ "map": "metalworks",
+ "overview": "overviews/metalworks.png",
+ "M": [
+  [
+   0.0002160795301019617,
+   -0.4196358854559049,
+   483.3498347770469
+  ],
+  [
+   0.41961509436243927,
+   -0.001022748005771023,
+   -17.561469946413176
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   245,
+   880
+  ],
+  [
+   "Garage",
+   380,
+   720
+  ],
+  [
+   "Left",
+   475,
+   722
+  ],
+  [
+   "Behind wall",
+   438,
+   870
+  ],
+  [
+   "Last point",
+   556,
+   825
+  ],
+  [
+   "Last",
+   695,
+   845
+  ],
+  [
+   "Right",
+   558,
+   968
+  ],
+  [
+   "Crates",
+   658,
+   990
+  ],
+  [
+   "Secret",
+   755,
+   1057
+  ],
+  [
+   "Bridge",
+   638,
+   712
+  ],
+  [
+   "Container",
+   607,
+   535
+  ],
+  [
+   "Deep left",
+   718,
+   513
+  ],
+  [
+   "Shack",
+   747,
+   580
+  ],
+  [
+   "Closet",
+   815,
+   555
+  ],
+  [
+   "Main",
+   860,
+   710
+  ],
+  [
+   "Left banana",
+   835,
+   830
+  ],
+  [
+   "Boiler",
+   888,
+   943
+  ],
+  [
+   "Left lobby",
+   967,
+   585
+  ],
+  [
+   "Shutter room",
+   965,
+   700
+  ],
+  [
+   "Tiles",
+   1000,
+   850
+  ],
+  [
+   "Shutter",
+   1122,
+   693
+  ],
+  [
+   "Lobby",
+   1110,
+   925
+  ],
+  [
+   "Ramp",
+   1137,
+   578
+  ],
+  [
+   "Pill",
+   972,
+   516
+  ],
+  [
+   "Island",
+   1300,
+   611
+  ],
+  [
+   "Bridge (second)",
+   1320,
+   730
+  ],
+  [
+   "Second point",
+   1258,
+   880
+  ],
+  [
+   "Window",
+   1213,
+   958
+  ],
+  [
+   "Second",
+   1252,
+   1010
+  ],
+  [
+   "Forward spawn",
+   1253,
+   1085
+  ],
+  [
+   "Pit",
+   1388,
+   822
+  ],
+  [
+   "Alley",
+   1625,
+   993
+  ],
+  [
+   "House",
+   1508,
+   625
+  ],
+  [
+   "Underpass",
+   1575,
+   750
+  ],
+  [
+   "Yard",
+   1732,
+   700
+  ],
+  [
+   "Backdoor",
+   1695,
+   612
+  ],
+  [
+   "Roof",
+   1722,
+   548
+  ],
+  [
+   "Patio",
+   1865,
+   637
+  ],
+  [
+   "Pack",
+   1753,
+   872
+  ],
+  [
+   "Choke",
+   1422,
+   455
+  ],
+  [
+   "Batts",
+   1498,
+   365
+  ],
+  [
+   "Balcony",
+   1597,
+   420
+  ],
+  [
+   "Lower",
+   1720,
+   410
+  ],
+  [
+   "Truck",
+   1905,
+   455
+  ],
+  [
+   "Crate",
+   1883,
+   323
+  ],
+  [
+   "Top left",
+   1532,
+   262
+  ],
+  [
+   "Mid",
+   1622,
+   142
+  ],
+  [
+   "Mid point",
+   1668,
+   265
+  ]
+ ],
+ "source": "Callouts by Java59 (cp_metalworks v5.0, callouts.tf), placed on the demos.tf overview; one half traced, the other turned from it; zones grown from each name. Not yet checked in game.",
+ "placement": [
+  -3034,
+  4939,
+  6408
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   372.5067457874422,
+   682.0854792286062
+  ],
+  "first": "RED",
+  "second": "BLU",
+  "first_at": [
+   137.27058557419218,
+   215.3203705087044
+  ],
+  "shared": [
+   "Mid point"
+  ]
+ }
+}

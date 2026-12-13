@@ -49,12 +49,16 @@ pub use sixes_sample::{SixesLeagueLogRow, SixesSampleCounts};
 mod demos;
 mod diagnostics;
 mod fights;
+mod fun;
+pub use fun::{FunGameRow, WeekGame};
 mod catalogue;
 mod league_sample;
 mod leagues;
 mod logstat;
 mod logsdump;
 mod mass;
+mod scout;
+pub use scout::{ScoutHead, ScoutLog};
 mod matches;
 mod players;
 mod ratings;
@@ -618,6 +622,7 @@ mod frozen_migrations {
         ("0049_sixes_rating.sql", 0x95ee17c8470ff125),
         ("0050_sixes_sample.sql", 0xfd439bd36b2c4402),
         ("0051_sixes_sample_raw.sql", 0x2c85488106f7da6e),
+        ("0052_scout.sql", 0xca8bc97f634dce94),
     ];
 
     fn fnv1a(bytes: &[u8]) -> u64 {

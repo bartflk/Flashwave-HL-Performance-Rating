@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { refreshLocal } from "../../lib/querycache";
 import { friendlyText } from "../../lib/apierror";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -31,8 +32,8 @@ export function DemoPanel({ d }: { d: MatchDetail }) {
   const download = useDownload(d.logId);
   useEffect(() => {
     if (download?.state !== "done") return;
+    refreshLocal(qc);
     void qc.invalidateQueries({ queryKey: ["match", d.logId] });
-    void qc.invalidateQueries({ queryKey: ["matches"] });
     void qc.invalidateQueries({ queryKey: ["spychecks", d.logId] });
     void qc.invalidateQueries({ queryKey: ["demostats", d.logId] });
     void qc.invalidateQueries({ queryKey: ["cart", d.logId] });

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { refreshLocalAsync } from "../lib/querycache";
 import { friendlyText } from "../lib/apierror";
 import { Help } from "./StatTip";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -40,9 +41,7 @@ export function ImportPanel() {
   /** Everything that could have changed after a log arrives or is requeued. */
   async function refresh() {
     await Promise.all([
-      qc.invalidateQueries({ queryKey: ["failed_logs"] }),
-      qc.invalidateQueries({ queryKey: ["index_stats"] }),
-      qc.invalidateQueries({ queryKey: ["matches"] }),
+      refreshLocalAsync(qc),
     ]);
   }
 

@@ -1725,7 +1725,11 @@
 
 .mx-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 14px 22px 0; }
 .mx-eyebrow { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.mx-badges { display: inline-flex; gap: 6px; }
+.mx-badges { display: inline-flex; align-items: center; gap: 8px; }
+/* The header's badges as pills: one height, text centred, even padding --
+   the Share button beside them had stretched them to its height with the
+   text left at the top (Flashy). */
+.mx-badges .badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 26px; padding: 0 10px; margin: 0; border-radius: 6px; font-size: var(--fs-xs); line-height: 1; vertical-align: middle; }
 
 .mx-board { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 18px 22px 20px; }
 .mx-side { display: flex; align-items: center; gap: 16px; min-width: 0; }
@@ -2184,3 +2188,4 @@ button.mx-name:hover, button.mx-name:focus-visible { color: var(--tf2-tan); }
 @media (max-width: 640px) {
   .stv-gappy li { grid-template-columns: 1fr auto; }
 }
+.mx-badges .badge-format { background: rgba(var(--text-rgb), 0.08); color: var(--text); border: 1px solid var(--border); }

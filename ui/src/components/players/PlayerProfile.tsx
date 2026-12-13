@@ -7,7 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { type Career, type CatDivision, type Etf2lRoster, type Medal, type Mvp, type Official, type PlayerProfile as Profile, type PlayerSeason } from "../../api/types";
 import { formatDate, formatMonth, formatStay } from "../../lib/format";
-import { openLeagueMatch, openTournament } from "../../lib/goto";
+import { openLeagueMatch, openTournament, openCompare, openRgl } from "../../lib/goto";
+import "../fun/fun.css";
 import { ClassIcon } from "../ClassIcon";
 import { roleClass, unitLabel } from "../../lib/gameformat";
 import { classLabel } from "../analysis/common";
@@ -64,6 +65,10 @@ export function PlayerProfile({ accountId, yours }: { accountId: number; yours: 
               {label}
             </button>
           ))}
+          {/* Q92: side by side with you. */}
+          <button className="km-chip pp-compare" onClick={() => openCompare(null, p.accountId)} title={t("Compare them with you, side by side")}>
+            {t("Compare with me")}
+          </button>
         </nav>
         {tab === "overview" && <Overview p={p} />}
         {tab === "depth" && <DeepPanels accountId={p.accountId} />}
@@ -201,6 +206,7 @@ export function PlayerHeader({ p, aside, own, format }: { p: Profile; aside?: Re
                 : tx("{0} in {1} season{2}", { "0": p.officials.length, "1": new Set(p.seasons.map((s) => s.season)).size, "2": new Set(p.seasons.map((s) => s.season)).size === 1 ? "" : "s" })}
               {p.registered !== null && <span className="muted"> · {t("on ETF2L since {0}", { "0": monthYear(p.registered) })}</span>}
             </span>
+            {!format && <RglChip accountId={p.accountId} steamid64={p.steamid64} />}
           </div>
           {p.etf2lTeams.length > 0 && (
             <div className="pp-rosters-row">
@@ -269,6 +275,23 @@ function ProfileLinks({ p }: { p: Profile }) {
 /** A player on every site that has them: ETF2L when known, then trends.tf,
  *  logs.tf, demos.tf, RGL, UGC and Steam. Every player page's header ends
  *  with it (the RGL player page too). */
+/** Their newest RGL team and division, when RGL's rosters have them (from
+ *  what the scoreboard's divisions already read: no request). Opens their
+ *  RGL page. */
+function RglChip({ accountId, steamid64 }: { accountId: number; steamid64: string }) {
+  const s = useQuery({ queryKey: ["rgl_stint", accountId], queryFn: () => api.getRglStint(accountId) }).data;
+  if (!s) return null;
+  return (
+    <button className="pp-chip pp-chip-team pp-chip-link" title={t("Their RGL page")} onClick={() => openRgl({ kind: "player", steamId: steamid64 })}>
+      <RglMark size={13} />
+      <strong>{s.teamName}</strong>
+      <span className="muted">
+        RGL {s.division} · {s.seasonName}
+      </span>
+    </button>
+  );
+}
+
 export function ElsewhereLinks({ steamid64, etf2lId }: { steamid64: string; etf2lId: number | null }) {
   const id = steamid64;
   const links: Array<[string, string, boolean]> = [

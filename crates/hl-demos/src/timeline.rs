@@ -43,12 +43,15 @@ use tf_demo_parser::demo::data::game_state::{Building, PlayerClassData, PlayerSt
 // the parser themselves.
 pub use tf_demo_parser::demo::data::game_state::PlayerCondition;
 pub use tf_demo_parser::demo::gamevent::GameEvent;
+pub use tf_demo_parser::demo::data::MaybeUtf8String;
 
 /// Bump when what is recorded, or how, changes: stored timelines below it
 /// are recorded again the next time their demo is read.
 ///
 /// 2: ping per player, and reflects (Q44, Q45).
-pub const TIMELINE_VERSION: i64 = 2;
+/// 3: every projectile's flight, for the round replay's shots ("shot" and
+///    "shot_end" objects).
+pub const TIMELINE_VERSION: i64 = 3;
 
 /// The oldest stored format [`Timeline::decode`] still reads. Versions so far
 /// only added fields and event kinds, so 1 reads under the 2 layout (it just
@@ -417,6 +420,7 @@ pub struct Recorder {
     /// Reflects and their ends already written, from the analyser's lists.
     reflects_done: usize,
     ends_done: usize,
+    flights_done: usize,
     events_done: usize,
     /// Events as JSON lines, written straight from the parser's copy: no
     /// clone of each event is kept.
@@ -458,6 +462,7 @@ impl Recorder {
             object_last: HashMap::new(),
             reflects_done: 0,
             ends_done: 0,
+            flights_done: 0,
             rows: Vec::new(),
             by_entity: HashMap::new(),
             seen: Vec::new(),
@@ -645,6 +650,30 @@ impl Recorder {
             }
         }
         self.ends_done = a.reflect_ends.len();
+
+        // Projectiles' flights (v3): a handful of points each.
+        for p in &a.flights[self.flights_done..] {
+            let row = ObjectRow {
+                t: self.t,
+                entity: p.entity,
+                kind: Cow::Borrowed(if p.stage == 2 { "shot_end" } else { "shot" }),
+                pos: round3(p.pos),
+                builder: None,
+                team: Some(p.team),
+                level: None,
+                health: None,
+                building: false,
+                sapped: false,
+                by: p.owner.and_then(|e| self.by_entity.get(&e).copied()),
+                what: Some(Cow::Borrowed(p.what)),
+                vel: None,
+            };
+            if serde_json::to_writer(&mut self.objects, &row).is_ok() {
+                self.objects.push(b'\n');
+                self.object_count += 1;
+            }
+        }
+        self.flights_done = a.flights.len();
 
         if sample_now {
             self.seen.clear();

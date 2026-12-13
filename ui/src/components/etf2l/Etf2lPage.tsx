@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Scouting } from "../fun/Scouting";
+import { TeamOfWeek } from "../fun/TeamOfWeek";
 import { friendlyText } from "../../lib/apierror";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
@@ -503,6 +505,8 @@ function Home({ onTeam, onMatch, go }: { onTeam: (id: number) => void; onMatch: 
   // Until one is picked, Today if the officials have some, else the week:
   // worked out from the list once it has loaded, not from the empty one at mount.
   const [pickedWhen, setWhen] = useState<When | null>(null);
+  // Q91: the scouting report on your next official, opened from it.
+  const [scout, setScout] = useState(false);
   const when: When = pickedWhen ?? (fixtures.some((f) => dayOffset(f.time) <= 0) ? "today" : "week");
   const shown = fixtures.filter((f) => {
     const d = dayOffset(f.time);
@@ -515,7 +519,8 @@ function Home({ onTeam, onMatch, go }: { onTeam: (id: number) => void; onMatch: 
     <div className="e2-home">
       {latest ? <SeasonStrip tile={latest} fixtures={fixtures} go={go} /> : tilesQ.isPending && <Loading className="e2-strip-wait">{t("Loading the season…")}</Loading>}
       <div className="e2-main">
-        {next && <NextMatch f={next} side={mine.has(next.clan1.id) ? next.clan1.id : next.clan2.id} onTeam={onTeam} onOpen={() => onMatch(next.matchId, next)} />}
+        {next && <NextMatch f={next} side={mine.has(next.clan1.id) ? next.clan1.id : next.clan2.id} onTeam={onTeam} onOpen={() => onMatch(next.matchId, next)} scouting={scout} onScout={() => setScout((x) => !x)} />}
+        {next && scout && <Scouting f={next} side={mine.has(next.clan1.id) ? next.clan1.id : next.clan2.id} sixes={false} onTeam={onTeam} />}
         <section className="panel e2-panel">
           <div className="e2-panel-head">
             <div className="e2-titles">
@@ -556,6 +561,7 @@ function Home({ onTeam, onMatch, go }: { onTeam: (id: number) => void; onMatch: 
       <aside className="e2-rail">
         <YourSeason season={latest?.season ?? null} waiting={tilesQ.isPending} fixtures={fixtures} onTeam={onTeam} onMatch={onMatch} />
         <DivisionLeaders season={latest?.season ?? null} waiting={tilesQ.isPending} onTeam={onTeam} go={go} />
+        <TeamOfWeek sixes={false} onPlayer={openPlayer} onMatch={(id) => onMatch(id)} />
         <RecentResults onTeam={onTeam} onMatch={onMatch} go={go} />
         <RecruitPreview onAll={() => go({ at: "recruitment" })} onOpen={(post, kind) => go({ at: "recruit", post, kind })} />
       </aside>
@@ -751,7 +757,7 @@ function DivisionLeaders({ season, waiting, onTeam, go }: { season: number | nul
 
 /** Your team's next official, large: the two sides, the countdown between
  *  them, and what is known of it. */
-function NextMatch({ f, side, onTeam, onOpen }: { f: Fixture; side: number; onTeam: (id: number) => void; onOpen: () => void }) {
+function NextMatch({ f, side, onTeam, onOpen, scouting, onScout }: { f: Fixture; side: number; onTeam: (id: number) => void; onOpen: () => void; scouting: boolean; onScout: () => void }) {
   const flip = f.clan2.id === side;
   const [a, b] = flip ? [f.clan2, f.clan1] : [f.clan1, f.clan2];
   const r = flip ? { ...f.h2h, won: f.h2h.lost, lost: f.h2h.won } : f.h2h;
@@ -783,6 +789,9 @@ function NextMatch({ f, side, onTeam, onOpen }: { f: Fixture; side: number; onTe
       <div className="e2-nm-foot">
         <span>{r.played === 0 ? t("First meeting in an official") : <>{t("Head-to-head")} <strong>{wl(r)}</strong></>}</span>
         <span className="muted">{f.maps.length > 0 ? f.maps.join(" · ") : t("Maps still to be picked")}</span>
+        <button className={scouting ? "e2-more on" : "e2-more"} onClick={onScout} aria-expanded={scouting}>
+          {scouting ? t("Hide the scouting report") : t("Scouting report")} ›
+        </button>
         <button className="e2-more" onClick={onOpen}>
           {t("Match page")} ›
         </button>

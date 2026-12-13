@@ -728,6 +728,7 @@
 
 .pf-side .pp-matches li { grid-template-columns: minmax(0, 1fr) auto; }
 .pf-side .pp-matches .pp-where { grid-column: 1 / -1; grid-row: 2; }
+.pf-side .pp-matches .pp-score { grid-row: 1; align-self: center; }
 .pf-side .pp-matches .pp-go { display: none; }
 
 .pf-rosters { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }

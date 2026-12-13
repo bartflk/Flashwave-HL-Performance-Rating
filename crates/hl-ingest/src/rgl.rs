@@ -1973,3 +1973,105 @@ fn played(id: i64, date: &str, us: (i64, &str), them: (i64, &str), winner: Optio
         assert!(steam64("voosh").is_err());
     }
 }
+
+/// One stay on an RGL Highlander team in a division, from a division's
+/// roster list: who, which season and division, and from when to when.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct RglStint {
+    pub account: u32,
+    pub season_id: i64,
+    pub season_name: String,
+    /// RGL's own name: "Main", "Invite".
+    pub division: String,
+    /// Its place on the ETF2L ladder: 0 Premiership .. 4 Open.
+    pub tier: i64,
+    pub from: i64,
+    /// When they left; none while still on it.
+    pub to: Option<i64>,
+    #[serde(default)]
+    pub team_id: i64,
+    #[serde(default)]
+    pub team_name: String,
+}
+
+/// The ladder index of RGL's division, as [`tier_of`] places it.
+pub fn tier_index(division: &str) -> Option<i64> {
+    Some(match tier_of(division)? {
+        "Premiership" => 0,
+        "High" => 1,
+        "Mid" => 2,
+        "Low" => 3,
+        _ => 4,
+    })
+}
+
+/// Who played in which division, from each division's roster list in the
+/// newest `seasons_wanted` NA Highlander seasons. Free-agent pools are not
+/// teams and are left out. What it asks RGL: the seasons list, and per
+/// season its page, its divisions and one roster list per division, each
+/// kept on disk for good once the season is over (so a finished season is
+/// read once, ever; a running one is read again when this runs, once a day).
+pub async fn division_stints(db: &Db, sources: &Sources, seasons_wanted: usize) -> Result<Vec<RglStint>> {
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Row {
+        steam_id: String,
+        #[serde(default)]
+        team_id: i64,
+        #[serde(default)]
+        team_name: String,
+        #[serde(default)]
+        start_date: Option<String>,
+        #[serde(default)]
+        end_date: Option<String>,
+    }
+    let mut out = Vec::new();
+    for s in seasons(sources).await?.into_iter().take(seasons_wanted) {
+        let (head, over) = season_head(db, sources, s.id).await?;
+        let groups = groups_of(&kept(db, sources, &format!("/seasons/{}/groups", s.id), |_| over).await?)?;
+        for g in groups.into_iter().filter(|g| g.sort_order > 0) {
+            let Some(tier) = tier_index(&g.group_name) else { continue };
+            let rows: Vec<Row> = match kept(db, sources, &format!("/groups/{}/rosters", g.group_id), |_| over).await {
+                Ok(body) => serde_json::from_str(&body).context("reading RGL's rosters")?,
+                Err(e) => {
+                    tracing::warn!("RGL division {} rosters were not read: {e:#}", g.group_id);
+                    continue;
+                }
+            };
+            for r in rows {
+                if r.team_name.starts_with("Free Agent") {
+                    continue;
+                }
+                let (Some(account), Some(from)) = (account_of(&r.steam_id), rfc3339(r.start_date.as_deref())) else { continue };
+                out.push(RglStint { account, season_id: s.id, season_name: head.name.clone(), division: g.group_name.clone(), tier, from, to: rfc3339(r.end_date.as_deref()), team_id: r.team_id, team_name: r.team_name });
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// A SteamID64 as the account number logs use.
+fn account_of(steam_id: &str) -> Option<u32> {
+    let id: u64 = steam_id.parse().ok()?;
+    u32::try_from(id.checked_sub(76_561_197_960_265_728)?).ok()
+}
+
+#[cfg(test)]
+mod stint_tests {
+    use super::*;
+
+    #[test]
+    fn divisions_sit_on_the_etf2l_ladder() {
+        assert_eq!(tier_index("Invite"), Some(0));
+        assert_eq!(tier_index("Main"), Some(2));
+        assert_eq!(tier_index("Amateur"), Some(3));
+        assert_eq!(tier_index("Dead Teams (DO NOT USE)"), None);
+    }
+
+    #[test]
+    fn a_steam_id_becomes_its_account() {
+        assert_eq!(account_of("76561198167288288"), Some(207_022_560));
+        assert_eq!(account_of("nope"), None);
+    }
+}

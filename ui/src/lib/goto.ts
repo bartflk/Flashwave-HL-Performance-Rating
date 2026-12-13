@@ -7,7 +7,7 @@ import { setTabFormat } from "./gameformat";
 
 const EVENT = "hl:goto";
 
-export type Destination = "rating" | "etf2l" | "rgl" | "settings";
+export type Destination = "rating" | "etf2l" | "rgl" | "settings" | "wrapped" | "compare" | "scout";
 
 const SETTINGS_EVENT = "hl:settings-section";
 let pendingSettingsSection: string | null = null;
@@ -167,10 +167,10 @@ export function onOpenSeason(open: (season: number) => void): () => void {
 }
 
 const RGL_EVENT = "hl:rgl";
-export type RglPlace = { kind: "team" | "season" | "match"; id: number };
+export type RglPlace = { kind: "team" | "season" | "match"; id: number } | { kind: "player"; steamId: string };
 let pendingRgl: RglPlace | null = null;
 
-/** The RGL tab, on one team's or season's page (from a bookmark). */
+/** The RGL tab, on one team's, season's, match's or player's page. */
 export function openRgl(to: RglPlace) {
   pendingRgl = to;
   goTo("rgl");
@@ -265,4 +265,66 @@ export function onGoTo(open: (page: Destination) => void): () => void {
   const handler = (e: Event) => open((e as CustomEvent<Destination>).detail);
   window.addEventListener(EVENT, handler);
   return () => window.removeEventListener(EVENT, handler);
+}
+
+/** Who Compare shows (Q92): two account numbers, the first usually you. */
+let comparing: [number | null, number | null] = [null, null];
+const COMPARE_EVENT = "hl:compare";
+
+/** Compare two players side by side. */
+export function openCompare(a: number | null, b: number | null) {
+  comparing = [a, b];
+  goTo("compare");
+  window.dispatchEvent(new CustomEvent(COMPARE_EVENT));
+}
+
+export function comparePair(): [number | null, number | null] {
+  return comparing;
+}
+
+export function onCompare(f: () => void): () => void {
+  window.addEventListener(COMPARE_EVENT, f);
+  return () => window.removeEventListener(COMPARE_EVENT, f);
+}
+
+/** The full scouting report's team (Flashy, 13 Dec 2026), and whether to
+ *  build it (find and import their matches) on opening. */
+let scouting: { teamId: number; fixtureTime: number | null; build: boolean } | null = null;
+const SCOUT_EVENT = "hl:scout";
+
+/** The full scouting report on a team: `build` starts its import first. */
+export function openScout(teamId: number, fixtureTime: number | null, build: boolean) {
+  scouting = { teamId, fixtureTime, build };
+  goTo("scout");
+  window.dispatchEvent(new CustomEvent(SCOUT_EVENT));
+}
+
+export function scoutTarget(): { teamId: number; fixtureTime: number | null; build: boolean } | null {
+  return scouting;
+}
+
+/** The import has started: going back and forth does not start it again. */
+export function scoutBuilt() {
+  if (scouting) scouting = { ...scouting, build: false };
+}
+
+export function onScout(f: () => void): () => void {
+  window.addEventListener(SCOUT_EVENT, f);
+  return () => window.removeEventListener(SCOUT_EVENT, f);
+}
+
+/** A match page, scrolled to its round replay and the replay opened. */
+export function openReplayOf(logId: number, open: (logId: number) => void) {
+  open(logId);
+  let tries = 0;
+  const look = () => {
+    const el = document.getElementById("sec-replay");
+    if (el) {
+      window.dispatchEvent(new CustomEvent("hl:fold-open", { detail: "replay" }));
+      // Panels above it keep arriving for a moment: settle on it again
+      // until they have.
+      for (const ms of [60, 700, 1600, 3000]) window.setTimeout(() => document.getElementById("sec-replay")?.scrollIntoView({ block: "start" }), ms);
+    } else if (tries++ < 100) window.setTimeout(look, 80);
+  };
+  window.setTimeout(look, 80);
 }

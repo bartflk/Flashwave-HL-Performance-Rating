@@ -1920,6 +1920,7 @@ button.mini {
 .set-chevron { margin-left: auto; color: var(--muted); display: grid; transition: transform 0.15s ease; }
 .set-section.closed .set-chevron { transform: rotate(-90deg); }
 .set-info { position: relative; display: inline-flex; }
+.set-info-none { width: 28px; height: 28px; flex: none; }
 .set-info-btn {
   display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%;
   border: 1px solid transparent; background: transparent; color: var(--muted); cursor: help;

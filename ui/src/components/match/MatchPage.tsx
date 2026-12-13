@@ -26,6 +26,8 @@ import { t, tx } from "../../lib/i18n";
 import { Loading, Spinner } from "../Spinner";
 import { OpponentStrength, type Side } from "./OpponentStrength";
 import { SixesMatchups } from "./SixesMatchups";
+import { MatchHighlights } from "../fun/MatchHighlights";
+import { RoundReplay } from "../fun/RoundReplay";
 
 export function MatchPage({ logId, onBack }: { logId: number; onBack: () => void }) {
   const q = useQuery({ queryKey: ["match", logId], queryFn: () => api.getMatch(logId) });
@@ -174,12 +176,22 @@ export function MatchPage({ logId, onBack }: { logId: number; onBack: () => void
           <Fold id="h2h">
             <HeadToHead d={q.data} />
           </Fold>
+          {/* Q94: the moments worth recording, from the kills in context. */}
+          <Fold id="highlights">
+            <MatchHighlights d={q.data} />
+          </Fold>
           <Fold id="demos">
             <DemoPanel d={q.data} />
             <StvPrompt d={q.data} />
             <StvPartsPrompt logId={q.data.logId} label={matchLabel(q.data.map, q.data.logId)} />
           </Fold>
           {!sixesMatch && offClassPanels}
+          {/* Q96: any round from above, from the STV. */}
+          {hasStv && (
+            <Fold id="replay">
+              <RoundReplay d={q.data} />
+            </Fold>
+          )}
           <Fold id="positions">
             {hasStv ? <PositionsPanel d={shown} /> : <StvLocked d={q.data} kind="positions" />}
           </Fold>

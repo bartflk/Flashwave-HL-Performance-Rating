@@ -1271,7 +1271,7 @@ pub async fn get_etf2l_bans(app: AppHandle, state: State<'_, AppState>) -> CmdRe
 /// the UI drops its copy of `what` (a query key) and asks again.
 pub const EV_REFRESHED: &str = "data://refreshed";
 
-fn refreshed(app: &AppHandle, what: &str) {
+pub(crate) fn refreshed(app: &AppHandle, what: &str) {
     let _ = app.emit(EV_REFRESHED, what);
 }
 
@@ -1695,7 +1695,49 @@ pub async fn get_map_view(state: State<'_, AppState>, map: String) -> CmdResult<
 #[tauri::command]
 pub async fn get_map_overview(state: State<'_, AppState>, map: String) -> CmdResult<Option<hl_ingest::overview::Overview>> {
     let dir = state.db_path.with_file_name("overviews");
-    Ok(hl_ingest::overview::load(&dir, &map)?)
+    if let Some(o) = hl_ingest::overview::load(&dir, &map)? {
+        return Ok(Some(o));
+    }
+    // No image for it: one drawn from the player's own map file, if TF2 has
+    // it (made once, a second or two, then kept).
+    let Ok(tf) = tf_path(&state).await else { return Ok(None) };
+    let made = tokio::task::spawn_blocking(move || -> anyhow::Result<Option<hl_ingest::overview::Overview>> {
+        let Some((geo, png)) = hl_ingest::mapgeo::load(&tf, &dir, &map)? else { return Ok(None) };
+        Ok(Some(hl_ingest::overview::Overview {
+            map_base: hl_core::maps::map_base(&map),
+            min_x: geo.min_x,
+            max_y: geo.max_y,
+            size: geo.size,
+            aspect: geo.aspect,
+            image: hl_ingest::mapgeo::data_url(&png)?,
+            source: "your map file",
+        }))
+    })
+    .await
+    .map_err(|e| anyhow::anyhow!("{e}"))?;
+    match made {
+        Ok(o) => Ok(o),
+        Err(e) => {
+            tracing::warn!(error = %format!("{e:#}"), "drawing a map from its file failed");
+            Ok(None)
+        }
+    }
+}
+
+/// What a map's own file says about it (control points, capture zones,
+/// spawn rooms, the payload track), when TF2 has the file.
+#[tauri::command]
+pub async fn get_map_geo(state: State<'_, AppState>, map: String) -> CmdResult<Option<hl_ingest::mapgeo::MapGeo>> {
+    let dir = state.db_path.with_file_name("overviews");
+    let Ok(tf) = tf_path(&state).await else { return Ok(None) };
+    let got = tokio::task::spawn_blocking(move || hl_ingest::mapgeo::load(&tf, &dir, &map)).await.map_err(|e| anyhow::anyhow!("{e}"))?;
+    match got {
+        Ok(g) => Ok(g.map(|(geo, _)| geo)),
+        Err(e) => {
+            tracing::warn!(error = %format!("{e:#}"), "reading a map file failed");
+            Ok(None)
+        }
+    }
 }
 
 #[tauri::command]
@@ -2027,7 +2069,7 @@ pub async fn import_log(state: State<'_, AppState>, text: String) -> CmdResult<h
     Ok(hl_ingest::import_log(&state.db, &state.sources, &weights, log_id).await?)
 }
 
-fn data_folder(state: &AppState) -> std::path::PathBuf {
+pub(crate) fn data_folder(state: &AppState) -> std::path::PathBuf {
     state.db_path.parent().map(|p| p.to_path_buf()).unwrap_or_default()
 }
 
@@ -2930,10 +2972,40 @@ pub async fn get_match_impact(state: State<'_, AppState>, log_id: i64) -> CmdRes
     Ok(hl_ingest::season_stats::match_impact(&state.db, log_id).await?)
 }
 
+/// RGL's divisions, for players ETF2L has none for: read again in the
+/// background once a day, one pass at a time; the asking command answers at
+/// once from what is stored, and is told to ask again when the read lands.
+async fn rgl_divisions_due(app: &AppHandle, state: &State<'_, AppState>) {
+    static READING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if !matches!(hl_ingest::rgl_divs::stored(&state.db).await, Ok((_, true))) || READING.swap(true, std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
+    let (app, db, sources) = (app.clone(), state.db.clone(), state.sources.clone());
+    tauri::async_runtime::spawn(async move {
+        match hl_ingest::rgl_divs::refresh(&db, &sources).await {
+            Ok(_) => {
+                refreshed(&app, "match_divisions");
+                refreshed(&app, "rgl_stint");
+            }
+            Err(e) => tracing::warn!(error = %e, "RGL divisions could not be read"),
+        }
+        READING.store(false, std::sync::atomic::Ordering::SeqCst);
+    });
+}
+
 /// Every player's ETF2L division at the time of a match (Q38).
 #[tauri::command]
-pub async fn get_match_divisions(state: State<'_, AppState>, log_id: i64) -> CmdResult<hl_ingest::catalogue::MatchDivisions> {
+pub async fn get_match_divisions(app: AppHandle, state: State<'_, AppState>, log_id: i64) -> CmdResult<hl_ingest::catalogue::MatchDivisions> {
+    rgl_divisions_due(&app, &state).await;
     Ok(hl_ingest::catalogue::match_divisions(&state.db, log_id).await?)
+}
+
+/// A player's newest RGL team and division, from the roster lists the
+/// scoreboard's divisions are read from (no request).
+#[tauri::command]
+pub async fn get_rgl_stint(app: AppHandle, state: State<'_, AppState>, account_id: u32) -> CmdResult<Option<hl_ingest::rgl::RglStint>> {
+    rgl_divisions_due(&app, &state).await;
+    Ok(hl_ingest::rgl_divs::latest(&state.db, account_id).await?)
 }
 
 /// Find a player by name or by any form of Steam ID.

@@ -1,0 +1,221 @@
+{
+ "map": "granary",
+ "overview": "overviews/granary.png",
+ "M": [
+  [
+   0.0005480737851370571,
+   -0.3963471021871573,
+   426.665904790029
+  ],
+  [
+   0.39815288066570675,
+   -0.00036062096436970066,
+   -31.56777915513424
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   205,
+   690
+  ],
+  [
+   "Left spawn exit",
+   312,
+   567
+  ],
+  [
+   "Right spawn exit",
+   310,
+   865
+  ],
+  [
+   "Last point",
+   470,
+   705
+  ],
+  [
+   "Last",
+   585,
+   705
+  ],
+  [
+   "Left",
+   452,
+   550
+  ],
+  [
+   "Right",
+   448,
+   880
+  ],
+  [
+   "Left lobby",
+   718,
+   600
+  ],
+  [
+   "Right lobby",
+   718,
+   770
+  ],
+  [
+   "Lobby",
+   843,
+   690
+  ],
+  [
+   "Forward spawn",
+   818,
+   522
+  ],
+  [
+   "Stairs",
+   880,
+   577
+  ],
+  [
+   "Shutter",
+   968,
+   660
+  ],
+  [
+   "Z",
+   968,
+   788
+  ],
+  [
+   "Flank",
+   805,
+   880
+  ],
+  [
+   "Side lobby",
+   930,
+   892
+  ],
+  [
+   "Grains",
+   922,
+   428
+  ],
+  [
+   "Main",
+   1185,
+   572
+  ],
+  [
+   "Second point",
+   1115,
+   675
+  ],
+  [
+   "Second",
+   1110,
+   780
+  ],
+  [
+   "Hut",
+   1167,
+   497
+  ],
+  [
+   "Lunchbox",
+   1137,
+   364
+  ],
+  [
+   "Yard",
+   1120,
+   922
+  ],
+  [
+   "Garage",
+   1385,
+   797
+  ],
+  [
+   "Ramp",
+   1403,
+   725
+  ],
+  [
+   "Choke",
+   1410,
+   413
+  ],
+  [
+   "Catwalk",
+   1480,
+   620
+  ],
+  [
+   "Spawn (mid)",
+   1530,
+   1020
+  ],
+  [
+   "BLU silos",
+   1690,
+   480
+  ],
+  [
+   "RED silos",
+   1690,
+   898
+  ],
+  [
+   "BLU close crate",
+   1612,
+   570
+  ],
+  [
+   "BLU far crate",
+   1728,
+   585
+  ],
+  [
+   "RED far crate",
+   1598,
+   795
+  ],
+  [
+   "RED close crate",
+   1718,
+   808
+  ],
+  [
+   "Mid point",
+   1662,
+   695
+  ]
+ ],
+ "source": "Callouts by Java59 (cp_granary_pro_rc10 v4.0, callouts.tf), placed on the demos.tf overview; BLU's half traced, RED's turned from it; zones grown from each name. Not yet checked in game.",
+ "placement": [
+  -3069,
+  6263,
+  3076
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   152.1155674008525,
+   629.9116769410335
+  ],
+  "first": "BLU",
+  "second": "RED",
+  "first_at": [
+   147.4987924270975,
+   155.3098369778673
+  ],
+  "shared": [
+   "BLU silos",
+   "RED silos",
+   "BLU close crate",
+   "BLU far crate",
+   "RED far crate",
+   "RED close crate",
+   "Mid point"
+  ]
+ }
+}

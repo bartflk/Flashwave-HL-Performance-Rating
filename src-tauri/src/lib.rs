@@ -1,8 +1,11 @@
 mod activity_layer;
 mod applog;
 mod commands;
+mod discord;
 mod error;
+mod fun_commands;
 mod mass;
+mod scout;
 mod sync_commands;
 pub mod league;
 mod watch;
@@ -44,6 +47,10 @@ pub struct AppState {
     pub demo_turn: Arc<tokio::sync::Semaphore>,
     /// Stops a running mass import (Q69) after the demo it is on.
     pub mass_cancel: Arc<AtomicBool>,
+    /// Stops the scouting report's import between matches.
+    pub scout_cancel: Arc<AtomicBool>,
+    /// Discord rich presence (Q101), connected on first use.
+    pub discord: discord::Discord,
     /// Held for the life of the window: the database is this app's alone
     /// while it runs. Never read; dropping it is the point.
     pub _lock: hl_ingest::lock::Lock,
@@ -190,6 +197,7 @@ pub fn run() {
             sync_commands::set_logs_dump_index,
             sync_commands::import_old_season,
             sync_commands::get_match_divisions,
+            sync_commands::get_rgl_stint,
             sync_commands::index_stats,
             sync_commands::list_matches,
             sync_commands::get_match,
@@ -203,6 +211,17 @@ pub fn run() {
             sync_commands::get_owner,
             sync_commands::get_seasons,
             sync_commands::get_teammates,
+            fun_commands::get_fun_games,
+            fun_commands::get_duels,
+            fun_commands::get_period_mates,
+            fun_commands::get_team_of_week,
+            fun_commands::get_win_chance,
+            fun_commands::get_replay_demos,
+            fun_commands::get_replay_round,
+            fun_commands::write_export,
+            fun_commands::save_png,
+            fun_commands::set_discord_presence,
+            fun_commands::discord_available,
             sync_commands::context_counts,
             sync_commands::my_tournaments,
             sync_commands::rawlog_stats,
@@ -231,6 +250,7 @@ pub fn run() {
             sync_commands::get_player,
             sync_commands::get_map_view,
             sync_commands::get_map_overview,
+            sync_commands::get_map_geo,
             sync_commands::scan_demos,
             sync_commands::demo_stats,
             sync_commands::fetch_stv,
@@ -256,6 +276,11 @@ pub fn run() {
             mass::mass_batches,
             mass::mass_keep,
             mass::mass_forget,
+            scout::scout_plan,
+            scout::scout_start,
+            scout::scout_cancel,
+            scout::get_scout_report,
+            scout::get_scout_head,
             sync_commands::lives_maps,
             sync_commands::lives_on_map,
             sync_commands::lives_players,
@@ -583,6 +608,8 @@ Look for its window in the taskbar, or close the other one and start again.".to_
         demo_queue: Arc::new(sync_commands::DemoQueue::default()),
         demo_turn: Arc::new(tokio::sync::Semaphore::new(1)),
         mass_cancel: Arc::default(),
+        scout_cancel: Arc::default(),
+        discord: discord::Discord::default(),
     });
     Ok(())
 }

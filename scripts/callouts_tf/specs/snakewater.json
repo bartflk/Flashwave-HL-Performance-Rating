@@ -1,0 +1,252 @@
+{
+ "map": "snakewater",
+ "overview": "overviews/snakewater.png",
+ "M": [
+  [
+   0.5741031206967009,
+   0.0027006597284677234,
+   -6.172107516579113
+  ],
+  [
+   -0.00014774162147832495,
+   0.5722906399589212,
+   -54.76446657604923
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   240,
+   310
+  ],
+  [
+   "Left",
+   460,
+   175
+  ],
+  [
+   "Last point",
+   415,
+   325
+  ],
+  [
+   "Last",
+   543,
+   345
+  ],
+  [
+   "Right",
+   500,
+   525
+  ],
+  [
+   "Truck",
+   390,
+   462
+  ],
+  [
+   "Roof",
+   520,
+   458
+  ],
+  [
+   "Stairs",
+   670,
+   380
+  ],
+  [
+   "Concrete",
+   622,
+   612
+  ],
+  [
+   "Dropdown",
+   630,
+   135
+  ],
+  [
+   "Shutter",
+   650,
+   190
+  ],
+  [
+   "Upper lobby",
+   740,
+   320
+  ],
+  [
+   "Batts",
+   808,
+   265
+  ],
+  [
+   "Second",
+   898,
+   295
+  ],
+  [
+   "Second point",
+   1025,
+   265
+  ],
+  [
+   "Fence",
+   873,
+   180
+  ],
+  [
+   "Africa",
+   920,
+   365
+  ],
+  [
+   "Stairs (second)",
+   868,
+   386
+  ],
+  [
+   "Ramp",
+   895,
+   445
+  ],
+  [
+   "Cheese",
+   850,
+   508
+  ],
+  [
+   "Bucket",
+   730,
+   540
+  ],
+  [
+   "Train",
+   1025,
+   380
+  ],
+  [
+   "Shack",
+   1115,
+   288
+  ],
+  [
+   "Yard",
+   1225,
+   262
+  ],
+  [
+   "Window",
+   1255,
+   517
+  ],
+  [
+   "Saw",
+   1228,
+   648
+  ],
+  [
+   "Flank",
+   1075,
+   620
+  ],
+  [
+   "Choke",
+   1385,
+   444
+  ],
+  [
+   "Catwalk",
+   1385,
+   533
+  ],
+  [
+   "Barrels",
+   1315,
+   580
+  ],
+  [
+   "Slope",
+   1362,
+   635
+  ],
+  [
+   "Left roof",
+   1465,
+   590
+  ],
+  [
+   "Kitchen",
+   1525,
+   565
+  ],
+  [
+   "Mid",
+   1337,
+   775
+  ],
+  [
+   "Hut",
+   1405,
+   825
+  ],
+  [
+   "Stairs (mid)",
+   1312,
+   897
+  ],
+  [
+   "Right roof",
+   1420,
+   915
+  ],
+  [
+   "Forward spawn",
+   1128,
+   790
+  ],
+  [
+   "Spawn (second)",
+   1180,
+   110
+  ],
+  [
+   "Top left",
+   1523,
+   690
+  ],
+  [
+   "Top right",
+   1528,
+   855
+  ],
+  [
+   "Mid point",
+   1520,
+   770
+  ]
+ ],
+ "source": "Callouts by Java59 (cp_snakewater v3.2, callouts.tf), placed on the demos.tf overview; BLU's half traced, RED's turned from it; zones grown from each name. Not yet checked in game.",
+ "placement": [
+  -5671,
+  2961,
+  12358
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   868.5441439333264,
+   385.67475892767294
+  ],
+  "first": "BLU",
+  "second": "RED",
+  "first_at": [
+   232.95840198430378,
+   131.16867863768664
+  ],
+  "shared": [
+   "Top left",
+   "Top right",
+   "Mid point"
+  ]
+ }
+}

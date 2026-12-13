@@ -1,0 +1,225 @@
+{
+ "map": "villa",
+ "overview": "overviews/villa.png",
+ "M": [
+  [
+   -0.8223943721451835,
+   -0.002887568685085349,
+   2411.955831558643
+  ],
+  [
+   -0.00032005717404009793,
+   -0.8221010532354668,
+   1066.3355955953996
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   175,
+   555
+  ],
+  [
+   "Left spawn exit",
+   208,
+   390
+  ],
+  [
+   "Right spawn exit",
+   210,
+   718
+  ],
+  [
+   "Behind point",
+   326,
+   555
+  ],
+  [
+   "Last point",
+   407,
+   555
+  ],
+  [
+   "Hedge",
+   490,
+   553
+  ],
+  [
+   "Last",
+   493,
+   637
+  ],
+  [
+   "Left",
+   452,
+   345
+  ],
+  [
+   "Right",
+   481,
+   739
+  ],
+  [
+   "Left lobby",
+   670,
+   370
+  ],
+  [
+   "Wood",
+   627,
+   437
+  ],
+  [
+   "Lobby",
+   772,
+   443
+  ],
+  [
+   "Main",
+   722,
+   555
+  ],
+  [
+   "Rollout",
+   822,
+   665
+  ],
+  [
+   "Cafe",
+   783,
+   290
+  ],
+  [
+   "Ramp",
+   900,
+   273
+  ],
+  [
+   "Forward spawn",
+   712,
+   165
+  ],
+  [
+   "Gazebo",
+   965,
+   143
+  ],
+  [
+   "Second point",
+   975,
+   225
+  ],
+  [
+   "Stage",
+   1045,
+   295
+  ],
+  [
+   "Big rock",
+   1175,
+   245
+  ],
+  [
+   "Second",
+   1133,
+   383
+  ],
+  [
+   "Battlements",
+   928,
+   520
+  ],
+  [
+   "Truck",
+   1040,
+   622
+  ],
+  [
+   "Library",
+   1182,
+   590
+  ],
+  [
+   "Choke",
+   1287,
+   468
+  ],
+  [
+   "Double doors",
+   1287,
+   530
+  ],
+  [
+   "Fountain",
+   1408,
+   388
+  ],
+  [
+   "Market stall",
+   1285,
+   680
+  ],
+  [
+   "Shack",
+   1370,
+   780
+  ],
+  [
+   "Mid",
+   1305,
+   835
+  ],
+  [
+   "Tower",
+   1283,
+   930
+  ],
+  [
+   "Roof",
+   1382,
+   930
+  ],
+  [
+   "Back right",
+   1205,
+   880
+  ],
+  [
+   "Spawn (mid)",
+   1120,
+   800
+  ],
+  [
+   "Dungeon",
+   928,
+   950
+  ],
+  [
+   "Mid point",
+   1468,
+   700
+  ]
+ ],
+ "source": "Callouts by Java59 (cp_villa_b18 v4.2, callouts.tf), placed on the demos.tf overview; one half traced, the other turned from it (which half is RED is not confirmed); zones grown from each name. Not yet checked in game.",
+ "placement": [
+  -5988,
+  2466,
+  11976
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   1202.6595951699537,
+   490.3950143990819
+  ],
+  "first": "RED",
+  "second": "BLU",
+  "first_at": [
+   2075.638721475331,
+   609.9392477798813
+  ],
+  "shared": [
+   "Mid point"
+  ]
+ }
+}

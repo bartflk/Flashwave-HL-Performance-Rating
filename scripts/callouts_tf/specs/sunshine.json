@@ -1,0 +1,190 @@
+{
+ "map": "sunshine",
+ "overview": "overviews/sunshine.png",
+ "M": [
+  [
+   0.0015672455531268276,
+   -0.4766490047625228,
+   530.6996864947243
+  ],
+  [
+   0.4777861800225141,
+   -0.002230568712412562,
+   -95.77932558738553
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   315,
+   790
+  ],
+  [
+   "Left spawn exit",
+   382,
+   682
+  ],
+  [
+   "Right spawn exit",
+   385,
+   915
+  ],
+  [
+   "Behind point",
+   465,
+   800
+  ],
+  [
+   "Last point",
+   565,
+   800
+  ],
+  [
+   "Last",
+   703,
+   853
+  ],
+  [
+   "Left",
+   555,
+   625
+  ],
+  [
+   "Right",
+   562,
+   928
+  ],
+  [
+   "IT",
+   485,
+   985
+  ],
+  [
+   "Upper lobby",
+   813,
+   655
+  ],
+  [
+   "Lower lobby",
+   915,
+   643
+  ],
+  [
+   "Lobby",
+   840,
+   945
+  ],
+  [
+   "Batts",
+   953,
+   760
+  ],
+  [
+   "Second",
+   1020,
+   860
+  ],
+  [
+   "Second point",
+   1128,
+   820
+  ],
+  [
+   "Spire",
+   1140,
+   748
+  ],
+  [
+   "Plat",
+   1145,
+   922
+  ],
+  [
+   "Stairs",
+   1100,
+   1000
+  ],
+  [
+   "Forward spawn",
+   1335,
+   985
+  ],
+  [
+   "Pier",
+   1073,
+   592
+  ],
+  [
+   "Valley",
+   1225,
+   420
+  ],
+  [
+   "Choke",
+   1342,
+   580
+  ],
+  [
+   "Cafe",
+   1478,
+   710
+  ],
+  [
+   "Spawn (mid)",
+   1450,
+   565
+  ],
+  [
+   "Mid",
+   1468,
+   422
+  ],
+  [
+   "Shack",
+   1418,
+   335
+  ],
+  [
+   "Tetris",
+   1650,
+   392
+  ],
+  [
+   "Roof",
+   1580,
+   500
+  ],
+  [
+   "Rock",
+   1755,
+   490
+  ],
+  [
+   "Mid point",
+   1548,
+   270
+  ]
+ ],
+ "source": "Callouts by Java59 (cp_sunshine v5.0, callouts.tf), placed on the demos.tf overview; BLU's half traced, RED's turned from it; zones grown from each name. Not yet checked in game.",
+ "placement": [
+  -8798,
+  10279,
+  6296
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   404.4305513250835,
+   643.2314275351149
+  ],
+  "first": "BLU",
+  "second": "RED",
+  "first_at": [
+   150.26597642222276,
+   172.38541115540488
+  ],
+  "shared": [
+   "Mid point"
+  ]
+ }
+}

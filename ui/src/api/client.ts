@@ -1,13 +1,21 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { writeText } from "@tauri-apps/plugin-clipboard-manager";
+import { writeImage, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { t } from "../lib/i18n";
 import type {
+  FunGame,
+  Duel,
+  PeriodMate,
+  TeamOfTheWeek,
+  WinChance,
+  ReplayDemo,
+  ReplayRound,
   ActivityView,
   EtfBan,
   RglLink,
+  RglStint,
   Diagnostics,
   ModelShift,
   StvStage,
@@ -128,6 +136,13 @@ import type {
   MassRunStep,
   MassSearchStep,
   MassSummary,
+  MapGeo,
+  ScoutHead,
+  ScoutPlan,
+  ScoutPlanStep,
+  ScoutReport,
+  ScoutRunStep,
+  ScoutRunSummary,
   MapWithLives,
   GappyMatch,
   LifeOnMap,
@@ -215,6 +230,8 @@ const realApi = {
   getPlayerStats: (accountId: number) => invoke<PlayerStats>("get_player_stats", { accountId }),
   getTrendsCareer: (accountId: number) => invoke<CareerView>("get_trends_career", { accountId }),
   getMatchDivisions: (logId: number) => invoke<MatchDivisions>("get_match_divisions", { logId }),
+  /** A player's newest RGL team and division, from what is stored (no request). */
+  getRglStint: (accountId: number) => invoke<RglStint | null>("get_rgl_stint", { accountId }),
   getRankings: (season: number | null, tier: number | null, cls: string) => invoke<Rankings>("get_rankings", { season, tier, class: cls }),
   getSeasonTable: (season: number | null, tier: number | null, cls: string, stage: string) =>
     invoke<SeasonTable>("get_season_table", { season, tier, class: cls, stage }),
@@ -267,6 +284,32 @@ const realApi = {
   getSeasons: (cls: string) => invoke<SeasonsView>("get_seasons", { class: cls }),
   /** `all` includes pugs; otherwise officials and scrims only. */
   getTeammates: (all: boolean, sixes = false) => invoke<Teammates>("get_teammates", { all, sixes }),
+  // ---- The fun features (Q88-Q103) ----
+  getFunGames: () => invoke<FunGame[]>("get_fun_games"),
+  getDuels: (from: number, to: number) => invoke<Duel[]>("get_duels", { from, to }),
+  getPeriodMates: (from: number, to: number) => invoke<PeriodMate[]>("get_period_mates", { from, to }),
+  getTeamOfWeek: (sixes: boolean, season: number | null) => invoke<TeamOfTheWeek>("get_team_of_week", { sixes, season }),
+  getWinChance: (teamA: number, teamB: number) => invoke<WinChance | null>("get_win_chance", { teamA, teamB }),
+  getReplayDemos: (logId: number) => invoke<ReplayDemo[]>("get_replay_demos", { logId }),
+  getReplayRound: (demoId: number, round: number) => invoke<ReplayRound | null>("get_replay_round", { demoId, round }),
+  /** Asks where to save; the path, or null if cancelled. */
+  saveExport: async (text: string, suggested: string, kind: "csv" | "json"): Promise<string | null> => {
+    const path = await save({ title: t("Export your matches"), defaultPath: suggested, filters: [{ name: kind.toUpperCase(), extensions: [kind] }] });
+    if (!path) return null;
+    await invoke<void>("write_export", { path, text });
+    return path;
+  },
+  /** A share card: asks where to save; the path, or null if cancelled. */
+  savePng: async (bytes: Uint8Array, suggested: string): Promise<string | null> => {
+    const path = await save({ title: t("Save the image"), defaultPath: suggested, filters: [{ name: "PNG", extensions: ["png"] }] });
+    if (!path) return null;
+    await invoke<void>("save_png", { path, bytes: Array.from(bytes) });
+    return path;
+  },
+  setDiscordPresence: (details: string | null, line: string | null) => invoke<boolean>("set_discord_presence", { details, line }),
+  discordAvailable: () => invoke<boolean>("discord_available"),
+  /** A share card onto the clipboard, as an image. */
+  copyImage: (png: Uint8Array) => writeImage(png),
   contextCounts: () => invoke<ContextCounts>("context_counts"),
   myTournaments: () => invoke<Tournament[]>("my_tournaments"),
   rawlogStats: () => invoke<RawlogStats>("rawlog_stats"),
@@ -424,6 +467,8 @@ const realApi = {
   getMapView: (map: string) => invoke<MapView | null>("get_map_view", { map }),
   /** Null when no image for the map is saved in the app's overviews folder. */
   getMapOverview: (map: string) => invoke<Overview | null>("get_map_overview", { map }),
+  /** A map's points, capture zones, spawn rooms and track, from its file in the TF2 folder. */
+  getMapGeo: (map: string) => invoke<MapGeo | null>("get_map_geo", { map }),
   /** Q31: the Maps section of Settings. */
   mapsOverview: () => invoke<MapsOverview>("maps_overview"),
   overviewImage: (map: string) => invoke<OverviewImage | null>("overview_image", { map }),
@@ -532,6 +577,26 @@ const realApi = {
       listen<MassRunStep>("mass://progress", (e) => h.onProgress(e.payload)),
       listen<MassSummary>("mass://done", (e) => h.onDone(e.payload)),
       listen<{ batchId: number; error: CmdError }>("mass://error", (e) => h.onError(e.payload)),
+    ]);
+    return () => offs.forEach((off) => off());
+  },
+  /** The full scouting report: find the opponent's matches this season, import them, read the report. */
+  scoutPlan: (teamId: number, fixtureTime: number | null) => invoke<ScoutPlan>("scout_plan", { teamId, fixtureTime }),
+  scoutStart: (teamId: number) => invoke<void>("scout_start", { teamId }),
+  scoutCancel: () => invoke<void>("scout_cancel"),
+  getScoutReport: (teamId: number) => invoke<ScoutReport | null>("get_scout_report", { teamId }),
+  getScoutHead: (teamId: number) => invoke<ScoutHead | null>("get_scout_head", { teamId }),
+  onScout: async (h: {
+    onPlan: (s: ScoutPlanStep) => void;
+    onProgress: (s: ScoutRunStep) => void;
+    onDone: (s: ScoutRunSummary) => void;
+    onError: (e: { teamId: number; error: CmdError }) => void;
+  }): Promise<UnlistenFn> => {
+    const offs = await Promise.all([
+      listen<ScoutPlanStep>("scout://plan", (e) => h.onPlan(e.payload)),
+      listen<ScoutRunStep>("scout://progress", (e) => h.onProgress(e.payload)),
+      listen<ScoutRunSummary>("scout://done", (e) => h.onDone(e.payload)),
+      listen<{ teamId: number; error: CmdError }>("scout://error", (e) => h.onError(e.payload)),
     ]);
     return () => offs.forEach((off) => off());
   },
