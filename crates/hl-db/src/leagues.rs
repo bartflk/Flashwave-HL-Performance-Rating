@@ -240,6 +240,28 @@ impl Db {
             .await?)
     }
 
+    /// Players ETF2L files under a team that did not play the match (Seasons
+    /// 20 and 21's pages give each player their team when the API was
+    /// asked, years later): the side their other matches against or for
+    /// these two teams show, or none -- not shown with a team that was not
+    /// there. Returns the rows changed.
+    pub async fn fix_offside_players(&self) -> Result<u64> {
+        Ok(sqlx::query(
+            "UPDATE etf2l_season_player AS p SET team_id = (
+               SELECT CASE WHEN COUNT(DISTINCT o.team_id) = 1 THEN MAX(o.team_id) END
+               FROM etf2l_season_player o
+               JOIN etf2l_season_match om ON om.match_id = o.match_id
+               JOIN etf2l_season_match m ON m.match_id = p.match_id
+               WHERE o.account_id = p.account_id AND o.match_id != p.match_id
+                 AND o.team_id IN (m.clan1_id, m.clan2_id) AND o.team_id IN (om.clan1_id, om.clan2_id))
+             WHERE p.team_id IS NOT NULL
+               AND EXISTS (SELECT 1 FROM etf2l_season_match m WHERE m.match_id = p.match_id AND p.team_id NOT IN (m.clan1_id, m.clan2_id))",
+        )
+        .execute(self.pool())
+        .await?
+        .rows_affected())
+    }
+
     /// Matches stored with a time of 0 by an older version: no time.
     pub async fn clear_zero_match_times(&self) -> Result<u64> {
         Ok(sqlx::query("UPDATE etf2l_season_match SET time = NULL WHERE time <= 0").execute(self.pool()).await?.rows_affected())
