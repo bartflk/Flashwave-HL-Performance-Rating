@@ -21,12 +21,74 @@ The hashes are at the bottom. Updating keeps everything.
 
 ---
 
-**6v6 catches up with Highlander.** Every panel a Highlander player has, a
-6v6 player now has too: Fights & aim, Lives on a map, In depth by season and
-by map with your rank in each season, official pages, a 6v6 Career, a
-Tournaments tab, Impact on the scoreboard and role matchups drawn like the
-class matchups. Highlander's own data no longer shows on 6v6 pages. This
-release also carries 0.14.1's fixes, which never went out on their own.
+**The biggest release yet.** Your **2026 Wrapped**, a **round replay** of
+any match with an STV, a **full scouting report** on your next opponent,
+records, achievements, rivals, goals and share cards, and 6v6 with every
+panel Highlander has. The league history is cleaned up, and callouts are
+drawn on 23 maps. This release also carries 0.14.1's fixes.
+
+## Round replay
+
+- **Match page › Replay**, from the match's STV: every player on the map with
+  health, über and respawn timers, buildings with their level, projectiles in
+  flight, kill feed, capture states and KOTH clocks, and Tab for the
+  scoreboard at that moment.
+- **A free camera** to drag and zoom (or Action, Whole map, or Follow a
+  player), a minimap, and a speed slider from 0.1× to 4×.
+- **Layers**: heal beams, view direction, **Sniper sightlines** with a line
+  down the middle and the **scope charge** filling, faint trails, callouts.
+- **Review mode**: lanes for point owner, players alive, übers and kills, and
+  arrows, circles and notes drawn on the map, kept on your PC.
+- **Maps from your own TF2 files**: a map with no overview gets one drawn from
+  its `.bsp` in your TF2 folder, with its control points, spawn rooms and
+  payload track.
+
+## Wrapped, records and fun
+
+- **2026 Wrapped**: 14 cards on your year (class, maps, best match, month by
+  month, rivals, duo, numbers), each one shareable as an image. A banner on
+  Matches opens it in December and January.
+- **Share cards**: a match, a season, records, rivals and more as an image to
+  copy or save.
+- **Records** with a "new best" card after a sync, **achievements** bronze to
+  gold, **streaks** and **goals** (rating, DPM, K/D or kills per 30 minutes,
+  with a line toward the target).
+- **Rivals**: your nemesis, favourite victim and everyone you have six or
+  more kills with.
+- **Highlights** on each match page: multi-kills, Medic drops, outnumbered
+  kills, round winners, each with a command to record it in TF2.
+- **Compare two players**, a **map pool report** for picks and bans, and
+  **what would raise your rating most** on the Rating tab.
+- **Team of the week** per division, on the ETF2L and 6v6 homes.
+- **Export** every match to CSV or JSON, and a **colour-blind palette**.
+
+## Scouting
+
+- **Your next match › Scouting report**: both lineups with ratings, their maps
+  beside yours, form, head to head and a win chance.
+- **Full scouting report**: their scrims and officials since their latest
+  season, their demos read, where their Sniper holds, their Spy's routes,
+  rollouts, and every match with its replay. From Your next match or any
+  team page.
+
+## Callouts
+
+- **23 maps** with callouts from callouts.tf, 17 of them new: Steel,
+  Badlands, Badwater, Bagel, Borneo, Cascade, Clearcut, Granary, Gullywash,
+  Metalworks, Process, Reckoner, Snakewater, Sultry, Sunshine, Villa and
+  Warmtic. They are drafts until players of each map check them in game.
+
+## League data
+
+- **Five 6v6 seasons** ETF2L named without a number (Autumn 2022 to AFS 2025)
+  are read now; they arrive with the next sync.
+- **Cleaner league history**: each season goes by one name, cup stages are
+  read again, a match time of 0 is no longer taken as a time, and in Seasons
+  20 and 21 players are no longer filed under a team that did not play.
+  Corrected in the data you already have at the first start.
+- **The Nations' Cup** stays in the league sample.
+- Seasons 5 to 11, and many more logs for Seasons 19 to 21, are read
+  correctly now and come with a rebuilt league history in a later update.
 
 ## 6v6
 
@@ -54,8 +116,13 @@ release also carries 0.14.1's fixes, which never went out on their own.
 - **Your rating card on your own profile**: the rating on the league scale,
   the Kills and damage / Staying alive / Playing for the team bars and your
   rank each season, in the profile's Rating tab.
+- **Faster pages**: what was read once stays cached across restarts and is
+  only read again when new data comes in.
+- **Map pool**: official maps by default, combined logs left out, versions
+  matched.
 
 ## Fixes
+
 
 - **Combined logs show the right result.** logs.tf counts a combined log's
   rounds by shirt colour, so when teams swapped colours between maps the
@@ -68,6 +135,7 @@ release also carries 0.14.1's fixes, which never went out on their own.
   "sixes"; your own role picker cut off your name.
 - "PUG PUG" (and "SCRIM SCRIM") in the match header, and an error on the
   match page when a callout was drawn as two shapes.
+- Team of the week opened on AFA 2025 instead of the newest season.
 
 - **Seasons 12 to 23**: player stats, rankings and season awards back, for
   new installs and updated ones alike. The league download now fetches
@@ -95,25 +163,18 @@ release also carries 0.14.1's fixes, which never went out on their own.
 
 ## Coming next
 
-0.16.0 is mostly built: Wrapped for your year, a round replay with the map,
-every player, shots and buildings, and a full scouting report on your next
-opponent. After that, on the list:
-
-- **Scouting on its own tab**: scout any team right away, not only your next
-  opponent.
+- **Scouting on its own tab**: scout any team right away.
 - **Rounds side by side**: two rounds of one map overlaid, your rollout
   against theirs, or this week against last.
-- **Match preview**: a win chance before an official, from both teams'
-  ratings and map history, checked against the result afterwards.
+- **Match preview** for every official, checked against the result after.
 - **Practice planner**: the map and phase your losses point at.
-- **Goals**: pick a number to work on and follow it week by week.
-- **Callouts for every map** callouts.tf has drawn.
 
 ## Thanks
 
 ivg for the 6v6 matchups, Depruu for healing per minute alive and the 6v6
-games that did not sync, everyone who reported the missing stats, and
-Icewind for drops.tf, where the older seasons' logs came from again.
+games that did not sync, Clark for the older seasons, everyone who reported
+the missing stats, Java59 and Emiel for callouts.tf, and Icewind for drops.tf,
+demos.tf and vbsp.
 
 **SHA-256**
 

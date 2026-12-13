@@ -31,6 +31,12 @@ It runs on your PC. No account, no server, nothing uploaded.
 - **Aim from your own demos**: where your crosshair was when each kill landed,
   flick size, range, how each death came, and your routes on a map. Optional:
   every rating works from logs alone.
+- **Round replay** of any match with an STV: every player, shot and building
+  on the map, with a free camera, Sniper sightlines and review drawings.
+- **Scouting reports** on your next opponent: their lineup, maps, Sniper
+  holds, Spy routes and rollouts, from their scrims and officials.
+- **Wrapped, records and rivals**: your year in cards, personal records,
+  achievements, goals, nemesis, highlights, and share cards for all of it.
 - **ETF2L and RGL**: seasons, standings, brackets, teams, player careers,
   medals, bans, news and recruitment. ETF2L's Highlander league history comes
   with the app, so player lookups work from the first start.
