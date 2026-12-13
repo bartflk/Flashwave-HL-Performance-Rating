@@ -179,7 +179,8 @@ demos.tf and vbsp.
 **SHA-256**
 
 ```
-(filled in at release)
+4e9f8a79d5ab7cb83df17c17b7706e83ce386b33b704f4188a446ea853616ee5  Flashwave.tf_0.15.0_x64-setup.exe
+9a475ae5473ce142fe7a8604c2840a932529b81109111a388c7e76a440c6b018  Flashwave.tf_0.15.0_x64_en-US.msi
 ```
 
 The Linux files are built on GitHub; their hashes are on the release page
