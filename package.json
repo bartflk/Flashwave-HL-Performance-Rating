@@ -8,6 +8,7 @@
     "build": "node scripts/sweep.mjs && node scripts/tidy.mjs --report && tauri build",
     "sweep": "node scripts/sweep.mjs",
     "tidy": "node scripts/tidy.mjs",
+    "build:local": "node scripts/sweep.mjs && tauri build --config src-tauri/tauri.local.conf.json",
     "release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1",
     "checksums": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/checksums.ps1",
     "ui": "npm --prefix ui run dev",
