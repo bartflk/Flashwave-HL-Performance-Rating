@@ -360,6 +360,24 @@ pub async fn fetch_seasons(
     Ok(out)
 }
 
+/// ETF2L's 6v6 seasons with no number in their name: `(as written, season,
+/// season name)`. Between Season 42 (summer 2022) and Season 47 (Spring
+/// 2024) the four were named by the time of year, as Highlander's 28-31 were;
+/// the spellings are ETF2L's own ("Autumn ʹ22", "Autumn 22"). Spring 2024's
+/// qualifiers left its number out too. "AFS 2025" came between Season 49
+/// (Winter 2025) and Season 50 (Autumn 2025), kept as [`OFF_SEASON`] + 49.
+const SIXES_UNNUMBERED: [(&str, i64, &str); 9] = [
+    ("Autumn 2022", 43, "Autumn 2022"),
+    ("Autumn \u{2b9}22", 43, "Autumn 2022"),
+    ("Autumn 22", 43, "Autumn 2022"),
+    ("Winter Showdown 2023", 44, "Winter Showdown 2023"),
+    ("Summer 2023", 45, "Summer 2023"),
+    ("Autumn 2023", 46, "Autumn 2023"),
+    ("Spring 2024", 47, "Spring 2024"),
+    ("AFS 2025", OFF_SEASON + 49, "AFS 2025"),
+    ("AFS 25", OFF_SEASON + 49, "AFS 2025"),
+];
+
 /// A 6v6 season's competition name (the 6v6 plan, P2):
 /// - `"6v6 Season 53 (Autumn 2026)"` and `"...: Round Robin"` -> the
 ///   regular season (since Season 53 one Swiss and one round-robin
@@ -370,13 +388,27 @@ pub async fn fetch_seasons(
 ///
 /// `(season, season name, division, stage)`, as [`parse_name`] gives.
 pub fn parse_sixes_name(name: &str) -> Option<(i64, String, String, String)> {
-    let rest = name.strip_prefix("6v6 Season ")?;
-    let digits = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
-    let season: i64 = rest[..digits].parse().ok()?;
-    let rest = rest[digits..].trim_start();
-    let (season_name, rest) = match rest.strip_prefix('(').and_then(|r| r.split_once(')')) {
-        Some((inside, after)) => (inside.trim().to_string(), after),
-        None => (format!("Season {season}"), rest),
+    let (season, season_name, rest) = if let Some(rest) = name.strip_prefix("6v6 Season ") {
+        let digits = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
+        let season: i64 = rest[..digits].parse().ok()?;
+        let rest = rest[digits..].trim_start();
+        match rest.strip_prefix('(').and_then(|r| r.split_once(')')) {
+            Some((inside, after)) => (season, inside.trim().to_string(), after),
+            None => (season, format!("Season {season}"), rest),
+        }
+    } else {
+        // The seasons ETF2L named by the time of year alone (Flashy's data
+        // audit, 13 Dec 2026: five whole seasons were never read).
+        let rest = name.strip_prefix("6v6 ")?;
+        let (written, season, label) = SIXES_UNNUMBERED.iter().find(|(written, ..)| rest.starts_with(written))?;
+        let rest = rest[written.len()..].trim_start();
+        // "Autumn ʹ22 Season: ..." and "AFS 2025 (Summer 2025): ...".
+        let rest = rest.strip_prefix("Season").unwrap_or(rest).trim_start();
+        let rest = match rest.strip_prefix('(').and_then(|r| r.split_once(')')) {
+            Some((_, after)) => after,
+            None => rest,
+        };
+        (*season, label.to_string(), rest)
     };
     let tail = rest.trim_start_matches(|c: char| c == ':' || c.is_whitespace()).trim();
     let lower = tail.to_ascii_lowercase();
@@ -397,6 +429,8 @@ pub fn parse_sixes_name(name: &str) -> Option<(i64, String, String, String)> {
         (cut(&["playoffs", "playoff"]), "Playoffs")
     } else if lower.contains("qualif") {
         (cut(&["qualifiers", "qualifier"]), "Qualifiers")
+    } else if lower.contains("signup") {
+        (String::new(), "Signups")
     } else {
         (tail.to_string(), "regular")
     };
@@ -431,8 +465,11 @@ pub async fn fetch_sixes(db: &Db, sources: &Sources, seasons_back: i64, details:
             match c.get("category").and_then(Value::as_str).unwrap_or("") {
                 "6v6 Season" => {
                     let Some((season, ..)) = parse_sixes_name(name) else { continue };
-                    let top = *newest.get_or_insert(season);
-                    if season >= top - seasons_back {
+                    // An off-season (AFS 2025, 149) stands beside the season
+                    // it followed, and never sets the window.
+                    let at = season % OFF_SEASON;
+                    let top = if season < OFF_SEASON { *newest.get_or_insert(season) } else { newest.unwrap_or(at) };
+                    if at >= top - seasons_back {
                         wanted = true;
                         found.push((id, name.to_string(), archived, None));
                     } else {
@@ -1057,6 +1094,24 @@ mod tests {
         assert_eq!(parse_sixes_name("6v6 Season 52 (Summer 2026): Fresh 3rd Place"), Some((52, "Summer 2026".into(), "Fresh".into(), "3rd Place".into())));
         assert_eq!(parse_sixes_name("6v6 Season 40: Division 2"), Some((40, "Season 40".into(), "Division 2".into(), "regular".into())));
         assert_eq!(parse_sixes_name("Highlander Season 36 (Autumn 2026): High"), None);
+        // The seasons named by the time of year, spelled as ETF2L spells them.
+        let p = parse_sixes_name;
+        let t = |s: i64, n: &str, d: &str, st: &str| Some((s, n.to_string(), d.to_string(), st.to_string()));
+        assert_eq!(p("6v6 Autumn 2022"), t(43, "Autumn 2022", "", "regular"));
+        assert_eq!(p("6v6 Autumn \u{2b9}22 Season: Premiership Qualifiers"), t(43, "Autumn 2022", "Premiership", "Qualifiers"));
+        assert_eq!(p("6v6 Autumn 2022: Division 2 Playoffs"), t(43, "Autumn 2022", "Division 2", "Playoffs"));
+        assert_eq!(p("6v6 Autumn 22: Mid Playoffs"), t(43, "Autumn 2022", "Mid", "Playoffs"));
+        assert_eq!(p("6v6 Winter Showdown 2023: Top Tiers"), t(44, "Winter Showdown 2023", "Top Tiers", "regular"));
+        assert_eq!(p("6v6 Winter Showdown 2023 Premiership Qualifiers"), t(44, "Winter Showdown 2023", "Premiership", "Qualifiers"));
+        assert_eq!(p("6v6 Summer 2023 Signups"), t(45, "Summer 2023", "", "Signups"));
+        assert_eq!(p("6v6 Summer 2023: Low & Open"), t(45, "Summer 2023", "Low & Open", "regular"));
+        assert_eq!(p("6v6 Summer 2023 Last chance Premiership Qualifiers"), t(45, "Summer 2023", "Last chance Premiership", "Qualifiers"));
+        assert_eq!(p("6v6 Autumn 2023: Division 2"), t(46, "Autumn 2023", "Division 2", "regular"));
+        assert_eq!(p("6v6 Spring 2024: Premiership Qualifiers"), t(47, "Spring 2024", "Premiership", "Qualifiers"));
+        assert_eq!(p("6v6 AFS 2025 (Summer 2025)"), t(OFF_SEASON + 49, "AFS 2025", "", "regular"));
+        assert_eq!(p("6v6 AFS 2025 (Summer 2025): Fresh Playoffs"), t(OFF_SEASON + 49, "AFS 2025", "Fresh", "Playoffs"));
+        // A cup is not a season.
+        assert_eq!(p("6v6 Nations Cup #9 Playoffs"), None);
         assert_eq!(division_and_stage("6v6 Season 52 (Summer 2026): Low Playoffs"), Some(("Low".into(), "Playoffs".into())));
         assert_eq!(parse_name("Highlander Season 36 (Autumn 2026): High"), Some((36, "Autumn 2026".into(), "High".into(), "regular".into())));
         assert_eq!(parse_name("Highlander Season 36 (Autumn 2026): Open Playoffs"), Some((36, "Autumn 2026".into(), "Open".into(), "Playoffs".into())));
