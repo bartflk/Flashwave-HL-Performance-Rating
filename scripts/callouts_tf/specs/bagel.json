@@ -1,0 +1,127 @@
+{
+ "map": "bagel",
+ "overview": "overviews/bagel.png",
+ "M": [
+  [
+   0.5683610553300908,
+   0.001991282143194013,
+   -52.25048494893159
+  ],
+  [
+   -0.000416266231081728,
+   0.5690518091401221,
+   407.203600279311
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   345,
+   483
+  ],
+  [
+   "Base",
+   600,
+   488
+  ],
+  [
+   "Left",
+   780,
+   320
+  ],
+  [
+   "Lobby",
+   918,
+   462
+  ],
+  [
+   "Middle",
+   760,
+   570
+  ],
+  [
+   "Cargo",
+   780,
+   635
+  ],
+  [
+   "Launchpad",
+   902,
+   585
+  ],
+  [
+   "Right",
+   760,
+   750
+  ],
+  [
+   "Main",
+   1022,
+   580
+  ],
+  [
+   "Concrete",
+   1148,
+   400
+  ],
+  [
+   "Valley",
+   1133,
+   645
+  ],
+  [
+   "Seagull",
+   1200,
+   660
+  ],
+  [
+   "Roof",
+   1248,
+   615
+  ],
+  [
+   "Wood",
+   1148,
+   838
+  ],
+  [
+   "House left",
+   1340,
+   330
+  ],
+  [
+   "House right",
+   1370,
+   790
+  ],
+  [
+   "Point",
+   1360,
+   550
+  ]
+ ],
+ "source": "Callouts by Java59 (koth_bagel_rc3 v5.0, callouts.tf), placed on the more.tf overview; RED's half traced, BLU's turned from it; zones grown from each name. Not yet checked in game.",
+ "placement": [
+  -4610,
+  4608,
+  9216
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   721.8157554787487,
+   719.615973232107
+  ],
+  "first": "RED",
+  "second": "BLU",
+  "first_at": [
+   144.79586841511247,
+   681.9120122442669
+  ],
+  "shared": [
+   "House left",
+   "House right",
+   "Point"
+  ]
+ }
+}

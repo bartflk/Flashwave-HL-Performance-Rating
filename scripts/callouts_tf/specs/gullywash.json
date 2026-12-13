@@ -1,0 +1,230 @@
+{
+ "map": "gullywash",
+ "overview": "overviews/gullywash.png",
+ "placement": [
+  -4762.6,
+  4761,
+  9523.2
+ ],
+ "pairs": [
+  [
+   1462,
+   800,
+   720,
+   722
+  ],
+  [
+   1180,
+   370,
+   566,
+   470
+  ],
+  [
+   1400,
+   250,
+   688,
+   405
+  ],
+  [
+   475,
+   585,
+   110,
+   600
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   300,
+   590
+  ],
+  [
+   "Left spawn exit",
+   405,
+   505
+  ],
+  [
+   "Right spawn exit",
+   407,
+   670
+  ],
+  [
+   "Last point",
+   475,
+   590
+  ],
+  [
+   "Last",
+   600,
+   600
+  ],
+  [
+   "Left",
+   628,
+   440
+  ],
+  [
+   "Right",
+   557,
+   688
+  ],
+  [
+   "Cubby",
+   560,
+   722
+  ],
+  [
+   "Balcony",
+   773,
+   680
+  ],
+  [
+   "Upper lobby",
+   925,
+   617
+  ],
+  [
+   "Lobby",
+   945,
+   497
+  ],
+  [
+   "Shutter",
+   847,
+   540
+  ],
+  [
+   "Stairs",
+   970,
+   700
+  ],
+  [
+   "River",
+   1010,
+   768
+  ],
+  [
+   "Pipes",
+   710,
+   585
+  ],
+  [
+   "Second",
+   1127,
+   470
+  ],
+  [
+   "Propane",
+   1103,
+   257
+  ],
+  [
+   "Above point",
+   1188,
+   288
+  ],
+  [
+   "Second point",
+   1180,
+   385
+  ],
+  [
+   "Far back",
+   1176,
+   157
+  ],
+  [
+   "Rocks",
+   1357,
+   195
+  ],
+  [
+   "Mound",
+   1215,
+   530
+  ],
+  [
+   "Batts",
+   1140,
+   600
+  ],
+  [
+   "Balcony (second)",
+   1232,
+   575
+  ],
+  [
+   "Elbow",
+   1313,
+   565
+  ],
+  [
+   "Choke",
+   1438,
+   495
+  ],
+  [
+   "Small pack",
+   1587,
+   560
+  ],
+  [
+   "Banana",
+   1660,
+   650
+  ],
+  [
+   "Crates",
+   1457,
+   628
+  ],
+  [
+   "Mid",
+   1520,
+   700
+  ],
+  [
+   "Mid point",
+   1462,
+   800
+  ],
+  [
+   "Ground",
+   1285,
+   790
+  ],
+  [
+   "Big door",
+   1112,
+   848
+  ],
+  [
+   "Forward spawn",
+   1003,
+   335
+  ],
+  [
+   "Ramp",
+   1268,
+   940
+  ]
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   720,
+   722
+  ],
+  "first": "RED",
+  "second": "BLU",
+  "shared": [
+   "Mid",
+   "Mid point"
+  ],
+  "first_at": [
+   110,
+   600
+  ]
+ },
+ "source": "Callouts by Java59 (cp_gullywash_f3 v4.0, callouts.tf), placed on the more.tf overview; RED's half traced, BLU's turned from it; zones grown from each name. Not yet checked in game."
+}

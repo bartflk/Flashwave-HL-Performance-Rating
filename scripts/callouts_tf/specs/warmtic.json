@@ -1,0 +1,150 @@
+{
+ "map": "warmtic",
+ "overview": "overviews/warmtic.png",
+ "placement": [
+  -1337.0,
+  4547.0,
+  3436.0
+ ],
+ "M": [
+  [
+   0.0003304927715161256,
+   -0.48834828982959483,
+   476.0766989223768
+  ],
+  [
+   0.49189019027313186,
+   2.6588128481386958e-05,
+   -57.203150704501354
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   310,
+   565
+  ],
+  [
+   "Base",
+   535,
+   622
+  ],
+  [
+   "Left",
+   770,
+   315
+  ],
+  [
+   "Mid (base)",
+   777,
+   618
+  ],
+  [
+   "Right",
+   770,
+   797
+  ],
+  [
+   "Backyard",
+   935,
+   650
+  ],
+  [
+   "Battlements",
+   1155,
+   340
+  ],
+  [
+   "Stairs",
+   1035,
+   218
+  ],
+  [
+   "Main",
+   1238,
+   457
+  ],
+  [
+   "Window",
+   1165,
+   551
+  ],
+  [
+   "House",
+   1143,
+   617
+  ],
+  [
+   "Truck",
+   1030,
+   773
+  ],
+  [
+   "Roof",
+   1245,
+   745
+  ],
+  [
+   "Flank",
+   1130,
+   868
+  ],
+  [
+   "Mid",
+   1297,
+   635
+  ],
+  [
+   "Upper",
+   1350,
+   310
+  ],
+  [
+   "Dropdown",
+   1350,
+   380
+  ],
+  [
+   "Containers",
+   1435,
+   480
+  ],
+  [
+   "Ramp",
+   1425,
+   620
+  ],
+  [
+   "Catwalk",
+   1410,
+   790
+  ],
+  [
+   "Banana",
+   1478,
+   845
+  ],
+  [
+   "Point",
+   1540,
+   550
+  ]
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   210,
+   688
+  ],
+  "first": "BLU",
+  "second": "RED",
+  "first_at": [
+   200,
+   75
+  ],
+  "shared": [
+   "Point"
+  ]
+ },
+ "source": "Callouts by Java59 (koth_warmtic_rc4 v3.3, callouts.tf), placed on the demos.tf overview; one half traced, the other turned from it; zones grown from each name. Not yet checked in game."
+}

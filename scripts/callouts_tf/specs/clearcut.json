@@ -1,0 +1,150 @@
+{
+ "map": "clearcut",
+ "overview": "overviews/clearcut.png",
+ "M": [
+  [
+   0.8445887766650549,
+   -5.996200005441686e-05,
+   -65.73196714635418
+  ],
+  [
+   4.127491336978591e-05,
+   0.8434388517050008,
+   -45.53879938381661
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   225,
+   530
+  ],
+  [
+   "Base",
+   565,
+   525
+  ],
+  [
+   "Left",
+   765,
+   238
+  ],
+  [
+   "Main",
+   740,
+   345
+  ],
+  [
+   "Rollout",
+   790,
+   692
+  ],
+  [
+   "Backyard",
+   955,
+   420
+  ],
+  [
+   "Batts",
+   1115,
+   230
+  ],
+  [
+   "Window",
+   1190,
+   195
+  ],
+  [
+   "House",
+   1130,
+   530
+  ],
+  [
+   "Hut",
+   1215,
+   415
+  ],
+  [
+   "Rock",
+   1208,
+   668
+  ],
+  [
+   "Choke",
+   1120,
+   722
+  ],
+  [
+   "Porch",
+   1080,
+   795
+  ],
+  [
+   "Wood",
+   1340,
+   803
+  ],
+  [
+   "Shed",
+   1447,
+   800
+  ],
+  [
+   "Roof",
+   1445,
+   628
+  ],
+  [
+   "Valley",
+   1335,
+   460
+  ],
+  [
+   "Crate",
+   1450,
+   476
+  ],
+  [
+   "Tower",
+   1425,
+   320
+  ],
+  [
+   "Trench",
+   1530,
+   280
+  ],
+  [
+   "Ramp",
+   1405,
+   170
+  ],
+  [
+   "Point",
+   1550,
+   500
+  ]
+ ],
+ "source": "Callouts by Java59 (koth_clearcut v4.0, callouts.tf), placed on the demos.tf overview; RED's half traced (by the spawn's colour), BLU's turned from it; zones grown from each name. Not yet checked in game.",
+ "placement": [
+  -4432,
+  1255,
+  8870
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   1243.3506556844536,
+   376.24460258440695
+  ],
+  "first": "RED",
+  "second": "BLU",
+  "first_at": [
+   124.26872774325435,
+   401.493078875342
+  ],
+  "shared": [
+   "Point"
+  ]
+ }
+}

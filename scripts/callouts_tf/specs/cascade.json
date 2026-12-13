@@ -1,0 +1,160 @@
+{
+ "map": "cascade",
+ "overview": "overviews/cascade.png",
+ "placement": [
+  -4228.5,
+  4226.0,
+  8448.0
+ ],
+ "M": [
+  [
+   -0.00012518134334358564,
+   -0.560822900142352,
+   990.4744523241072
+  ],
+  [
+   0.5611347422077916,
+   -0.00025835534382277997,
+   -116.50067172996916
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   290,
+   500
+  ],
+  [
+   "Base",
+   595,
+   450
+  ],
+  [
+   "Left",
+   740,
+   190
+  ],
+  [
+   "Garage",
+   775,
+   425
+  ],
+  [
+   "Right",
+   790,
+   733
+  ],
+  [
+   "Backyard",
+   920,
+   440
+  ],
+  [
+   "Backyard (lower)",
+   497,
+   690
+  ],
+  [
+   "Zippy",
+   1150,
+   68
+  ],
+  [
+   "Logs",
+   1200,
+   250
+  ],
+  [
+   "Catwalk",
+   1272,
+   160
+  ],
+  [
+   "Upper lobby",
+   1090,
+   450
+  ],
+  [
+   "Lower lobby (mid)",
+   1048,
+   480
+  ],
+  [
+   "Battlements",
+   1165,
+   455
+  ],
+  [
+   "Valley",
+   1305,
+   460
+  ],
+  [
+   "Mine",
+   1425,
+   155
+  ],
+  [
+   "Left rocks",
+   1488,
+   350
+  ],
+  [
+   "Right rocks",
+   1490,
+   620
+  ],
+  [
+   "Ramp",
+   1645,
+   395
+  ],
+  [
+   "Ramp (valley)",
+   1330,
+   568
+  ],
+  [
+   "Cover",
+   1385,
+   575
+  ],
+  [
+   "Terrace",
+   1257,
+   660
+  ],
+  [
+   "Oil",
+   1080,
+   697
+  ],
+  [
+   "Main",
+   1150,
+   815
+  ],
+  [
+   "Point",
+   1490,
+   480
+  ]
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   720,
+   735
+  ],
+  "first": "RED",
+  "second": "BLU",
+  "first_at": [
+   730,
+   60
+  ],
+  "shared": [
+   "Point"
+  ]
+ },
+ "source": "Callouts by Java59 (koth_cascade_rc2 v4.0, callouts.tf), placed on the more.tf overview; RED's half traced, BLU's turned from it; zones grown from each name. Not yet checked in game."
+}

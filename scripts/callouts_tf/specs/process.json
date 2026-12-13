@@ -1,0 +1,216 @@
+{
+ "map": "process",
+ "overview": "overviews/process.png",
+ "M": [
+  [
+   0.6140696387622482,
+   -0.0004946396591140444,
+   -145.2995699961898
+  ],
+  [
+   0.0002441423181971359,
+   0.6149463437822389,
+   510.81575656788306
+  ]
+ ],
+ "labels": [
+  [
+   "Spawn",
+   365,
+   630
+  ],
+  [
+   "Left heaven",
+   462,
+   460
+  ],
+  [
+   "Right heaven",
+   462,
+   790
+  ],
+  [
+   "Upper last",
+   487,
+   640
+  ],
+  [
+   "Last point",
+   600,
+   630
+  ],
+  [
+   "Last",
+   680,
+   690
+  ],
+  [
+   "Left",
+   655,
+   442
+  ],
+  [
+   "Right",
+   637,
+   825
+  ],
+  [
+   "Lobby",
+   860,
+   568
+  ],
+  [
+   "Lower lobby",
+   915,
+   630
+  ],
+  [
+   "Upper lobby",
+   880,
+   682
+  ],
+  [
+   "Batts",
+   848,
+   760
+  ],
+  [
+   "Two",
+   780,
+   845
+  ],
+  [
+   "Shutters",
+   657,
+   900
+  ],
+  [
+   "Second",
+   915,
+   888
+  ],
+  [
+   "Second point",
+   1028,
+   838
+  ],
+  [
+   "Windows",
+   1028,
+   945
+  ],
+  [
+   "Lower",
+   960,
+   775
+  ],
+  [
+   "Lower IT",
+   1088,
+   775
+  ],
+  [
+   "Forward spawn",
+   897,
+   1010
+  ],
+  [
+   "Grass",
+   1207,
+   773
+  ],
+  [
+   "Sewers",
+   1392,
+   768
+  ],
+  [
+   "Backdoors",
+   1390,
+   885
+  ],
+  [
+   "Choke",
+   1242,
+   645
+  ],
+  [
+   "IT",
+   1080,
+   470
+  ],
+  [
+   "Upper IT",
+   1027,
+   666
+  ],
+  [
+   "Pack",
+   1258,
+   338
+  ],
+  [
+   "Trench",
+   1290,
+   190
+  ],
+  [
+   "Crate",
+   1315,
+   265
+  ],
+  [
+   "Roof",
+   1393,
+   250
+  ],
+  [
+   "Rock",
+   1300,
+   495
+  ],
+  [
+   "Shade",
+   1215,
+   140
+  ],
+  [
+   "Seagull",
+   1192,
+   220
+  ],
+  [
+   "Mid",
+   1320,
+   438
+  ],
+  [
+   "Mid point",
+   1385,
+   338
+  ]
+ ],
+ "source": "Callouts by Java59 (cp_process v5.0, callouts.tf), placed on the more.tf overview; BLU's half traced, RED's turned from it; zones grown from each name. Not yet checked in game.",
+ "placement": [
+  -5122.0,
+  5120,
+  10240
+ ],
+ "mirror": {
+  "axis": "rot",
+  "about": [
+   705.0196914847434,
+   719.0057578769829
+  ],
+  "first": "BLU",
+  "second": "RED",
+  "first_at": [
+   222.83059027591725,
+   898.3784385416118
+  ],
+  "shared": [
+   "Mid",
+   "Mid point"
+  ]
+ }
+}
