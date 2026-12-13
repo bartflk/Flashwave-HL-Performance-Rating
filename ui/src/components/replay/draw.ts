@@ -409,6 +409,13 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, s
       ctx.closePath();
       ctx.fillStyle = "rgba(243,224,138,0.10)";
       ctx.fill();
+      // The exact aim: a thin faint line down the middle of the cone.
+      ctx.beginPath();
+      ctx.moveTo(px(d.x), py(d.y));
+      ctx.lineTo(px(d.x) + Math.cos(a) * len, py(d.y) + Math.sin(a) * len);
+      ctx.strokeStyle = "rgba(243,224,138,0.35)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
     }
   }
 
