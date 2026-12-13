@@ -1271,7 +1271,7 @@ pub async fn get_etf2l_bans(app: AppHandle, state: State<'_, AppState>) -> CmdRe
 /// the UI drops its copy of `what` (a query key) and asks again.
 pub const EV_REFRESHED: &str = "data://refreshed";
 
-fn refreshed(app: &AppHandle, what: &str) {
+pub(crate) fn refreshed(app: &AppHandle, what: &str) {
     let _ = app.emit(EV_REFRESHED, what);
 }
 
@@ -2027,7 +2027,7 @@ pub async fn import_log(state: State<'_, AppState>, text: String) -> CmdResult<h
     Ok(hl_ingest::import_log(&state.db, &state.sources, &weights, log_id).await?)
 }
 
-fn data_folder(state: &AppState) -> std::path::PathBuf {
+pub(crate) fn data_folder(state: &AppState) -> std::path::PathBuf {
     state.db_path.parent().map(|p| p.to_path_buf()).unwrap_or_default()
 }
 

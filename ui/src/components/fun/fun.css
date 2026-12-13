@@ -368,3 +368,51 @@ button.fn-best:hover .fn-slide-title { color: var(--tone); }
 .fn-canvas-wrap .fn-canvas { display: block; margin: 0 auto; }
 .fn-stagewrap:fullscreen { background: var(--bg); padding: 16px 20px; box-sizing: border-box; justify-content: center; }
 .fn-full { min-width: var(--ctl-h); padding: 0; }
+
+/* The full scouting report (Flashy, 13 Dec 2026). The import takes the
+   whole window: a box in the middle, one bar, one line of what it is on. */
+.fn-scout-import { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--gutter); background: rgba(8, 7, 6, 0.86); backdrop-filter: blur(6px); }
+.fn-scout-import-box { width: min(640px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 28px 32px; border-radius: 16px; border: 1px solid var(--border); background: var(--panel); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+.fn-scout-import-title { margin: 0; font: 700 var(--fs-title)/var(--lh-tight) var(--font-display); letter-spacing: var(--ls-heading); text-transform: uppercase; color: var(--text-hi); }
+.fn-scout-import-found { margin: 0; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--text); font-size: var(--fs-ui); }
+.fn-scout-bar { height: 12px; border-radius: 6px; background: var(--sunken); overflow: hidden; }
+.fn-scout-bar i { display: block; height: 100%; border-radius: 6px; background: var(--accent); transition: width 300ms ease-out; }
+.fn-scout-import-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: var(--fs-small); color: var(--muted); min-height: 1.5em; }
+.fn-scout-pct { font: 700 var(--fs-ui) var(--font-display); font-variant-numeric: tabular-nums; color: var(--text-hi); }
+.fn-scout-import-actions { display: flex; justify-content: flex-end; gap: 10px; min-height: var(--ctl-h); }
+
+.fn-scout-roster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 16px; }
+.fn-scout-roster li { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.fn-scout-roster-name { font-weight: 600; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-scout-tag-theirs { border-color: rgba(232, 106, 98, 0.6); color: var(--red); }
+.fn-scout-tag-ours { border-color: rgba(var(--accent-rgb), 0.6); color: var(--accent-text); }
+.fn-scout-replay { min-height: 0; height: 26px; padding: 0 10px; font-size: var(--fs-small); }
+
+.fn-scout-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.fn-scout-cell { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fn-scout-cell > .fn-sub { margin: 0; }
+.fn-scout-wide { grid-column: 1 / -1; }
+@media (max-width: 1100px) { .fn-scout-map { grid-template-columns: minmax(0, 1fr); } }
+.fn-scout-canvas { width: 100%; aspect-ratio: 1; border-radius: var(--radius); border: 1px solid var(--border); background: var(--sunken); display: block; }
+.fn-scout-roll { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 1100px) { .fn-scout-roll { grid-template-columns: minmax(0, 1fr); } }
+.fn-scout-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.fn-scout-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.fn-scout-list li:not(:has(.fn-scout-n)) { grid-template-columns: minmax(0, 1fr) auto; }
+.fn-scout-n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(90, 176, 232, 0.25); color: var(--text-hi); font: 700 var(--fs-xs) var(--font-display); }
+.fn-scout-what { font-weight: 600; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-scout-legend { margin: 0; display: flex; flex-wrap: wrap; gap: 16px; font-size: var(--fs-small); color: var(--muted); }
+.fn-scout-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.fn-scout-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.fn-scout-classes { display: flex; flex-wrap: wrap; gap: 6px; }
+.fn-scout-classes .class-tab { display: inline-flex; align-items: center; gap: 6px; }
+.fn-scout-reach td:first-child { white-space: nowrap; }
+.fn-scout-reach td:first-child > * { vertical-align: middle; }
+.fn-scout-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 800px) { .fn-scout-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fn-scout-side { display: flex; justify-content: flex-end; margin: -4px 0 14px; }
+.fn-scout-side .km-seg { box-sizing: border-box; height: var(--ctl-h); padding: 3px; align-items: stretch; }
+.fn-scout-side .km-seg > button, .fn-head .km-seg > button .fn-count { display: inline-flex; align-items: center; }
+.fn-head .km-seg > button .fn-count { margin-left: 6px; }
+.fn-scout-cls { display: inline-flex; align-items: center; gap: 6px; }
+.fn-th-help { display: inline-flex; align-items: center; gap: 6px; }

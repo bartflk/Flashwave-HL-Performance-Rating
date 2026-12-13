@@ -31,6 +31,7 @@ import { RestoreBanner } from "./components/RestoreBanner";
 import { BookmarksMenu } from "./components/Bookmarks";
 import { HelpMenu } from "./components/HelpMenu";
 import { ComparePage } from "./components/fun/ComparePage";
+import { ScoutPage } from "./components/fun/ScoutPage";
 import { WrappedBanner, WrappedPage } from "./components/fun/WrappedPage";
 import { dismissWrapped, useWrappedShown } from "./lib/wrappednotice";
 import { presencePage } from "./lib/presence";
@@ -46,7 +47,7 @@ import { SixesPage } from "./components/sixes/SixesPage";
 import { FORMAT_TABS, useFormatsPlayed, useTabFormats, type FormatTab as FormatTabId } from "./lib/gameformat";
 import { FormatTab } from "./components/FormatTab";
 
-type Tab = "matches" | "profile" | "etf2l" | "rgl" | "settings" | "rating" | "wrapped" | "compare";
+type Tab = "matches" | "profile" | "etf2l" | "rgl" | "settings" | "rating" | "wrapped" | "compare" | "scout";
 
 // Settings is not one of these: it is the cog on the far right, where a
 // setting belongs, rather than a fourth thing to read.
@@ -319,6 +320,9 @@ export default function App() {
       {/* Q88 and Q92: full pages, opened from the profile and player pages. */}
       {tab === "wrapped" && openLog === null && (
         <ErrorBoundary what="Wrapped"><WrappedPage name={ownerName} onBack={nav.back} onOpenMatch={setOpenLog} /></ErrorBoundary>
+      )}
+      {tab === "scout" && openLog === null && (
+        <ErrorBoundary what="Scouting report"><ScoutPage onBack={nav.back} onOpenMatch={setOpenLog} /></ErrorBoundary>
       )}
       {tab === "compare" && openLog === null && (
         <ErrorBoundary what="Compare"><ComparePage me={ownAccount} onBack={nav.back} /></ErrorBoundary>

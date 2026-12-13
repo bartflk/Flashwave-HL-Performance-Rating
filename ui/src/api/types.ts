@@ -3742,3 +3742,159 @@ export interface ReplayRound {
   /** [tick, killer slot or -1, victim slot] */
   kills: Array<[number, number, number]>;
 }
+
+// ---- The full scouting report (Flashy, 13 Dec 2026) ----------------------
+
+export interface ScoutLog {
+  logId: number;
+  map: string;
+  playedAt: number;
+  kind: "official" | "scrim";
+  /** How many of their roster played in it. */
+  roster: number;
+  demosTfId: number | null;
+  demoId: number | null;
+  state: "todo" | "done" | "log" | "failed";
+  note: string | null;
+}
+
+export interface ScoutHead {
+  teamId: number;
+  since: number;
+  builtAt: number;
+  roster: number[];
+}
+
+export interface ScoutPlan {
+  teamId: number;
+  since: number;
+  logs: ScoutLog[];
+  toDownload: number;
+}
+
+export type ScoutPlanStep = { step: "logs"; done: number; of: number; found: number } | { step: "demos"; page: number };
+
+export interface ScoutRunStep {
+  teamId: number;
+  done: number;
+  total: number;
+  logId: number | null;
+  map: string | null;
+  kind: string | null;
+  stage: "log" | "download" | "read" | "finished";
+  bytes: number;
+  ofBytes: number | null;
+}
+
+export interface ScoutRunSummary {
+  teamId: number;
+  demos: number;
+  logsOnly: number;
+  failed: number;
+  skipped: number;
+}
+
+export interface ScoutRecord {
+  played: number;
+  won: number;
+  lost: number;
+  officials: number;
+  scrims: number;
+}
+
+export interface ScoutMapCompare {
+  map: string;
+  theirs: ScoutRecord;
+  ours: ScoutRecord;
+}
+
+export interface ScoutMatch {
+  logId: number;
+  map: string;
+  playedAt: number;
+  kind: "official" | "scrim";
+  state: ScoutLog["state"];
+  note: string | null;
+  hasDemo: boolean;
+  /** Their rounds first. */
+  score: [number, number] | null;
+}
+
+export interface ScoutRosterPlayer {
+  accountId: number;
+  name: string;
+  class: string | null;
+  games: number;
+}
+
+export interface ScoutHold {
+  x: number;
+  y: number;
+  seconds: number;
+  share: number;
+  callout: string | null;
+  kills: number;
+  /** 0 either side; 2 while they were RED, 3 while BLU. */
+  side: number;
+}
+
+export interface ScoutPassed {
+  callout: string;
+  share: number;
+}
+
+export interface ScoutSniper {
+  holds: ScoutHold[];
+  /** [killer x, killer y, victim x, victim y, their team] */
+  kills: Array<[number, number, number, number, number]>;
+  deaths: Array<[number, number, number]>;
+  secondsAlive: number;
+  names: string[];
+}
+
+export interface ScoutSpy {
+  routes: Array<{ team: number; points: Array<[number, number]> }>;
+  /** [x, y, their team] */
+  stabs: Array<[number, number, number]>;
+  deaths: Array<[number, number, number]>;
+  passed: ScoutPassed[];
+  lives: number;
+  names: string[];
+}
+
+export interface ScoutRollout {
+  class: string;
+  /** 2 RED, 3 BLU. */
+  team: number;
+  logId: number;
+  round: number;
+  points: Array<[number, number]>;
+  reached: string | null;
+}
+
+export interface ScoutMapDetail {
+  map: string;
+  demos: number;
+  rounds: number;
+  /** Attack and defence: BLU attacks. */
+  sided: boolean;
+  /** Cells anyone stood in, `cell` units each: the map's outline. */
+  footprint: Array<[number, number]>;
+  cell: number;
+  sniper: ScoutSniper;
+  spy: ScoutSpy;
+  rollouts: ScoutRollout[];
+  rolloutSummary: Array<{ class: string; reached: ScoutPassed[] }>;
+}
+
+export interface ScoutReport {
+  teamId: number;
+  teamName: string;
+  format: string;
+  since: number;
+  builtAt: number;
+  roster: ScoutRosterPlayer[];
+  matches: ScoutMatch[];
+  maps: ScoutMapCompare[];
+  detail: ScoutMapDetail[];
+}

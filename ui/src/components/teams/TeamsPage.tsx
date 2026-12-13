@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { type Fixture, type LeagueRecord, type LeagueTableRow, type Podium, type SeasonTile, type StoredFormat, type Stay, type TeamEtf2l, type TeamHonours, type TeamInfo, type TeamTransfers, type TeamView } from "../../api/types";
 import { formatDate, formatMonth, formatStay, rating } from "../../lib/format";
-import { openLeagueMatch, openPlayer } from "../../lib/goto";
+import { openLeagueMatch, openPlayer, openScout } from "../../lib/goto";
 import { openOnKey } from "../../lib/rows";
 import { BookmarkButton } from "../Bookmarks";
 import { locale, t, tx } from "../../lib/i18n";
@@ -457,6 +457,16 @@ function RoleChip({ role }: { role: string | undefined }) {
   return <span className={`ts-role ts-role-${role.toLowerCase()}`}>{label}</span>;
 }
 
+/** The full scouting report on this team: open it, or build it first. */
+function ScoutButton({ teamId }: { teamId: number }) {
+  const head = useQuery({ queryKey: ["scout_head", teamId], queryFn: () => api.getScoutHead(teamId), staleTime: 60_000 });
+  return (
+    <button className="pp-chip pp-chip-link" onClick={() => openScout(teamId, null, !head.data)}>
+      {head.data ? t("Open the scouting report") : t("Build a scouting report")}
+    </button>
+  );
+}
+
 function TeamHeader({ v, honours, info }: { v: TeamView; honours: TeamHonours | undefined; info: TeamInfo | undefined }) {
   const latest = honours?.seasons[0];
   const titles = medalTitles(honours?.medals ?? []);
@@ -472,6 +482,7 @@ function TeamHeader({ v, honours, info }: { v: TeamView; honours: TeamHonours | 
             {info?.tag && <span className="ts-tag">{info.tag}</span>}
             <BookmarkButton b={{ kind: "team", id: v.teamId, label: v.name, sub: latest ? `${seasonShort(latest.season)} · ${latest.division}` : null }} />
             {latest && latest.tier !== null && <DivisionBadge d={{ name: latest.division, tier: latest.tier }} />}
+            {v.format !== "sixes" && <ScoutButton teamId={v.teamId} />}
           </div>
           <dl className="pp-facts">
             {v.country && (

@@ -5,6 +5,7 @@ mod discord;
 mod error;
 mod fun_commands;
 mod mass;
+mod scout;
 mod sync_commands;
 pub mod league;
 mod watch;
@@ -46,6 +47,8 @@ pub struct AppState {
     pub demo_turn: Arc<tokio::sync::Semaphore>,
     /// Stops a running mass import (Q69) after the demo it is on.
     pub mass_cancel: Arc<AtomicBool>,
+    /// Stops the scouting report's import between matches.
+    pub scout_cancel: Arc<AtomicBool>,
     /// Discord rich presence (Q101), connected on first use.
     pub discord: discord::Discord,
     /// Held for the life of the window: the database is this app's alone
@@ -272,6 +275,11 @@ pub fn run() {
             mass::mass_batches,
             mass::mass_keep,
             mass::mass_forget,
+            scout::scout_plan,
+            scout::scout_start,
+            scout::scout_cancel,
+            scout::get_scout_report,
+            scout::get_scout_head,
             sync_commands::lives_maps,
             sync_commands::lives_on_map,
             sync_commands::lives_players,
@@ -599,6 +607,7 @@ Look for its window in the taskbar, or close the other one and start again.".to_
         demo_queue: Arc::new(sync_commands::DemoQueue::default()),
         demo_turn: Arc::new(tokio::sync::Semaphore::new(1)),
         mass_cancel: Arc::default(),
+        scout_cancel: Arc::default(),
         discord: discord::Discord::default(),
     });
     Ok(())

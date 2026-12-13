@@ -136,6 +136,12 @@ import type {
   MassRunStep,
   MassSearchStep,
   MassSummary,
+  ScoutHead,
+  ScoutPlan,
+  ScoutPlanStep,
+  ScoutReport,
+  ScoutRunStep,
+  ScoutRunSummary,
   MapWithLives,
   GappyMatch,
   LifeOnMap,
@@ -568,6 +574,26 @@ const realApi = {
       listen<MassRunStep>("mass://progress", (e) => h.onProgress(e.payload)),
       listen<MassSummary>("mass://done", (e) => h.onDone(e.payload)),
       listen<{ batchId: number; error: CmdError }>("mass://error", (e) => h.onError(e.payload)),
+    ]);
+    return () => offs.forEach((off) => off());
+  },
+  /** The full scouting report: find the opponent's matches this season, import them, read the report. */
+  scoutPlan: (teamId: number, fixtureTime: number | null) => invoke<ScoutPlan>("scout_plan", { teamId, fixtureTime }),
+  scoutStart: (teamId: number) => invoke<void>("scout_start", { teamId }),
+  scoutCancel: () => invoke<void>("scout_cancel"),
+  getScoutReport: (teamId: number) => invoke<ScoutReport | null>("get_scout_report", { teamId }),
+  getScoutHead: (teamId: number) => invoke<ScoutHead | null>("get_scout_head", { teamId }),
+  onScout: async (h: {
+    onPlan: (s: ScoutPlanStep) => void;
+    onProgress: (s: ScoutRunStep) => void;
+    onDone: (s: ScoutRunSummary) => void;
+    onError: (e: { teamId: number; error: CmdError }) => void;
+  }): Promise<UnlistenFn> => {
+    const offs = await Promise.all([
+      listen<ScoutPlanStep>("scout://plan", (e) => h.onPlan(e.payload)),
+      listen<ScoutRunStep>("scout://progress", (e) => h.onProgress(e.payload)),
+      listen<ScoutRunSummary>("scout://done", (e) => h.onDone(e.payload)),
+      listen<{ teamId: number; error: CmdError }>("scout://error", (e) => h.onError(e.payload)),
     ]);
     return () => offs.forEach((off) => off());
   },

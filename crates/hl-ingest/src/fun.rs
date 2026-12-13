@@ -363,6 +363,17 @@ pub async fn replay_round(db: &Db, demo_id: i64, round: usize) -> Result<Option<
     Ok(Some(tokio::task::spawn_blocking(move || frames(&tl, span.from, span.to)).await?))
 }
 
+/// A demo's timeline, decoded (the last one kept): for the scouting report.
+pub(crate) async fn timeline_of(db: &Db, demo_id: i64) -> Result<Option<std::sync::Arc<hl_demos::timeline::Timeline>>> {
+    timeline(db, demo_id).await
+}
+
+/// Every player four times a second over a stretch of ticks: for the
+/// scouting report.
+pub(crate) fn frames_of(tl: &hl_demos::timeline::Timeline, from: u32, to: u32) -> ReplayRound {
+    frames(tl, from, to)
+}
+
 /// The last timeline decoded: scrubbing through rounds asks for one demo
 /// many times, and decoding one takes a moment.
 static LAST: std::sync::Mutex<Option<(i64, std::sync::Arc<hl_demos::timeline::Timeline>)>> = std::sync::Mutex::new(None);

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import type { Fixture, TeamRosterRow, TeamView } from "../../api/types";
 import { mapKey } from "../../lib/fun";
+import { openScout } from "../../lib/goto";
 import { t, tx } from "../../lib/i18n";
 import { roleClass, unitLabel } from "../../lib/gameformat";
 import { cardFileName, ratingTone, type CardSpec } from "../../lib/sharecard";
@@ -53,6 +54,7 @@ export function Scouting({ f, side, sixes, onTeam }: { f: Fixture; side: number;
   const us = f.clan1.id === side ? f.clan1 : f.clan2;
   const theirs = useQuery({ queryKey: ["team", opp.id], queryFn: () => api.getTeam(opp.id), staleTime: 5 * 60_000 });
   const ours = useQuery({ queryKey: ["team", us.id], queryFn: () => api.getTeam(us.id), staleTime: 5 * 60_000 });
+  const head = useQuery({ queryKey: ["scout_head", opp.id], queryFn: () => api.getScoutHead(opp.id), staleTime: 60_000 });
   const chance = useQuery({ queryKey: ["win_chance", us.id, opp.id], queryFn: () => api.getWinChance(us.id, opp.id), staleTime: 30 * 60_000 });
   if (theirs.isPending || ours.isPending) return <Loading>{t("Reading both teams…")}</Loading>;
   const a = lineup(ours.data, sixes);
@@ -86,7 +88,14 @@ export function Scouting({ f, side, sixes, onTeam }: { f: Fixture; side: number;
           {t("Scouting report")}
           <Help>{t("Lineups are each team's most-played player on every class this season, with their rating on it. The win chance is from this season's results: each team's strength from rounds won against whom, turned into a chance by how often the stronger team won every ETF2L official.")}</Help>
         </h2>
-        <ShareButton card={card} name={cardFileName("scouting", opp.name)} />
+        <div className="fn-tools">
+          {head.data ? (
+            <button onClick={() => openScout(opp.id, f.time, false)}>{t("Open the scouting report")}</button>
+          ) : (
+            <button onClick={() => openScout(opp.id, f.time, true)}>{t("Build a scouting report")}</button>
+          )}
+          <ShareButton card={card} name={cardFileName("scouting", opp.name)} />
+        </div>
       </header>
 
       {c ? (

@@ -69,6 +69,8 @@ import type {
   MassRunStep,
   MassSearchStep,
   MassSummary,
+  ScoutPlan,
+  ScoutReport,
   LifeOnMap,
   LivesOnMap as LivesOnMapView,
   MapPlayer,
@@ -1226,6 +1228,13 @@ export const mockApi: Api = {
   massForget: async (batchId: number) => {
     mockBatches = mockBatches.filter((b) => b.batchId !== batchId);
   },
+  // The full scouting report: nothing to scout in the browser.
+  scoutPlan: async (teamId: number) => delay<ScoutPlan>({ teamId, since: Math.floor(Date.now() / 1000) - 40 * 86_400, logs: [], toDownload: 0 }, 200),
+  scoutStart: async () => {},
+  scoutCancel: async () => {},
+  getScoutReport: async () => delay<ScoutReport | null>(null, 100),
+  getScoutHead: async () => delay(null, 50),
+  onScout: async () => () => {},
   onMass: async (h: MassHandlers) => {
     massListeners.push(h);
     return () => {
