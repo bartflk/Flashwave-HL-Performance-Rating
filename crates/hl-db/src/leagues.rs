@@ -384,6 +384,23 @@ impl Db {
         .await?)
     }
 
+    /// Who played for a team in the Highlander seasons `season - around ..=
+    /// season + around`, by ETF2L's match pages: `(account, name)`.
+    pub async fn team_players_around(&self, team_id: i64, season: i64, around: i64) -> Result<Vec<(i64, Option<String>)>> {
+        Ok(sqlx::query_as(
+            "SELECT p.account_id, MAX(p.name) FROM etf2l_season_player p
+             JOIN etf2l_season_match m ON m.match_id = p.match_id
+             JOIN etf2l_competition c ON c.competition_id = m.competition_id
+             WHERE p.team_id = ?1 AND c.format = 'highlander' AND c.season BETWEEN ?2 - ?3 AND ?2 + ?3
+             GROUP BY p.account_id",
+        )
+        .bind(team_id)
+        .bind(season)
+        .bind(around)
+        .fetch_all(self.pool())
+        .await?)
+    }
+
     /// A match's per-map scores and players, replacing what was there.
     pub async fn put_season_match_detail(
         &self,
