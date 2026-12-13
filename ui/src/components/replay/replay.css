@@ -130,8 +130,15 @@
 .rv .rv-rounds button { min-width: 32px; padding: 0 8px; }
 .rv .rv-rounds button.w2:not(.on) { box-shadow: inset 0 -3px 0 #b8433b; }
 .rv .rv-rounds button.w3:not(.on) { box-shadow: inset 0 -3px 0 #3e6a8e; }
-.rv-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rv-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .rv-right svg { display: block; }
+.rv .rv-right select { width: 136px; }
+.rv-speed { display: flex; align-items: center; height: 32px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.rv .rv-speed button { height: 100%; border: 0; border-radius: 0; background: transparent; padding: 0 9px; }
+.rv .rv-speed button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+.rv .rv-speed button:disabled { color: #5d6268; }
+.rv-speed input { width: 64px; margin: 0 4px; accent-color: var(--accent); }
+.rv .rv-speed .rv-speed-v { min-width: 44px; padding: 0 8px; border-left: 1px solid rgba(255, 255, 255, 0.12); font-variant-numeric: tabular-nums; }
 
 /* Review lanes. */
 .rv-lanes { position: relative; display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }

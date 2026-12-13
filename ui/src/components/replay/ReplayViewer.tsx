@@ -30,7 +30,10 @@ import { useMapIcons } from "../analysis/mapIcons";
 import { drawScene, LAYERS_DEFAULT, type Layers, type Mark, type Spot, type View, type Zone } from "./draw";
 import "./replay.css";
 
-const SPEEDS = [0.25, 0.5, 1, 2, 4];
+/** The speed slider's stops, slowest first; 1 is real time. */
+const SPEEDS = [0.1, 0.2, 0.25, 0.33, 0.4, 0.5, 0.6, 0.75, 0.9, 1, 1.25, 1.5, 2, 3, 4];
+const SPEED_KEY = "hl.replay.speed";
+const speedText = (s: number) => `${s}×`;
 type Camera = "action" | "map" | "follow" | "free";
 type Tool = "arrow" | "pen" | "circle" | "note" | null;
 
@@ -90,7 +93,20 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [f, setF] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1);
+  // The speed last chosen, kept between replays.
+  const [speed, setSpeedRaw] = useState(() => {
+    const v = Number(localStorage.getItem(SPEED_KEY));
+    return SPEEDS.includes(v) ? v : 1;
+  });
+  const setSpeed = (v: number) => {
+    setSpeedRaw(v);
+    try {
+      localStorage.setItem(SPEED_KEY, String(v));
+    } catch {
+      /* storage full or off: the speed is still used this time */
+    }
+  };
+  const nudgeSpeed = (d: number) => setSpeed(SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1, SPEEDS.indexOf(speed) + d))]);
   const [camera, setCamera] = useState<Camera>("action");
   const [free, setFree] = useState<{ cx: number; cy: number; w: number } | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -356,6 +372,8 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
     else if (k === "0") goFree();
     else if (k === "+" || k === "=") zoom(0.8);
     else if (k === "-") zoom(1.25);
+    else if (k === "[") nudgeSpeed(-1);
+    else if (k === "]") nudgeSpeed(1);
     else if (k === "k" || k === "K") nextKill(1);
     else if (k === "j" || k === "J") nextKill(-1);
     else if (k === "Escape" && (tool || board || menu)) {
@@ -614,13 +632,27 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
             ›
           </button>
           <div className="rv-right">
-            <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label={t("Speed")}>
-              {SPEEDS.map((s) => (
-                <option key={s} value={s}>
-                  {s}×
-                </option>
-              ))}
-            </select>
+            <div className="rv-speed" role="group" aria-label={t("Speed")}>
+              <button onClick={() => nudgeSpeed(-1)} disabled={speed === SPEEDS[0]} aria-label={t("Slower")} title={t("Slower")}>
+                −
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={SPEEDS.length - 1}
+                step={1}
+                value={SPEEDS.indexOf(speed)}
+                onChange={(e) => setSpeed(SPEEDS[Number(e.target.value)])}
+                aria-label={t("Speed")}
+                aria-valuetext={speedText(speed)}
+              />
+              <button onClick={() => nudgeSpeed(1)} disabled={speed === SPEEDS[SPEEDS.length - 1]} aria-label={t("Faster")} title={t("Faster")}>
+                +
+              </button>
+              <button className="rv-speed-v" onClick={() => setSpeed(1)} title={t("Back to real time")}>
+                {speedText(speed)}
+              </button>
+            </div>
             <select
               value={camera}
               onChange={(e) => {
@@ -661,7 +693,7 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
               </svg>
             </button>
             <Help label={t("Keys")}>
-              {t("Space plays and pauses · ← → five seconds · , . one frame · Tab the scoreboard · F full screen · 0 free camera · + − zoom · J K the previous and next kill · drag to move the map, the wheel to zoom · click a player to pick them.")}
+              {t("Space plays and pauses · ← → five seconds · , . one frame · Tab the scoreboard · F full screen · 0 free camera · + − zoom · J K the previous and next kill · [ ] slower and faster · drag to move the map, the wheel to zoom · click a player to pick them.")}
             </Help>
           </div>
         </div>
