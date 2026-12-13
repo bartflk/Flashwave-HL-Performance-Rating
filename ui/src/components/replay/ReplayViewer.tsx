@@ -26,6 +26,7 @@ import {
 import { ApiError } from "../ApiError";
 import { Loading } from "../Spinner";
 import { Help } from "../StatTip";
+import { useMapIcons } from "../analysis/mapIcons";
 import { drawScene, LAYERS_DEFAULT, type Layers, type Mark, type Spot, type View, type Zone } from "./draw";
 import "./replay.css";
 
@@ -84,6 +85,7 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
   const dock = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const icons = useRef<Array<HTMLImageElement | null>>([]);
+  const buildIcons = useMapIcons();
   const [iconsReady, setIconsReady] = useState(0);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [f, setF] = useState(0);
@@ -308,6 +310,7 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
       view: vb,
       overview: img && full ? { img, ...full } : null,
       icons: icons.current,
+      buildIcons,
       layers,
       selected,
       me,
@@ -317,7 +320,7 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
       geo: geo.data ?? null,
       hidden,
     });
-  }, [f, cam, A, size, img, full, r, map, demo, layers, selected, me, zones.data, marks, draft, iconsReady, footprint, geo.data, hidden]);
+  }, [f, cam, A, size, img, full, r, map, demo, layers, selected, me, zones.data, marks, draft, iconsReady, buildIcons, footprint, geo.data, hidden]);
 
   const toWorld = (mx: number, my: number): [number, number] => {
     const v = view.current;

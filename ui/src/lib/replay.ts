@@ -70,6 +70,45 @@ export function dotAt(r: ReplayRound, slot: number, f: number): Dot {
   };
 }
 
+/** Seconds a Sniper Rifle takes to charge fully from the moment of scoping. */
+export const SCOPE_FULL = 3.3;
+/** Seconds the charge stays shown, fading, after unscoping. */
+export const SCOPE_FADE = 0.6;
+
+const scopedAt = (r: ReplayRound, slot: number, i: number) => i >= 0 && i < r.frames.length && ((r.frames[i][slot * PER + 3] >> 10) & 1) === 1;
+
+/**
+ * A Sniper's scope at fractional frame `f`: whether he is scoped and how far
+ * the charge has come (0 to 1). STV demos do not carry the rifle's charge, so
+ * it is counted from the moment he scoped; a hit he lands starts it again, as
+ * the shot does in the game. Just after unscoping, the charge he had is
+ * returned with `fade` running from 1 down to 0. Null when neither.
+ */
+export function scopeAt(r: ReplayRound, slot: number, f: number, rate: number): { scoped: boolean; charge: number; fade: number } | null {
+  const fc = clampFrame(r, f);
+  const i = Math.floor(fc);
+  const perFrame = r.step / rate;
+  const charge = (end: number, endFrac: number) => {
+    let a = end;
+    while (scopedAt(r, slot, a - 1)) a--;
+    const startTick = tickOfFrame(r, a);
+    const endTick = tickOfFrame(r, end + endFrac);
+    let from = startTick;
+    for (const h of r.hurts) if (h[1] === slot && h[0] > from && h[0] <= endTick) from = h[0];
+    return Math.max(0, Math.min(1, (endTick - from) / rate / SCOPE_FULL));
+  };
+  if (scopedAt(r, slot, i)) return { scoped: true, charge: charge(i, fc - i), fade: 1 };
+  // Unscoped: shown fading for a moment after the last scoped frame.
+  const back = Math.ceil(SCOPE_FADE / perFrame);
+  for (let k = i - 1; k >= Math.max(0, i - back); k--) {
+    if (!scopedAt(r, slot, k)) continue;
+    const since = (fc - (k + 1)) * perFrame;
+    if (since > SCOPE_FADE) return null;
+    return { scoped: false, charge: charge(k, 1), fade: 1 - since / SCOPE_FADE };
+  }
+  return null;
+}
+
 export const frameOfTick = (r: ReplayRound, tick: number) => (tick - r.from) / r.step;
 export const tickOfFrame = (r: ReplayRound, f: number) => r.from + f * r.step;
 

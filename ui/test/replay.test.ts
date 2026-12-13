@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aliveCounts, capProgress, dotAt, kothClocks, PER, pointsAt, respawnIn, statsUpTo, thisLife, ubersOf, weaponName } from "../src/lib/replay.ts";
+import { aliveCounts, capProgress, dotAt, kothClocks, PER, pointsAt, respawnIn, scopeAt, statsUpTo, thisLife, ubersOf, weaponName } from "../src/lib/replay.ts";
 import type { ReplayPoint, ReplayRound } from "../src/api/types.ts";
 
 // state: bit 0 alive, bits 1-2 team - 1, bits 3-6 class.
@@ -80,4 +80,25 @@ test("weapon names read as words", () => {
   assert.equal(weaponName("tf_projectile_rocket"), "rocket");
   assert.equal(weaponName("sniperrifle"), "rifle");
   assert.equal(weaponName("obj_sentrygun3"), "sentry");
+});
+
+test("a Sniper's charge counts from scoping, starts again on a hit and fades after unscoping", () => {
+  // Rate 10 ticks a second, one frame a second (step 10). Scoped for frames 1 to 4.
+  const sniper = (scoped: boolean) => {
+    const p = player(0, 0, true, 2, 2);
+    p[3] |= Number(scoped) << 10;
+    return p;
+  };
+  const r = round([sniper(false), sniper(true), sniper(true), sniper(true), sniper(true), sniper(false), sniper(false)]);
+  assert.equal(scopeAt(r, 0, 0, 10), null);
+  const two = scopeAt(r, 0, 3, 10)!;
+  assert.equal(two.scoped, true);
+  assert.ok(Math.abs(two.charge - 2 / 3.3) < 1e-9, "two seconds of a 3.3 second charge");
+  r.hurts = [[25, 0, 1, 90, 4]];
+  assert.ok(Math.abs(scopeAt(r, 0, 3, 10)!.charge - 0.5 / 3.3) < 1e-9, "a hit starts the charge again");
+  r.hurts = [];
+  const after = scopeAt(r, 0, 5.3, 10)!;
+  assert.equal(after.scoped, false);
+  assert.ok(after.fade > 0 && after.fade < 1);
+  assert.equal(scopeAt(r, 0, 6, 10), null, "gone once the fade is over");
 });

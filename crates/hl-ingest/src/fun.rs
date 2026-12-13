@@ -335,7 +335,7 @@ pub struct ReplayRound {
     /// `frames[i]` is every player at `from + i * step`, [`REPLAY_PER`]
     /// numbers each in slot order: x, y, yaw in degrees, state (bit 0 alive,
     /// bits 1-2 team minus one, bits 3-6 class, bit 7 ubered, bit 8 cloaked,
-    /// bit 9 disguised), health, the Medic's charge, max health, the slot
+    /// bit 9 disguised, bit 10 scoped), health, the Medic's charge, max health, the slot
     /// being healed plus one (0 none), ping.
     pub frames: Vec<Vec<i32>>,
     /// `(tick, killer slot or -1, victim slot)`.
@@ -522,6 +522,8 @@ const UBERED: usize = 5;
 const CLOAKED: usize = 4;
 /// A disguised Spy (`Disguised`).
 const DISGUISED: usize = 3;
+/// A Sniper looking down the scope (`Zoomed`).
+const ZOOMED: usize = 1;
 
 fn frames(tl: &hl_demos::timeline::Timeline, from: u32, to: u32) -> ReplayRound {
     use hl_demos::timeline::GameEvent;
@@ -549,7 +551,8 @@ fn frames(tl: &hl_demos::timeline::Timeline, from: u32, to: u32) -> ReplayRound 
                 | (i32::from(now.class & 15) << 3)
                 | (i32::from(cond(UBERED)) << 7)
                 | (i32::from(cond(CLOAKED)) << 8)
-                | (i32::from(now.disguise_class != 0 && cond(DISGUISED)) << 9);
+                | (i32::from(now.disguise_class != 0 && cond(DISGUISED)) << 9)
+                | (i32::from(cond(ZOOMED)) << 10);
             let healing = now.heal_target.map_or(0, |s| i32::from(s) + 1);
             f.extend_from_slice(&[x, y, yaw, state, i32::from(now.health), i32::from(now.charge), i32::from(now.max_health), healing, i32::from(now.ping)]);
         }

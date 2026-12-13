@@ -2,7 +2,8 @@
 // the cart and points, hits, heal beams, then every player.
 
 import type { MapGeo, ReplayDemo, ReplayRound } from "../../api/types";
-import { capProgress, dotAt, frameOfTick, PER, pointsAt, tickOfFrame, type Dot } from "../../lib/replay";
+import { capProgress, dotAt, frameOfTick, PER, pointsAt, scopeAt, tickOfFrame, type Dot } from "../../lib/replay";
+import { drawIcon, type MapIcons } from "../analysis/mapIcons";
 
 export interface View {
   minX: number;
@@ -71,6 +72,8 @@ export interface Scene {
   view: View;
   overview: { img: HTMLImageElement; minX: number; maxY: number; w: number; h: number } | null;
   icons: Array<HTMLImageElement | null>;
+  /** TF2's building icons, shared with the kill map; null while loading. */
+  buildIcons: MapIcons | null;
   layers: Layers;
   selected: number | null;
   me: number | null;
@@ -292,24 +295,35 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, s
         ctx.setLineDash([]);
       }
       const S = kind === 1 ? 11 : 9;
-      ctx.fillStyle = "rgba(14,16,18,0.9)";
-      ctx.strokeStyle = c;
-      ctx.lineWidth = 2;
-      if (flags & 1) ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.roundRect(x - S, y - S, S * 2, S * 2, 4);
-      ctx.fill();
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "#fff";
-      ctx.font = "700 10px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(`${kind === 1 ? "S" : kind === 2 ? "D" : "T"}${level || ""}`, x, y + 0.5);
-      if (kind === 3 && flags & 12) {
+      // TF2's own HUD icon in the team's colour; a plain tile if it did not load.
+      const name = kind === 1 ? "sentry" : kind === 2 ? "dispenser" : flags & 4 ? "entrance" : flags & 8 ? "exit" : "teleporter";
+      const iconH = kind === 1 ? 24 : kind === 2 ? 20 : 15;
+      const drawn = drawIcon(ctx, s.buildIcons, name, [x, y], iconH, c, flags & 1 ? 0.5 : 1);
+      if (!drawn) {
+        ctx.fillStyle = "rgba(14,16,18,0.9)";
+        ctx.strokeStyle = c;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x - S, y - S, S * 2, S * 2, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.font = "700 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(kind === 1 ? "S" : kind === 2 ? "D" : "T", x, y + 0.5);
+      }
+      // The level as a small chip beside it; nothing for a teleporter pair.
+      if (level > 0 && kind !== 3) {
         ctx.font = "700 9px sans-serif";
-        ctx.fillStyle = "rgba(255,255,255,0.75)";
-        ctx.fillText(flags & 4 ? "IN" : "OUT", x, y - S - 7);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "rgba(14,16,18,0.85)";
+        ctx.beginPath();
+        ctx.arc(x + S + 2, y + S - 2, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.fillText(String(level), x + S + 2, y + S - 1.5);
       }
       const maxHp = [150, 150, 180, 216][level] ?? 216;
       ctx.fillStyle = "rgba(0,0,0,0.6)";
@@ -339,9 +353,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, s
   const players = demo.players.filter((p) => !s.hidden.has(p.slot));
   const dots = demo.players.map((p) => dotAt(r, p.slot, f));
 
-  // Trails: the last five seconds of everyone alive.
+  // Trails: the last two and a half seconds of everyone alive, faint.
   if (layers.trails) {
-    const back = Math.round(5 * (rate / r.step));
+    const back = Math.round(2.5 * (rate / r.step));
     for (const p of players) {
       const d = dots[p.slot];
       if (!d.alive || !d.cls) continue;
@@ -358,7 +372,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, s
         else ctx.lineTo(px(fr[o]), py(fr[o + 1]));
         started = true;
       }
-      ctx.strokeStyle = d.team === 2 ? "rgba(240,96,84,0.7)" : "rgba(90,165,245,0.7)";
+      ctx.strokeStyle = d.team === 2 ? "rgba(240,96,84,0.2)" : "rgba(90,165,245,0.2)";
       ctx.lineWidth = 2.5;
       ctx.lineJoin = "round";
       ctx.stroke();
@@ -563,6 +577,39 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, s
       ctx.beginPath();
       ctx.arc(x, y, R + 9, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * Math.min(100, d.charge)) / 100);
       ctx.stroke();
+    }
+    // A Sniper's scope: a ring while scoped, filling as the shot charges, and
+    // a short fade after he unscopes.
+    if (d.cls === 2) {
+      const sc = scopeAt(r, p.slot, f, rate);
+      if (sc) {
+        const full = sc.charge >= 1;
+        ctx.save();
+        ctx.globalAlpha *= sc.fade;
+        ctx.beginPath();
+        ctx.arc(x, y, R + 9, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x, y, R + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * sc.charge);
+        ctx.strokeStyle = full ? "#ffd84a" : "rgba(255,216,74,0.75)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        if (sc.scoped) {
+          // Crosshair ticks on the ring while scoped.
+          ctx.strokeStyle = full ? "#ffd84a" : "rgba(255,255,255,0.7)";
+          ctx.lineWidth = 1.5;
+          for (let q = 0; q < 4; q++) {
+            const a = (q * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(a) * (R + 6), y + Math.sin(a) * (R + 6));
+            ctx.lineTo(x + Math.cos(a) * (R + 12), y + Math.sin(a) * (R + 12));
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
     }
     if (mine || sel) {
       ctx.beginPath();
