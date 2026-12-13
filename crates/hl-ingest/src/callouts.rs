@@ -453,8 +453,14 @@ pub async fn positions(db: &Db, data: &Path, log_id: i64, map: &str) -> Result<O
         .map(|(account_id, (name, classes, worn, alive_s, zones))| {
             let team = sides.get(&account_id).copied().unwrap_or(worn);
             let class = (1..=9u8).max_by_key(|c| classes[usize::from(*c)]).unwrap_or(0);
-            let mut zones: Vec<ZoneTime> = zones.into_iter().map(|(z, seconds)| ZoneTime { zone: callouts.zones[z].name.clone(), seconds }).collect();
-            zones.sort_by_key(|z| std::cmp::Reverse(z.seconds));
+            // A callout drawn as more than one shape ("BLU Main" in two
+            // pieces) is one place: its time is added up under the name.
+            let mut by_name: HashMap<&str, u32> = HashMap::new();
+            for (z, seconds) in zones {
+                *by_name.entry(callouts.zones[z].name.as_str()).or_default() += seconds;
+            }
+            let mut zones: Vec<ZoneTime> = by_name.into_iter().map(|(zone, seconds)| ZoneTime { zone: zone.to_string(), seconds }).collect();
+            zones.sort_by(|a, b| b.seconds.cmp(&a.seconds).then_with(|| a.zone.cmp(&b.zone)));
             PlayerPositions { account_id, name, class, team, alive_s, zones }
         })
         .collect();

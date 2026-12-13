@@ -73,9 +73,10 @@ export function MatchHero({ d, ledger }: { d: MatchDetail; ledger?: Ledger | nul
             ) : (
               <KindPicker logId={d.logId} c={c} />
             ))}
-          <span className="ts-eyebrow">
-            {league ? [league.division, league.round, league.seasonName].filter(Boolean).join(" · ") : eyebrow(c, sides)}
-          </span>
+          {(() => {
+            const text = league ? [league.division, league.round, league.seasonName].filter(Boolean).join(" · ") : eyebrow(c, sides);
+            return text ? <span className="ts-eyebrow">{text}</span> : null;
+          })()}
           <RglLinkLine logId={d.logId} />
         </div>
         <div className="mx-badges">
@@ -164,8 +165,8 @@ function eyebrow(c: MatchContext | null, sides: MatchSides | null): string {
     if (o.round) parts.push(o.round);
     return parts.join(" · ");
   }
-  if (c?.kind === "scrim") return t("Scrim");
-  if (c?.kind === "pug") return t("Pug");
+  // A scrim or a pug says so on its badge already: nothing to repeat.
+  if (c?.kind === "scrim" || c?.kind === "pug") return "";
   return t("Match");
 }
 
