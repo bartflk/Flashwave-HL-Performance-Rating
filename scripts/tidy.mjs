@@ -27,6 +27,10 @@
 //     this project's only when its transcript is under
 //     ~\.claude\projects\<project slug>*\<session>.jsonl.
 //
+//   - in the temp folder: the app's unpacked league snapshots and the
+//     tests' scratch folders and databases (`hl-<what>-<process id>`)
+//     not touched for a day.
+//
 // The main checkout's own `target` is sweep.mjs's (a 30 GB cap). Nothing
 // here ever touches dev-data, the installed app's data, or a branch.
 
@@ -280,6 +284,33 @@ if (!destructive) {
 } else {
   lines.push(`scratch: ${fmt(scratchJunk)} of old database copies and build folders removed from Claude's folders (${fmt(scratchBytes - scratchJunk)} left)`);
 }
+
+// ---- The app's and the tests' leftovers in the temp folder ------------------
+// The league snapshot each start unpacks, and the tests' scratch databases,
+// named by process: Flashy's temp folder held 45 GB of them (13 Dec 2026).
+// Only these names, and only a day old: a running test's are minutes old.
+// Every one is `hl-<what>-<process id>`, sometimes with a counter or an extension.
+const tempJunk = /^hl-[a-z0-9-]+-\d+(-\d+)?(\.sqlite3(-wal|-shm|-journal)?)?$/i;
+let tempBytes = 0;
+const temp = tmpdir();
+for (const name of list(temp)) {
+  if (!tempJunk.test(name)) continue;
+  const p = join(temp, name);
+  const { bytes, newest } = walk(p);
+  if (now - newest < DAY) continue;
+  if (!destructive) {
+    tempBytes += bytes;
+    continue;
+  }
+  try {
+    remove(p);
+    tempBytes += bytes;
+    freed += bytes;
+  } catch {
+    // still held: next time
+  }
+}
+if (tempBytes > 0) lines.push(destructive ? `temp: ${fmt(tempBytes)} of old snapshot and test copies removed` : `temp: ${fmt(tempBytes)} of old snapshot and test copies (npm run tidy)`);
 
 // ---- The drive ---------------------------------------------------------------------
 
