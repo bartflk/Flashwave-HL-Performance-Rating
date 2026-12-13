@@ -163,7 +163,14 @@ pub async fn select(db: &Db) -> Result<(usize, usize)> {
         // Today's ladder by the division's name first: "Division 2" is
         // High, "Freshest" Fresh Meat, though no regular division of that
         // season shares the name to borrow a tier from.
-        let Some(tier) = crate::leagues::canonical_tier(&c.division).or(c.tier) else { continue };
+        let Some(tier) = crate::leagues::canonical_tier(&c.division).or(c.tier) else {
+            // A tournament off the ladder (the Nations' Cup) has no
+            // division to cap: all of it, as finals.
+            if c.is_cup {
+                finals.push(c.log_id);
+            }
+            continue;
+        };
         if c.is_final {
             finals.push(c.log_id);
         }
@@ -682,4 +689,44 @@ pub async fn catch_up(
     }
     crate::catalogue::index_league_players(db, 100_000).await?;
     Ok(out)
+}
+
+#[cfg(test)]
+mod nations_cup_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn the_nations_cup_is_picked_though_its_teams_have_no_division() {
+        let db = Db::connect_in_memory().await.unwrap();
+        let at = now() - 30 * 24 * 3600;
+        for sql in [
+            "INSERT INTO etf2l_competition (competition_id, season, season_name, division, stage, name, fetched_at, format)
+               VALUES (960, 34, 'Highlander Nations Cup #9', '', 'Cup', 'Highlander Nations Cup #9', 0, 'highlander')".to_string(),
+            format!("INSERT INTO etf2l_season_match (match_id, competition_id, time, clan1_id, clan2_id, r1, r2) VALUES (1, 960, {at}, 15286, 15282, 2, 1)"),
+            format!("INSERT INTO league_log (log_id, etf2l_match_id, map, played_at, duration_s) VALUES (100, 1, 'pl_upward', {at}, 1500)"),
+        ] {
+            sqlx::query(&sql).execute(db.pool()).await.unwrap();
+        }
+        select(&db).await.unwrap();
+        let picked: i64 = sqlx::query_scalar("SELECT picked FROM league_log WHERE log_id = 100").fetch_one(db.pool()).await.unwrap();
+        assert_eq!(picked, 1);
+    }
+
+    #[tokio::test]
+    async fn a_log_with_a_hand_typed_map_is_of_the_match_s_map() {
+        let db = Db::connect_in_memory().await.unwrap();
+        let at = now() - 30 * 24 * 3600;
+        for sql in [
+            "INSERT INTO etf2l_competition (competition_id, season, season_name, division, stage, name, fetched_at, format)
+               VALUES (948, 33, 'Spring 2025', 'Group Stage #2', 'regular', 'Highlander Season 33 (Spring 2025): Group Stage #2', 0, 'highlander')".to_string(),
+            format!("INSERT INTO etf2l_season_match (match_id, competition_id, division, tier, time, clan1_id, clan2_id, r1, r2, maps)
+                       VALUES (90391, 948, 'Premiership', 1, {at}, 1, 2, 2, 4, '[\"koth_ashville_final1\"]')"),
+            format!("INSERT INTO league_log (log_id, etf2l_match_id, map, played_at, duration_s) VALUES (3846560, 90391, 'Ashville 3-4', {at}, 2396), (3846551, 90391, '', {at}, 1267)"),
+        ] {
+            sqlx::query(&sql).execute(db.pool()).await.unwrap();
+        }
+        select(&db).await.unwrap();
+        let picked: i64 = sqlx::query_scalar("SELECT SUM(picked) FROM league_log").fetch_one(db.pool()).await.unwrap();
+        assert_eq!(picked, 2);
+    }
 }

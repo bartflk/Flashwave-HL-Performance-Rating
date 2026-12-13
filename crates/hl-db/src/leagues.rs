@@ -231,6 +231,55 @@ impl Db {
             .collect())
     }
 
+    /// Every stored competition with ETF2L's name for it, for reading the
+    /// names again: `(id, format, season, season name, division, stage,
+    /// name)`.
+    pub async fn competition_readings(&self) -> Result<Vec<(i64, String, i64, String, String, String, String)>> {
+        Ok(sqlx::query_as("SELECT competition_id, format, season, season_name, division, stage, name FROM etf2l_competition ORDER BY competition_id")
+            .fetch_all(self.pool())
+            .await?)
+    }
+
+    /// Players ETF2L files under a team that did not play the match (Seasons
+    /// 20 and 21's pages give each player their team when the API was
+    /// asked, years later): the side their other matches against or for
+    /// these two teams show, or none -- not shown with a team that was not
+    /// there. Returns the rows changed.
+    pub async fn fix_offside_players(&self) -> Result<u64> {
+        Ok(sqlx::query(
+            "UPDATE etf2l_season_player AS p SET team_id = (
+               SELECT CASE WHEN COUNT(DISTINCT o.team_id) = 1 THEN MAX(o.team_id) END
+               FROM etf2l_season_player o
+               JOIN etf2l_season_match om ON om.match_id = o.match_id
+               JOIN etf2l_season_match m ON m.match_id = p.match_id
+               WHERE o.account_id = p.account_id AND o.match_id != p.match_id
+                 AND o.team_id IN (m.clan1_id, m.clan2_id) AND o.team_id IN (om.clan1_id, om.clan2_id))
+             WHERE p.team_id IS NOT NULL
+               AND EXISTS (SELECT 1 FROM etf2l_season_match m WHERE m.match_id = p.match_id AND p.team_id NOT IN (m.clan1_id, m.clan2_id))",
+        )
+        .execute(self.pool())
+        .await?
+        .rows_affected())
+    }
+
+    /// Matches stored with a time of 0 by an older version: no time.
+    pub async fn clear_zero_match_times(&self) -> Result<u64> {
+        Ok(sqlx::query("UPDATE etf2l_season_match SET time = NULL WHERE time <= 0").execute(self.pool()).await?.rows_affected())
+    }
+
+    /// A competition's season, season name, division and stage, as read again.
+    pub async fn set_competition_reading(&self, competition_id: i64, season: i64, season_name: &str, division: &str, stage: &str) -> Result<()> {
+        sqlx::query("UPDATE etf2l_competition SET season = ?2, season_name = ?3, division = ?4, stage = ?5 WHERE competition_id = ?1")
+            .bind(competition_id)
+            .bind(season)
+            .bind(season_name)
+            .bind(division)
+            .bind(stage)
+            .execute(self.pool())
+            .await?;
+        Ok(())
+    }
+
     pub async fn upsert_etf2l_team(&self, team_id: i64, name: &str, country: Option<&str>, avatar: Option<&str>) -> Result<()> {
         sqlx::query(
             "INSERT INTO etf2l_team (team_id, name, country, avatar) VALUES (?1, ?2, ?3, ?4)
@@ -261,7 +310,9 @@ impl Db {
         .bind(m.competition_id)
         .bind(m.week)
         .bind(m.round)
-        .bind(m.time)
+        // ETF2L gives some old matches a time of 0 (S20 Mid, week 5): no
+        // time, not 1 January 1970.
+        .bind(m.time.filter(|t| *t > 0))
         .bind(m.clan1_id)
         .bind(m.clan2_id)
         .bind(m.r1)
@@ -351,6 +402,23 @@ impl Db {
         )
         .bind(season)
         .bind(format.as_str())
+        .fetch_all(self.pool())
+        .await?)
+    }
+
+    /// Who played for a team in the Highlander seasons `season - around ..=
+    /// season + around`, by ETF2L's match pages: `(account, name)`.
+    pub async fn team_players_around(&self, team_id: i64, season: i64, around: i64) -> Result<Vec<(i64, Option<String>)>> {
+        Ok(sqlx::query_as(
+            "SELECT p.account_id, MAX(p.name) FROM etf2l_season_player p
+             JOIN etf2l_season_match m ON m.match_id = p.match_id
+             JOIN etf2l_competition c ON c.competition_id = m.competition_id
+             WHERE p.team_id = ?1 AND c.format = 'highlander' AND c.season BETWEEN ?2 - ?3 AND ?2 + ?3
+             GROUP BY p.account_id",
+        )
+        .bind(team_id)
+        .bind(season)
+        .bind(around)
         .fetch_all(self.pool())
         .await?)
     }

@@ -84,6 +84,9 @@ COMMANDS:
     guide [--json]         Every class's model: its components, their share of
                            the rating and what each one means (the app's 'How
                            ratings work' page)
+    leagues fetch-sixes [BACK] [DETAILS]
+                           ETF2L's 6v6 seasons and up to DETAILS match pages
+    leagues tidy           Every stored competition read again, one name a season
     league-sample [status|discover|run N|fetch [SECS]]
                            The ETF2L sample from every division: where it
                            stands, list and choose the matches, or run N
@@ -1368,6 +1371,35 @@ async fn run() -> Result<()> {
             Ok(())
         }
 
+        ["leagues", "fetch-sixes", rest @ ..] => {
+            // ETF2L's 6v6 seasons, `back` before the newest, with up to
+            // `details` match pages: for the league snapshot (the app reads
+            // them through the 6v6 sample).
+            let db = Db::connect(&db_path).await?;
+            let sources = Sources::new()?;
+            let back: i64 = rest.first().map(|s| s.parse()).transpose()?.unwrap_or(hl_ingest::sixes_sample::SEASONS_BACK);
+            let details: i64 = rest.get(1).map(|s| s.parse()).transpose()?.unwrap_or(0);
+            let s = hl_ingest::leagues::fetch_sixes(&db, &sources, back, 0, |done, total| eprint!("\r  competitions {done}/{total}  ")).await?;
+            eprintln!();
+            // Every season's pages, newest first, not only the last two's.
+            let (mut read, mut failed) = (0, 0);
+            for id in db.season_matches_without_detail(details, 0, hl_core::GameFormat::Sixes).await? {
+                if hl_ingest::leagues::fetch_match_detail(&db, &sources, id).await? {
+                    read += 1;
+                } else {
+                    failed += 1;
+                }
+            }
+            println!("{} competitions, {} results, {read} match pages, {failed} failed", s.competitions, s.results);
+            Ok(())
+        }
+        ["leagues", "tidy"] => {
+            // Every stored competition read again, each season under one
+            // name (the data audit, 13 Dec 2026); the app does it at startup.
+            let db = Db::connect(&db_path).await?;
+            println!("{} competitions read again", hl_ingest::leagues::tidy_competitions(&db).await?);
+            Ok(())
+        }
         ["leagues", rest @ ..] => {
             let db = Db::connect(&db_path).await?;
             let season = rest.first().and_then(|s| s.parse::<i64>().ok());

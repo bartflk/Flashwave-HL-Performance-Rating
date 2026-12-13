@@ -123,18 +123,28 @@ pub fn parse_name(name: &str) -> Option<(i64, String, String, String)> {
         let (label, season) = UNNUMBERED.iter().chain(BETWEEN.iter()).find(|(label, _)| rest.starts_with(label))?;
         (*season, label.to_string(), &rest[label.len()..])
     };
+    // Seasons 5 to 11 carry their sponsor: "Highlander Season 10 powered by
+    // Tt eSPORTS: High Playoffs", "Season 8 powered by Tt eSPORTS -
+    // Premiership Tier", the whole season "Season 5 powered by BlackOut
+    // Gaming". The sponsor is no division.
+    let rest = rest.trim_start();
+    let rest = match rest.strip_prefix("powered by ") {
+        Some(r) => [r.find(" - "), r.find(':')].into_iter().flatten().min().map_or("", |i| &r[i..]),
+        None => rest,
+    };
     let label = rest.trim_start_matches([':', ' ', '-']).trim();
     if label.contains("Preseason Cup") {
         // "Preseason Cup: Low Playoffs" is the Low bracket; a bare cup has none.
         let division = label.split_once(':').map_or("", |(_, d)| d).trim().trim_end_matches("Playoffs").trim().to_string();
         return Some((season, season_name, division, "Cup".to_string()));
     }
-    // Seasons 12 and 13 opened with "Preseason playoffs": a qualifier that
+    // Seasons 10 to 13 opened with "Preseason playoffs" (10 and 11 say just
+    // "Preseason"): a qualifier that
     // seeded the Premiership before the season, with a Grand Final of its
     // own that is not the season's (it made a Season MVP of a team that never
     // reached the real one).
     let lower = label.to_ascii_lowercase();
-    if lower.starts_with("preseason") && lower.contains("playoff") {
+    if lower.starts_with("preseason") && (lower.contains("playoff") || lower == "preseason") {
         return Some((season, season_name, label.to_string(), "Qualifiers".to_string()));
     }
     const STAGES: [(&str, &str); 11] = [
@@ -224,8 +234,8 @@ fn trailing_division(name: &str) -> Option<(&str, &str)> {
 /// Season 36 (Autumn 2026): Preseason Cup #2": the name up to the cup and its
 /// number, if it has one.
 fn preseason_cup_name(name: &str) -> Option<String> {
-    const CUP: &str = "preseason cup";
-    let at = name.to_ascii_lowercase().find(CUP)? + CUP.len();
+    let lower = name.to_ascii_lowercase();
+    let at = ["preseason cup", "pre-season cup"].iter().find_map(|cup| lower.find(cup).map(|i| i + cup.len()))?;
     let rest = &name[at..];
     let after = rest.trim_start();
     let number = after.strip_prefix('#').unwrap_or(after);
@@ -412,15 +422,15 @@ pub fn parse_sixes_name(name: &str) -> Option<(i64, String, String, String)> {
     };
     let tail = rest.trim_start_matches(|c: char| c == ':' || c.is_whitespace()).trim();
     let lower = tail.to_ascii_lowercase();
-    let cut = |words: &[&str]| -> String {
-        let mut d = tail.to_string();
-        for w in words {
-            if let Some(i) = d.to_ascii_lowercase().find(w) {
-                d.replace_range(i..i + w.len(), "");
-            }
-        }
-        d.trim().trim_end_matches(':').trim().to_string()
-    };
+    // A preseason cup is stage "Cup", as Highlander's are: "Preseason Cup:
+    // Low Playoffs" and "Pre-Season Cup Low Playoffs" are its Low bracket,
+    // not the season's Low playoffs (the data audit: Seasons 41 and 42 gave
+    // their cup winners season medals).
+    if let Some(end) = ["preseason cup", "pre-season cup"].iter().find_map(|w| lower.find(w).map(|i| i + w.len())) {
+        let after = tail[end..].trim_start_matches(|c: char| c == ':' || c.is_whitespace());
+        return Some((season, season_name, strip_words(after, &["3rd place match", "3rd place", "grand final", "playoffs", "playoff"]), "Cup".to_string()));
+    }
+    let cut = |words: &[&str]| strip_words(tail, words);
     let (division, stage) = if tail.is_empty() || lower == "round robin" {
         (String::new(), "regular")
     } else if lower.contains("3rd place") || lower.contains("third place") {
@@ -435,6 +445,17 @@ pub fn parse_sixes_name(name: &str) -> Option<(i64, String, String, String)> {
         (tail.to_string(), "regular")
     };
     Some((season, season_name, division, stage.to_string()))
+}
+
+/// `s` without the first of each of `words` (any case), trimmed.
+fn strip_words(s: &str, words: &[&str]) -> String {
+    let mut d = s.to_string();
+    for w in words {
+        if let Some(i) = d.to_ascii_lowercase().find(w) {
+            d.replace_range(i..i + w.len(), "");
+        }
+    }
+    d.trim().trim_end_matches(':').trim().to_string()
 }
 
 /// Refresh the last year's 6v6 seasons, as [`fetch`] does Highlander's (the
@@ -618,8 +639,86 @@ async fn fetch_competitions(
             }
         }
     }
-
+    tidy_competitions(db).await?;
     Ok(())
+}
+
+/// One name for each season (the data audit, 13 Dec 2026): ETF2L names a
+/// season's competitions inconsistently -- "Highlander Season 34 (Summer
+/// 2025)", "Highlander Season 34 (Season 2025)", "Highlander Season 34: Open
+/// Playoffs" -- and the pages picked whichever came first. The name a season
+/// goes by is its most used one that is not just "Season ..."; a season ETF2L
+/// only ever numbered keeps "Season N". `rows` are `(season, season name)`
+/// of its league competitions, in ETF2L's order.
+pub fn season_names(rows: &[(i64, String)]) -> HashMap<i64, String> {
+    let mut counts: HashMap<i64, Vec<(String, usize)>> = HashMap::new();
+    for (season, name) in rows {
+        let names = counts.entry(*season).or_default();
+        match names.iter_mut().find(|(n, _)| n == name) {
+            Some((_, c)) => *c += 1,
+            None => names.push((name.clone(), 1)),
+        }
+    }
+    counts
+        .into_iter()
+        .map(|(season, names)| {
+            let best = names
+                .iter()
+                .filter(|(n, _)| !n.starts_with("Season ") && !n.is_empty())
+                // The most used; the first met on a tie.
+                .fold(None::<&(String, usize)>, |best, x| if best.is_none_or(|b| x.1 > b.1) { Some(x) } else { best })
+                .map(|(n, _)| n.clone());
+            let name = best.unwrap_or_else(|| if season < OFF_SEASON { format!("Season {season}") } else { names[0].0.clone() });
+            (season, name)
+        })
+        .collect()
+}
+
+/// Every stored competition read again with today's rules, and each season
+/// given its one name ([`season_names`]): a competition stored by an older
+/// version keeps the reading it had then (Seasons 26 and 27's preseason cups
+/// were "Playoffs" of a division called "Preseason Cup: Open" and gave
+/// season medals), a match time of 0 is no time, and a player filed under
+/// a team not in the match is put on their side or none
+/// ([`Db::fix_offside_players`]). Quick; run at startup
+/// and after each league read. Returns how many rows changed.
+pub async fn tidy_competitions(db: &Db) -> Result<usize> {
+    let mut changed = (db.clear_zero_match_times().await? + db.fix_offside_players().await?) as usize;
+    let rows = db.competition_readings().await?;
+    let mut read: Vec<(i64, String, i64, String, String, String)> = Vec::with_capacity(rows.len());
+    for (id, format, season, season_name, division, stage, name) in &rows {
+        let parsed = if format == GameFormat::Sixes.as_str() { parse_sixes_name(name) } else { parse_name(name) };
+        let (s, sn, d, st) = match parsed {
+            Some(x) => x,
+            // A tournament keeps the season it was filed with; anything
+            // else not read is left as it is.
+            None => {
+                let (cup, cup_division) = parse_tournament(name);
+                if cup.is_empty() || stage != "Cup" {
+                    (*season, season_name.clone(), division.clone(), stage.clone())
+                } else {
+                    (*season, cup, cup_division, "Cup".to_string())
+                }
+            }
+        };
+        read.push((*id, format.clone(), s, sn, d, st));
+    }
+    // A tournament's season name is its own; the league's are made one.
+    let is_tournament = |sn: &str| sn.contains("Highlander") || sn.contains("6v6") || sn.contains("Cup");
+    let mut names: HashMap<String, HashMap<i64, String>> = HashMap::new();
+    for format in [GameFormat::Highlander.as_str(), GameFormat::Sixes.as_str()] {
+        let of: Vec<(i64, String)> =
+            read.iter().filter(|r| r.1 == format && !is_tournament(&r.3) && r.5 != "Cup").map(|r| (r.2, r.3.clone())).collect();
+        names.insert(format.to_string(), season_names(&of));
+    }
+    for ((id, format, s, sn, d, st), (_, _, season, season_name, division, stage, _)) in read.iter().zip(&rows) {
+        let sn = if is_tournament(sn) { sn.clone() } else { names.get(format).and_then(|n| n.get(s)).cloned().unwrap_or_else(|| sn.clone()) };
+        if (s, &sn, d, st) != (season, season_name, division, stage) {
+            db.set_competition_reading(*id, *s, &sn, d, st).await?;
+            changed += 1;
+        }
+    }
+    Ok(changed)
 }
 
 /// One old season, whole (Flashy, October 2026: Clark asked for the seasons
@@ -1087,6 +1186,81 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_season_goes_by_one_name() {
+        let rows: Vec<(i64, String)> = [
+            (34, "Summer 2025"),
+            (34, "Season 34"),
+            (34, "Season 2025"),
+            (34, "Season 34"),
+            (22, "Season 22"),
+            (32, "Season 32"),
+            (32, "Summer 2024"),
+            (134, "AFA 2025"),
+        ]
+        .iter()
+        .map(|(s, n)| (*s, n.to_string()))
+        .collect();
+        let n = season_names(&rows);
+        assert_eq!(n[&34], "Summer 2025");
+        assert_eq!(n[&22], "Season 22");
+        assert_eq!(n[&32], "Summer 2024");
+        assert_eq!(n[&134], "AFA 2025");
+    }
+
+    #[tokio::test]
+    async fn stored_competitions_are_read_again() {
+        let db = Db::connect_in_memory().await.unwrap();
+        for (id, season, sn, div, stage, name, format) in [
+            (786, 26, "Season 26", "Preseason Cup: Open", "Playoffs", "Highlander Season 26 Preseason Cup: Open Playoffs", "highlander"),
+            (797, 26, "Season 26", "Open", "Playoffs", "Highlander Season 26: Open Playoffs", "highlander"),
+            (966, 34, "Summer 2025", "", "regular", "Highlander Season 34 (Summer 2025)", "highlander"),
+            (969, 34, "Season 2025", "Premiership", "regular", "Highlander Season 34 (Season 2025): Premiership", "highlander"),
+            (972, 34, "Season 34", "Open", "Playoffs", "Highlander Season 34: Open Playoffs", "highlander"),
+            (977, 34, "Season 34", "Premiership 3rd Place Match", "regular", "Highlander Season 34: Premiership 3rd Place Match", "highlander"),
+            (960, 34, "Highlander Nations Cup #9", "", "Cup", "Highlander Nations Cup #9", "highlander"),
+            (768, 41, "Season 41", "Preseason Cup: Open", "Playoffs", "6v6 Season 41 Preseason Cup: Open Playoffs", "sixes"),
+            (1, 36, "Autumn 2026", "Open", "regular", "HL 36", "highlander"),
+        ] {
+            sqlx::query("INSERT INTO etf2l_competition (competition_id, season, season_name, division, stage, name, fetched_at, format) VALUES (?, ?, ?, ?, ?, ?, 0, ?)")
+                .bind(id).bind(season).bind(sn).bind(div).bind(stage).bind(name).bind(format)
+                .execute(db.pool()).await.unwrap();
+        }
+        sqlx::query("INSERT INTO etf2l_season_match (match_id, competition_id, week, time, clan1_id, clan2_id) VALUES (89793, 797, 5, 0, 1, 2)")
+            .execute(db.pool())
+            .await
+            .unwrap();
+        // Season 20: 501 is on team 9 by the page, but played for team 1
+        // the week before; 502 is on team 9 with nothing to tell.
+        for sql in [
+            "INSERT INTO etf2l_season_match (match_id, competition_id, week, time, clan1_id, clan2_id) VALUES (89700, 797, 4, 1, 1, 3)",
+            "INSERT INTO etf2l_season_player (match_id, account_id, team_id) VALUES (89700, 501, 1), (89793, 501, 9), (89793, 502, 9), (89793, 503, 2)",
+        ] {
+            sqlx::query(sql).execute(db.pool()).await.unwrap();
+        }
+        let changed = tidy_competitions(&db).await.unwrap();
+        let got: HashMap<i64, (i64, String, String, String)> =
+            db.competition_readings().await.unwrap().into_iter().map(|(id, _, s, sn, d, st, _)| (id, (s, sn, d, st))).collect();
+        let t = |s: i64, n: &str, d: &str, st: &str| (s, n.to_string(), d.to_string(), st.to_string());
+        assert_eq!(got[&786], t(26, "Season 26", "Open", "Cup"));
+        assert_eq!(got[&797], t(26, "Season 26", "Open", "Playoffs"));
+        assert_eq!(got[&969], t(34, "Summer 2025", "Premiership", "regular"));
+        assert_eq!(got[&972], t(34, "Summer 2025", "Open", "Playoffs"));
+        assert_eq!(got[&977], t(34, "Summer 2025", "Premiership", "3rd Place"));
+        assert_eq!(got[&960], t(34, "Highlander Nations Cup #9", "", "Cup"));
+        assert_eq!(got[&768], t(41, "Season 41", "Open", "Cup"));
+        // A name not read is left alone.
+        assert_eq!(got[&1], t(36, "Autumn 2026", "Open", "regular"));
+        assert_eq!(changed, 8, "{got:?}");
+        let sides: Vec<(i64, Option<i64>)> =
+            sqlx::query_as("SELECT account_id, team_id FROM etf2l_season_player WHERE match_id = 89793 ORDER BY account_id").fetch_all(db.pool()).await.unwrap();
+        assert_eq!(sides, [(501, Some(1)), (502, None), (503, Some(2))]);
+        // A second pass has nothing left to do.
+        assert_eq!(tidy_competitions(&db).await.unwrap(), 0);
+        let time: Option<i64> = sqlx::query_scalar("SELECT time FROM etf2l_season_match WHERE match_id = 89793").fetch_one(db.pool()).await.unwrap();
+        assert_eq!(time, None);
+    }
+
+    #[test]
     fn a_competition_name_is_its_season_division_and_stage() {
         assert_eq!(parse_sixes_name("6v6 Season 53 (Autumn 2026): Round Robin"), Some((53, "Autumn 2026".into(), "".into(), "regular".into())));
         assert_eq!(parse_sixes_name("6v6 Season 53 (Autumn 2026)"), Some((53, "Autumn 2026".into(), "".into(), "regular".into())));
@@ -1110,6 +1284,12 @@ mod tests {
         assert_eq!(p("6v6 Spring 2024: Premiership Qualifiers"), t(47, "Spring 2024", "Premiership", "Qualifiers"));
         assert_eq!(p("6v6 AFS 2025 (Summer 2025)"), t(OFF_SEASON + 49, "AFS 2025", "", "regular"));
         assert_eq!(p("6v6 AFS 2025 (Summer 2025): Fresh Playoffs"), t(OFF_SEASON + 49, "AFS 2025", "Fresh", "Playoffs"));
+        // A preseason cup is a cup of its season, not its playoffs.
+        assert_eq!(p("6v6 Season 41 Preseason Cup: Top Low Playoffs"), t(41, "Season 41", "Top Low", "Cup"));
+        assert_eq!(p("6v6 Summer 2023 Pre-Season Cup Low Playoffs"), t(45, "Summer 2023", "Low", "Cup"));
+        assert_eq!(p("6v6 Summer 2023 Pre-Season Cup"), t(45, "Summer 2023", "", "Cup"));
+        assert_eq!(p("6v6 Winter Showdown 2023: Pre-Season Cup"), t(44, "Winter Showdown 2023", "", "Cup"));
+        assert_eq!(parse_tournament("6v6 Summer 2023 Pre-Season Cup Low Playoffs"), ("6v6 Summer 2023 Pre-Season Cup".into(), "Low".into()));
         // A cup is not a season.
         assert_eq!(p("6v6 Nations Cup #9 Playoffs"), None);
         assert_eq!(division_and_stage("6v6 Season 52 (Summer 2026): Low Playoffs"), Some(("Low".into(), "Playoffs".into())));
@@ -1123,6 +1303,14 @@ mod tests {
         // S12 and S13's qualifiers before the season, in both spellings.
         assert_eq!(parse_name("Highlander Season 12: Preseason playoffs").map(|p| p.3), Some("Qualifiers".into()));
         assert_eq!(parse_name("Highlander Season 13: Preseason Playoffs").map(|p| p.3), Some("Qualifiers".into()));
+        // Seasons 5 to 11: the sponsor is no division.
+        let s = |season: i64, d: &str, st: &str| Some((season, format!("Season {season}"), d.to_string(), st.to_string()));
+        assert_eq!(parse_name("Highlander Season 5 powered by BlackOut Gaming"), s(5, "", "regular"));
+        assert_eq!(parse_name("Highlander Season 10 powered by Tt eSPORTS: High Playoffs"), s(10, "High", "Playoffs"));
+        assert_eq!(parse_name("Highlander Season 9 powered by marketplace.tf : Open Playoffs"), s(9, "Open", "Playoffs"));
+        assert_eq!(parse_name("Highlander Season 8 powered by Tt eSPORTS - Premiership Tier"), s(8, "Premiership Tier", "regular"));
+        assert_eq!(parse_name("Highlander Season 8 powered by Tt eSPORTS - Premiership Playoffs"), s(8, "Premiership", "Playoffs"));
+        assert_eq!(parse_name("Highlander Season 11 powered by Tt eSPORTS - Preseason Playoffs"), s(11, "Preseason Playoffs", "Qualifiers"));
         assert_eq!(parse_name("Highlander Season 34: High 3rd Place Match"), Some((34, "Season 34".into(), "High".into(), "3rd Place".into())));
         assert_eq!(parse_name("Highlander Season 34: High Third Place Match"), Some((34, "Season 34".into(), "High".into(), "3rd Place".into())));
         // Between 27 and 32: named by the time of year.

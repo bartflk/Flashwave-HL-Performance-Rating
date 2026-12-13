@@ -59,6 +59,25 @@ pub struct Imported {
     pub unlinked: Vec<i64>,
 }
 
+/// Seasons either side whose lineups stand in for a team's roster when its
+/// transfers say too little: 37 of Season 21's 66 teams have no transfers on
+/// ETF2L at all (the data audit, 13 Dec 2026).
+const AROUND_SEASONS: i64 = 2;
+
+/// [`roster_on`], and where that names too few, everyone who played for the
+/// team within [`AROUND_SEASONS`] of `season`. A log still needs most of both
+/// lineups in it to be the match's, so a wider roster finds a match's logs
+/// without taking a scrim's.
+async fn roster_around(db: &Db, sources: &crate::sources::Sources, team: i64, at: i64, season: i64) -> Result<HashMap<i64, String>> {
+    let mut roster = roster_on(db, sources, team, at).await?;
+    if roster.len() < MIN_EACH_SIDE {
+        for (account, name) in db.team_players_around(team, season, AROUND_SEASONS).await? {
+            roster.entry(account).or_insert_with(|| name.unwrap_or_default());
+        }
+    }
+    Ok(roster)
+}
+
 /// A team's players on a day, from ETF2L's transfers (read once per team):
 /// `account -> name` for everyone whose last move before `at` was joining.
 async fn roster_on(db: &Db, sources: &crate::sources::Sources, team: i64, at: i64) -> Result<HashMap<i64, String>> {
@@ -284,7 +303,7 @@ pub async fn import(db: &Db, sources: &crate::sources::Sources, w: &hl_rating::W
                     // the teams' rosters that day, and store them on the
                     // right side; else one lineup of both.
                     let all: HashSet<i64> = players.iter().map(|(a, _)| *a).collect();
-                    let (ra, rb) = (roster_on(db, sources, m.clan1_id, time).await?, roster_on(db, sources, m.clan2_id, time).await?);
+                    let (ra, rb) = (roster_around(db, sources, m.clan1_id, time, season).await?, roster_around(db, sources, m.clan2_id, time, season).await?);
                     let fa: HashSet<i64> = all.iter().filter(|x| ra.contains_key(x)).copied().collect();
                     let fb: HashSet<i64> = all.iter().filter(|x| rb.contains_key(x) && !fa.contains(x)).copied().collect();
                     if fa.len() >= MIN_EACH_SIDE && fb.len() >= MIN_EACH_SIDE {
@@ -301,7 +320,7 @@ pub async fn import(db: &Db, sources: &crate::sources::Sources, w: &hl_rating::W
                 }
             }
             None => {
-                let (ra, rb) = (roster_on(db, sources, m.clan1_id, time).await?, roster_on(db, sources, m.clan2_id, time).await?);
+                let (ra, rb) = (roster_around(db, sources, m.clan1_id, time, season).await?, roster_around(db, sources, m.clan2_id, time, season).await?);
                 if ra.len() < MIN_EACH_SIDE || rb.len() < MIN_EACH_SIDE {
                     continue;
                 }

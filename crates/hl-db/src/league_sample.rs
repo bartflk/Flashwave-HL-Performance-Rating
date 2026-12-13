@@ -49,6 +49,10 @@ pub struct Candidate {
     pub division: String,
     /// The match is a Grand Final: its logs are fetched first.
     pub is_final: bool,
+    /// A tournament's match. One with no division on the ladder (the
+    /// Nations' Cup's national teams play in none) is picked whole, as
+    /// finals are.
+    pub is_cup: bool,
 }
 
 /// One division's progress, for Settings and `hl league-sample`.
@@ -117,31 +121,43 @@ impl Db {
                -- log not downloaded yet, which stays a candidate (Flashy:
                -- 109 officials' logs left out of the sample, and their
                -- players out of the season tables, for a missing length).
-               SELECT l.log_id, l.etf2l_match_id, l.map, l.played_at,
+               -- A log uploaded with no map or one typed by hand
+               -- (Ashville 3-4: six of S33's Group Stage #2) is of the
+               -- match's map, when the match was one map.
+               SELECT l.log_id, l.etf2l_match_id,
+                      CASE WHEN l.map LIKE 'koth!_%' ESCAPE '!' OR l.map LIKE 'pl!_%' ESCAPE '!' OR l.map LIKE 'cp!_%' ESCAPE '!'
+                                OR l.map LIKE 'ctf!_%' ESCAPE '!' OR l.map LIKE 'plr!_%' ESCAPE '!' THEN l.map
+                           WHEN json_valid(m.maps) AND json_array_length(m.maps) = 1 THEN json_extract(m.maps, '$[0]')
+                           ELSE l.map END AS map,
+                      l.played_at,
                       COALESCE(l.duration_s,
                                (SELECT json_extract(j.json, '$.length') FROM league_log_json j WHERE j.log_id = l.log_id),
                                -1) AS duration_s,
                       {TIER_SQL} AS tier, {DIVISION_SQL} AS division,
-                      (LOWER(REPLACE(COALESCE(m.round, ''), '-', ' ')) LIKE '%grand final%') AS is_final
+                      (LOWER(REPLACE(COALESCE(m.round, ''), '-', ' ')) LIKE '%grand final%') AS is_final,
+                      c.stage = 'Cup' AS is_cup
                FROM league_log l
                JOIN etf2l_season_match m ON m.match_id = l.etf2l_match_id
                JOIN etf2l_competition c ON c.competition_id = m.competition_id
                -- Highlander's sample; 6v6's comes with its own (the 6v6 plan, P5).
                WHERE m.default_win = 0 AND c.format = 'highlander')
-             WHERE division IS NOT NULL AND division != ''"
+             -- The Nations' Cup's teams have no division (the data audit:
+             -- its 199 logs were never picked).
+             WHERE (division IS NOT NULL AND division != '') OR is_cup"
         ))
         .fetch_all(self.pool())
         .await?;
         Ok(rows
             .into_iter()
             .map(|r| Candidate {
+                is_cup: r.get::<i64, _>("is_cup") != 0,
                 log_id: r.get("log_id"),
                 match_id: r.get("etf2l_match_id"),
                 map: r.get("map"),
                 played_at: r.get("played_at"),
                 duration_s: r.get("duration_s"),
                 tier: r.get("tier"),
-                division: r.get("division"),
+                division: r.get::<Option<String>, _>("division").unwrap_or_default(),
                 is_final: r.get::<i64, _>("is_final") != 0,
             })
             .collect())
