@@ -88,7 +88,8 @@ pub async fn combined_score(db: &Db, log_id: i64, combined: &hl_core::matchdata:
 }
 
 /// [`combined_score`] once the parts are read: each with the combined log's
-/// rounds it covers.
+/// rounds it covers. The single games are counted; a part made of rounds
+/// already counted is skipped.
 pub(crate) fn score_from_parts(combined: &hl_core::matchdata::NormalizedLog, mut parts: Vec<(hl_core::matchdata::NormalizedLog, Vec<i64>)>, rounds: usize) -> Option<(i64, i64)> {
     let team_in = |log: &hl_core::matchdata::NormalizedLog, id| log.players.iter().find(|p| p.id == id).map(|p| p.team);
     // Every part must be placed on the combined log's rounds: one that
@@ -97,8 +98,12 @@ pub(crate) fn score_from_parts(combined: &hl_core::matchdata::NormalizedLog, mut
     if rounds == 0 || parts.iter().any(|(_, covers)| covers.is_empty()) {
         return None;
     }
-    // The fullest parts first, so a part inside another is the one skipped.
-    parts.sort_by_key(|p| std::cmp::Reverse(p.1.len()));
+    // The smallest parts first, so the one skipped is the part around
+    // others: a "whole map" log is often a combined log itself, scored by
+    // the colour worn in each game (the S36 High final's "Combined Upward"
+    // read 2-4 over three games whose colours swapped). Its games are each
+    // right.
+    parts.sort_by_key(|p| p.1.len());
     let mut covered = HashSet::new();
     let (mut red, mut blue) = (0, 0);
     for (part, covers) in &parts {
@@ -230,6 +235,23 @@ mod score_tests {
         let combined = log(9, "Red", 3, 0);
         let parts = vec![(log(1, "Red", 1, 0), vec![1, 2]), (log(2, "Red", 1, 0), vec![3, 4]), (log(3, "Red", 2, 0), vec![1, 2, 3, 4])];
         assert_eq!(score_from_parts(&combined, parts, 4), Some((2, 0)), "the whole map, not it and its games");
+    }
+
+    #[test]
+    fn a_combined_whole_map_log_gives_way_to_its_games() {
+        // S36 High final, pl_upward: three games, colours swapped each game,
+        // and a "Combined Upward" log over all six rounds whose own score
+        // counts by colour (2-4). We were Red in the match log. Game 1: we
+        // were Red and won 1-0; game 2: we were Blue and won (Blue 0-1);
+        // game 3: we were Red and lost 0-1.
+        let combined = log(9, "Red", 0, 0);
+        let parts = vec![
+            (log(4, "Red", 2, 4), vec![1, 2, 3, 4, 5, 6]),
+            (log(1, "Red", 1, 0), vec![1, 2]),
+            (log(2, "Blue", 0, 1), vec![3, 4]),
+            (log(3, "Red", 0, 1), vec![5, 6]),
+        ];
+        assert_eq!(score_from_parts(&combined, parts, 6), Some((2, 1)), "two games won, one lost: not the combined log's 2-4");
     }
 
     #[test]

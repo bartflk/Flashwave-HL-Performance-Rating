@@ -167,8 +167,13 @@ impl Db {
     /// The seasons of a format with rated league games, newest first.
     pub async fn rated_league_seasons(&self, format: &str) -> Result<Vec<(i64, String)>> {
         Ok(sqlx::query_as(
-            "SELECT season, MAX(season_name) FROM etf2l_competition WHERE format = ?1 AND stage = 'regular'
-              GROUP BY season ORDER BY season DESC",
+            // Newest first by when the season was played, not by its number:
+            // a tournament stored as "season 134" (AFA 2025) came before
+            // Season 36 and was the page's default.
+            "SELECT c.season, MAX(c.season_name) FROM etf2l_competition c
+               LEFT JOIN etf2l_season_match m ON m.competition_id = c.competition_id
+              WHERE c.format = ?1 AND c.stage = 'regular'
+              GROUP BY c.season ORDER BY COALESCE(MAX(m.time), 0) DESC, c.season DESC",
         )
         .bind(format)
         .fetch_all(self.pool())
@@ -231,4 +236,26 @@ pub struct WeekGame {
     pub match_id: i64,
     pub team_id: Option<i64>,
     pub time: i64,
+}
+
+#[cfg(test)]
+mod season_order_tests {
+    use crate::Db;
+
+    #[tokio::test]
+    async fn seasons_are_newest_first_by_when_they_were_played() {
+        let db = Db::connect_in_memory().await.unwrap();
+        for sql in [
+            "INSERT INTO etf2l_competition (competition_id, season, season_name, division, stage, name, fetched_at, format)
+               VALUES (1, 36, 'Autumn 2026', 'High', 'regular', 'HL S36', 0, 'highlander'),
+                      (2, 134, 'AFA 2025', 'Main', 'regular', 'AFA', 0, 'highlander'),
+                      (3, 35, 'Spring 2026', 'High', 'regular', 'HL S35', 0, 'highlander')",
+            "INSERT INTO etf2l_season_match (match_id, competition_id, time, clan1_id, clan2_id)
+               VALUES (10, 1, 3000, 1, 2), (11, 2, 1000, 1, 2), (12, 3, 2000, 1, 2)",
+        ] {
+            sqlx::query(sql).execute(db.pool()).await.unwrap();
+        }
+        let seasons: Vec<i64> = db.rated_league_seasons("highlander").await.unwrap().into_iter().map(|s| s.0).collect();
+        assert_eq!(seasons, vec![36, 35, 134], "AFA 2025, stored as season 134, is the oldest");
+    }
 }
