@@ -520,6 +520,13 @@ Look for its window in the taskbar, or close the other one and start again.".to_
                 Ok(_) => {}
                 Err(e) => tracing::warn!(error = %format!("{e:#}"), "league snapshot not imported"),
             }
+            // Competitions stored by an older version read again, each
+            // season under one name (the data audit, 13 Dec 2026).
+            match hl_ingest::leagues::tidy_competitions(&db).await {
+                Ok(0) => {}
+                Ok(n) => tracing::info!(changed = n, "league competitions read again"),
+                Err(e) => tracing::warn!(error = %format!("{e:#}"), "league competitions not read again"),
+            }
             // A new rating model has no ratings until something rates:
             // do it now rather than leave the profile empty until a sync.
             if db.rating_count(hl_rating::MODEL_VERSION).await.unwrap_or(1) == 0 {

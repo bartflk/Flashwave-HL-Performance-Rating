@@ -1368,6 +1368,13 @@ async fn run() -> Result<()> {
             Ok(())
         }
 
+        ["leagues", "tidy"] => {
+            // Every stored competition read again, each season under one
+            // name (the data audit, 13 Dec 2026); the app does it at startup.
+            let db = Db::connect(&db_path).await?;
+            println!("{} competitions read again", hl_ingest::leagues::tidy_competitions(&db).await?);
+            Ok(())
+        }
         ["leagues", rest @ ..] => {
             let db = Db::connect(&db_path).await?;
             let season = rest.first().and_then(|s| s.parse::<i64>().ok());

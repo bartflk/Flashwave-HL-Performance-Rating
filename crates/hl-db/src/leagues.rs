@@ -231,6 +231,28 @@ impl Db {
             .collect())
     }
 
+    /// Every stored competition with ETF2L's name for it, for reading the
+    /// names again: `(id, format, season, season name, division, stage,
+    /// name)`.
+    pub async fn competition_readings(&self) -> Result<Vec<(i64, String, i64, String, String, String, String)>> {
+        Ok(sqlx::query_as("SELECT competition_id, format, season, season_name, division, stage, name FROM etf2l_competition ORDER BY competition_id")
+            .fetch_all(self.pool())
+            .await?)
+    }
+
+    /// A competition's season, season name, division and stage, as read again.
+    pub async fn set_competition_reading(&self, competition_id: i64, season: i64, season_name: &str, division: &str, stage: &str) -> Result<()> {
+        sqlx::query("UPDATE etf2l_competition SET season = ?2, season_name = ?3, division = ?4, stage = ?5 WHERE competition_id = ?1")
+            .bind(competition_id)
+            .bind(season)
+            .bind(season_name)
+            .bind(division)
+            .bind(stage)
+            .execute(self.pool())
+            .await?;
+        Ok(())
+    }
+
     pub async fn upsert_etf2l_team(&self, team_id: i64, name: &str, country: Option<&str>, avatar: Option<&str>) -> Result<()> {
         sqlx::query(
             "INSERT INTO etf2l_team (team_id, name, country, avatar) VALUES (?1, ?2, ?3, ?4)
