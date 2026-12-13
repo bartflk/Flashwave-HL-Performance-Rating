@@ -123,18 +123,28 @@ pub fn parse_name(name: &str) -> Option<(i64, String, String, String)> {
         let (label, season) = UNNUMBERED.iter().chain(BETWEEN.iter()).find(|(label, _)| rest.starts_with(label))?;
         (*season, label.to_string(), &rest[label.len()..])
     };
+    // Seasons 5 to 11 carry their sponsor: "Highlander Season 10 powered by
+    // Tt eSPORTS: High Playoffs", "Season 8 powered by Tt eSPORTS -
+    // Premiership Tier", the whole season "Season 5 powered by BlackOut
+    // Gaming". The sponsor is no division.
+    let rest = rest.trim_start();
+    let rest = match rest.strip_prefix("powered by ") {
+        Some(r) => [r.find(" - "), r.find(':')].into_iter().flatten().min().map_or("", |i| &r[i..]),
+        None => rest,
+    };
     let label = rest.trim_start_matches([':', ' ', '-']).trim();
     if label.contains("Preseason Cup") {
         // "Preseason Cup: Low Playoffs" is the Low bracket; a bare cup has none.
         let division = label.split_once(':').map_or("", |(_, d)| d).trim().trim_end_matches("Playoffs").trim().to_string();
         return Some((season, season_name, division, "Cup".to_string()));
     }
-    // Seasons 12 and 13 opened with "Preseason playoffs": a qualifier that
+    // Seasons 10 to 13 opened with "Preseason playoffs" (10 and 11 say just
+    // "Preseason"): a qualifier that
     // seeded the Premiership before the season, with a Grand Final of its
     // own that is not the season's (it made a Season MVP of a team that never
     // reached the real one).
     let lower = label.to_ascii_lowercase();
-    if lower.starts_with("preseason") && lower.contains("playoff") {
+    if lower.starts_with("preseason") && (lower.contains("playoff") || lower == "preseason") {
         return Some((season, season_name, label.to_string(), "Qualifiers".to_string()));
     }
     const STAGES: [(&str, &str); 11] = [
@@ -1293,6 +1303,14 @@ mod tests {
         // S12 and S13's qualifiers before the season, in both spellings.
         assert_eq!(parse_name("Highlander Season 12: Preseason playoffs").map(|p| p.3), Some("Qualifiers".into()));
         assert_eq!(parse_name("Highlander Season 13: Preseason Playoffs").map(|p| p.3), Some("Qualifiers".into()));
+        // Seasons 5 to 11: the sponsor is no division.
+        let s = |season: i64, d: &str, st: &str| Some((season, format!("Season {season}"), d.to_string(), st.to_string()));
+        assert_eq!(parse_name("Highlander Season 5 powered by BlackOut Gaming"), s(5, "", "regular"));
+        assert_eq!(parse_name("Highlander Season 10 powered by Tt eSPORTS: High Playoffs"), s(10, "High", "Playoffs"));
+        assert_eq!(parse_name("Highlander Season 9 powered by marketplace.tf : Open Playoffs"), s(9, "Open", "Playoffs"));
+        assert_eq!(parse_name("Highlander Season 8 powered by Tt eSPORTS - Premiership Tier"), s(8, "Premiership Tier", "regular"));
+        assert_eq!(parse_name("Highlander Season 8 powered by Tt eSPORTS - Premiership Playoffs"), s(8, "Premiership", "Playoffs"));
+        assert_eq!(parse_name("Highlander Season 11 powered by Tt eSPORTS - Preseason Playoffs"), s(11, "Preseason Playoffs", "Qualifiers"));
         assert_eq!(parse_name("Highlander Season 34: High 3rd Place Match"), Some((34, "Season 34".into(), "High".into(), "3rd Place".into())));
         assert_eq!(parse_name("Highlander Season 34: High Third Place Match"), Some((34, "Season 34".into(), "High".into(), "3rd Place".into())));
         // Between 27 and 32: named by the time of year.
