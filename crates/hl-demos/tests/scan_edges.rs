@@ -68,7 +68,9 @@ fn playdemo_names_are_relative_forward_slashed_and_extensionless() {
     assert_eq!(playdemo_arg(tf, Path::new("D:/tf/demos/UPPER.DEM")), "demos/UPPER");
     // A demo outside tf has no relative name: the full path, without a leading slash.
     assert_eq!(playdemo_arg(tf, Path::new("/elsewhere/x.dem")), "elsewhere/x");
-    // Backslashes become forward slashes.
+    // Backslashes become forward slashes. On Windows only: elsewhere a
+    // backslash is part of a name, not a folder.
+    #[cfg(windows)]
     assert_eq!(playdemo_arg(Path::new("C:\\games\\tf"), Path::new("C:\\games\\tf\\demos\\x.dem")), "demos/x");
 }
 
