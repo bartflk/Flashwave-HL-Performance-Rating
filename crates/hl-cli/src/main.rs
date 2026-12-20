@@ -94,6 +94,7 @@ COMMANDS:
     who NAME|STEAMID       Look up another player in your matches
     failed                 Logs that would not import, and why
     import ID|URL          Fetch one log now, whatever the index thinks of it
+    import ID --json FILE  Store one log from a copy of its logs.tf JSON (no network)
     situation [--toml [--round]] | --victims [--json]
                            What a kill is worth by numbers and uber advantage
                           ; --toml prints the [situation] table
@@ -2847,6 +2848,21 @@ teammates (≥{} games)", t.min_games);
             }
             println!("
 Try one again: hl import <id or logs.tf link>");
+            Ok(())
+        }
+
+        // A log whose JSON is already to hand, say from a logs.tf database dump.
+        ["import", what, "--json", file] => {
+            let db = Db::connect(&db_path).await?;
+            let (weights, warning) = hl_rating::Weights::load(&db_path.with_file_name("weights.toml"));
+            if let Some(w) = warning {
+                eprintln!("warning: {w}");
+            }
+            let log_id = hl_ingest::parse_log_id(what)
+                .with_context(|| format!("`{what}` is not a log id or a logs.tf link"))?;
+            let json = std::fs::read_to_string(file).with_context(|| format!("could not read {file}"))?;
+            let got = hl_ingest::store_log_json(&db, &weights, log_id, &json).await?;
+            println!("imported {} from {file}, {} players", got.log_id, got.players);
             Ok(())
         }
 
