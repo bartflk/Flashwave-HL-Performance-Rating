@@ -168,6 +168,14 @@ ui                 the interface (React + TypeScript)
 the RGL tab and the app's look follow its lead: power rankings, the spoiler
 switch, the live strip, team Compare and the match stats layout.
 
+## Licence
+
+The code is under the [MIT licence](LICENSE).
+
+The licence covers only this project's own work. Team Fortress 2 art, class
+icons and map pictures belong to Valve, and data from ETF2L, logs.tf and other
+sources stays theirs. Those are not licensed here.
+
 ---
 
 *Not affiliated with Valve, ETF2L or RGL. Team Fortress 2 is a trademark of
