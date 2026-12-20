@@ -125,8 +125,7 @@ get to repaint them.
 
 Scout picks on KOTH were measured again properly, and the answer is the
 opposite of the guess: on KOTH the Scout is the average class to kill, and
-on stopwatch he is the *best* one. Nothing changed in the app — the numbers
-are in `PLAN.md` under Q4.
+on stopwatch he is the *best* one. Nothing changed in the app.
 
 ---
 

@@ -20,8 +20,8 @@ import type { RecruitPost } from "../../api/types";
 export type SixesGo = "season" | "matches" | "seasons" | "news" | "recruitment";
 
 /**
- * The ETF2L tab's home in 6v6, as Highlander's (Flashy: "the etf2l 6's page
- * doesnt have a home, please match this with the highlander"): the season
+ * The ETF2L tab's home in 6v6, as Highlander's:
+ * the season
  * across the top with its banner, the officials of today, tomorrow or the
  * week and the latest 6v6 news, and in the rail each division's leader, the
  * latest results and 6v6 recruitment.
@@ -197,8 +197,7 @@ function Fixture({ m, onTeam, showDay }: { m: SixesMatch; onTeam: (id: number) =
         <TeamButton x={m.clan2} onTeam={onTeam} />
       </span>
       <span className="e2-fx-round muted">{m.week !== null ? t("Week {0}", { "0": m.week }) : (m.round ?? "")}</span>
-      {/* The week's maps one under the other, beside the week (Flashy: "put
-          the maps in a column, 1 below each other next to the week"). */}
+      {/* The week's maps one under the other, beside the week. */}
       <span className="sx-home-maps muted">
         {m.maps.map((x) => (
           <span key={x} title={x}>

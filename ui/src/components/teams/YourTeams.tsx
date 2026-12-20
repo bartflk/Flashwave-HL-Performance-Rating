@@ -27,7 +27,7 @@ function span(e: TeamEra): string {
   return a === b ? b : `${a} – ${b}`;
 }
 
-/** Your teams in one line each (Q74's Home, Flashy: smaller than the cards):
+/** Your teams in one line each:
  *  badge, name, record and your rating, the newest few. */
 export function YourTeamsCompact({ onTeam, max = 3 }: { onTeam: (teamId: number) => void; max?: number }) {
   const all = useYourTeams().filter((e) => e.games >= 3);

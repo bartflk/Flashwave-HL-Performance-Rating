@@ -580,8 +580,8 @@ pub struct RoleFit {
     pub fitted_test: f64,
 }
 
-/// Fit each role's weights to who won (Flashy chose "fit them from the
-/// data"): per decided log, the winning side's player in a role against the
+/// Fit each role's weights to who won:
+/// per decided log, the winning side's player in a role against the
 /// losing side's, each component's percentile difference; a logistic model
 /// with no intercept and weights kept at zero or more, fitted on the older
 /// `train` share of the logs (by log id, which rises with time) and scored

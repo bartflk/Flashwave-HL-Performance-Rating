@@ -1,5 +1,4 @@
-//! Is a season's data right? (Flashy, October 2026: "I need these bugs
-//! ironed out and audited so the MVPs can be calculated correctly.")
+//! Is a season's data right?
 //!
 //! Every played official of a season is checked against ETF2L's own record
 //! of it -- the maps it lists, their scores -- and against the logs held for

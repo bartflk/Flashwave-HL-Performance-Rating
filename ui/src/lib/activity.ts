@@ -3,9 +3,8 @@ import { api } from "../api/client";
 import type { ActivityLine, ActivitySite } from "../api/types";
 
 /**
- * The activity feed in the window (Flashy: "a waterfall 3/4 lines high that
- * fades out, also logging all these things + api statuses and other debug
- * options"): the backend's lines (hl_ingest::activity), asked for every
+ * The activity feed in the window:
+ * the backend's lines (hl_ingest::activity), asked for every
  * POLL_MS while something on screen shows them -- the sync card's waterfall
  * or Settings › Activity log -- and not at all otherwise.
  */

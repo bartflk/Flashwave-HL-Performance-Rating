@@ -8,7 +8,7 @@ import { Spinner } from "./Spinner";
 import { SortTh, useSort } from "../lib/sort";
 
 /**
- * The league sample (Flashy): officials from every ETF2L division, fetched
+ * The league sample: officials from every ETF2L division, fetched
  * slowly in the background so ratings can be read against the league and a
  * player can be placed in the division they play in. Off until switched on:
  * it is hours of requests against community servers.
@@ -151,7 +151,7 @@ function stateLabel(state: string): string {
 }
 
 /**
- * What the job is doing this second (Flashy): a job that spends most of its
+ * What the job is doing this second: a job that spends most of its
  * time waiting between requests looks stuck without it. Polled every two
  * seconds; the countdown ticks every second in between.
  */

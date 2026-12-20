@@ -15,8 +15,8 @@ import { Loading } from "../Spinner";
 import { SortTh, useSort } from "../../lib/sort";
 
 /**
- * Each division of a season, as ETF2L runs it (Flashy: "bracket and group
- * stage for every div per season"): the group stage as a table with every
+ * Each division of a season, as ETF2L runs it:
+ * the group stage as a table with every
  * week's result, then the playoffs drawn as a bracket.
  *
  * ETF2L gives no bracket, only matches with a round name ("Week 3", "Upper
@@ -271,7 +271,7 @@ function orderColumns(cols: ResultRow[][]): ResultRow[][] {
 
 // The bracket's measures, in pixels: every card is placed by hand rather
 // than left to the page's flow, so the lines can be drawn exactly.
-// The card's width follows the panel (Flashy: "make the bracket bigger"):
+// The card's width follows the panel:
 // the columns share the room, between these two widths.
 const MIN_W = 230;
 const MAX_W = 440;

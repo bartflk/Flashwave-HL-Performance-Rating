@@ -1,5 +1,5 @@
 /**
- * ETF2L's own Highlander medal (Flashy): the in-game item's backpack icon
+ * ETF2L's own Highlander medal: the in-game item's backpack icon
  * from the TF2 wiki (Tournament Medal - ETF2L Highlander, Season 17 on),
  * cut to 128 px in `public/medals`. The game has one picture for every
  * place; silver and bronze are the same medal tinted, on their own tile.

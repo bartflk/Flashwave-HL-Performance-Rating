@@ -10,7 +10,7 @@ import { SortTh, useSort } from "../../lib/sort";
 import { tip } from "../../lib/glossary";
 
 /**
- * Q11 (Flashy): the cart in a numbers advantage. Seconds BLU was up three
+ * Q11: the cart in a numbers advantage. Seconds BLU was up three
  * or more and the cart stood still -- nobody on it, or a defender alive on
  * it that nobody killed -- and how much it moved after each won fight.
  * Payload only, and only where an STV was read.
@@ -175,8 +175,8 @@ export function CartPanel({ d }: { d: MatchDetail }) {
 }
 
 /**
- * Q12 (Flashy: "when the cart gets stuck and you start killing or dying a
- * lot at one spot"): the cart's progress through one round, the holds
+ * Q12:
+ * the cart's progress through one round, the holds
  * shaded, each fight a dot on the line.
  */
 function Momentum({ n, r, fights, holds }: { n: number; r: CartRound; fights: RoundFight[]; holds: CartHold[] }) {

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * The one-time card that says 6v6 has arrived (Flashy: "a notification
- * after the new update and an easy way to change to 6's"). It shows in a
+ * The one-time card that says 6v6 has arrived.
+ * It shows in a
  * build with 6v6 until it is dismissed, once per machine.
  */
 

@@ -53,7 +53,7 @@ pub struct Analysis {
     pub segments: Vec<MapSegment>,
     /// Players alive and uber charge for each second of game time.
     pub state: StateSeries,
-    /// Every player's kills in context (PLAN §11 B and D).
+    /// Every player's kills in context.
     pub fights: Vec<FightStats>,
     /// The first kill of each round.
     pub first_picks: Vec<FirstPickView>,

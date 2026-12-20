@@ -47,8 +47,7 @@ pub async fn maps(db: &Db, account_id: u32, sixes: bool) -> Result<Vec<MapWithLi
     Ok(out)
 }
 
-/// Someone else with routes on a map, to compare with (Flashy: "where both
-/// snipers rollout").
+/// Someone else with routes on a map, to compare with.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MapPlayer {
@@ -271,7 +270,7 @@ pub async fn on_map(db: &Db, account_id: u32, map: &str, sixes: bool) -> Result<
 }
 
 /// The lives of whoever played `class` on the other team in the rounds
-/// `account_id` played it on `map` (Flashy: "where both snipers rollout"):
+/// `account_id` played it on `map`:
 /// their opposite number, match by match. `None` mirrors whatever class they
 /// were on in each round.
 pub async fn opposite(db: &Db, account_id: u32, map: &str, class: Option<&str>, sixes: bool) -> Result<LivesOnMap> {
@@ -315,8 +314,7 @@ pub async fn opposite(db: &Db, account_id: u32, map: &str, class: Option<&str>, 
 }
 
 /// Every life in one match that began with its round, everyone's: the match
-/// page's round openings (Flashy: "i want to see this per match on the match
-/// page too").
+/// page's round openings.
 pub async fn match_openings(db: &Db, log_id: i64) -> Result<Vec<LifeOnMap>> {
     let linked = db.demos_for_log(log_id).await?;
     // Every demo: beside an STV, the owner's own recording holds only the

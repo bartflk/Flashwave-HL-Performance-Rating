@@ -9,9 +9,8 @@ import { t, tx } from "../../lib/i18n";
 import { Spinner } from "../Spinner";
 
 /**
- * The other parts of a match's SourceTV (Flashy: "make it fetch the missing
- * STV parts automatically, give a prompt and also a possibility to check for
- * missing demos"). A server splits its recording into files of about
+ * The other parts of a match's SourceTV.
+ * A server splits its recording into files of about
  * eighteen minutes and a log is linked to one: a koth match had rounds 4 to
  * 6 on this machine and no routes for the rest. Downloading a match's STV
  * now takes every part demos.tf has; these are for the matches whose demos

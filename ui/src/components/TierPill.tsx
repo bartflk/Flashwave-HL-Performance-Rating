@@ -7,8 +7,7 @@ import { HoverCard } from "./StatTip";
  * A number on its tier's colour: osu!'s pill, or red-to-green text over a
  * faint bar of where it stands (Leetify's look), as Settings picks; plain
  * where there is no scale or colours are off. Hovered, a card says where it
- * stands and what that was measured on (Flashy: "a nicer tooltip to include
- * stats like out of how many games, how many players").
+ * stands and what that was measured on.
  */
 export function TierPill({ text, tier, cls, fmt }: { text: string; tier: Tier | null; cls?: string | null; fmt?: (v: number) => string }) {
   const palette = usePalette();

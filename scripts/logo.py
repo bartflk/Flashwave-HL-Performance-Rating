@@ -2,7 +2,7 @@
 
 The name, drawn: a cream lightning bolt (the flash) over two waves, on a
 dark disc in a ring of TF2's HUD tan. It replaced a badge with four
-crosshair ticks that read as a sniper scope (Flashy, October 2026).
+crosshair ticks that read as a sniper scope (October 2026).
 
 Writes ui/public/logo.svg and favicon.svg, and target/hl-logo-1024.png
 (drawn with Pillow at three times the size and scaled down, for clean

@@ -1,4 +1,4 @@
-//! The league snapshot (Q43, Flashy): every ETF2L official's results, rosters
+//! The league snapshot: every ETF2L official's results, rosters
 //! and league ratings, shipped inside the app, so the player lookup, the
 //! medals and the MVPs work on a new install without downloading 5,000+
 //! logs from logs.tf first.
@@ -164,8 +164,8 @@ const UNPACKED_PREFIX: &str = "hl-league-snapshot-";
 
 /// Delete an unpacked snapshot. On Windows a database file can stay held for
 /// a moment after its pool closes, and a delete then fails: each start of the
-/// app left its 118 MB copy in the temp folder (Flashy's had 224 of them,
-/// 15 GB). So a failed delete is tried again for a few seconds.
+/// app left its 118 MB copy in the temp folder.
+/// So a failed delete is tried again for a few seconds.
 fn remove_unpacked(path: std::path::PathBuf) {
     let gone = |p: &Path| {
         for ext in ["", "-wal", "-shm", "-journal"] {

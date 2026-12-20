@@ -20,8 +20,8 @@
 //!
 //! **Pug servers.** A log whose title names a pug server is a pug, whoever
 //! played it: friends who pug together are each other's regulars, so their
-//! protfx games read as scrims (Flashy: "when its a protfx log, its always a
-//! pug"). A kind set by hand still wins over it.
+//! protfx games read as scrims.
+//! A kind set by hand still wins over it.
 //!
 //! **6v6.** The same rules on the owner's 6v6 games alone, with numbers
 //! sized for five teammates instead of eight (the 6v6 plan, P1): a team game

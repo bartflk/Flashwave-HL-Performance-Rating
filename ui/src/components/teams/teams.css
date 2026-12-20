@@ -1,4 +1,4 @@
-/* Teams (Q29) and Flashy's UX passes: season tiles, a season's podiums,
+/* Teams: season tiles, a season's podiums,
    a team page like a player's profile. TF2's own colours on top of the
    app's theme: the warm tan of its HUD, RED and BLU. */
 
@@ -272,7 +272,7 @@
 .yt-mate { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--border); color: var(--text); font-size: var(--fs-small); cursor: pointer; }
 .yt-mate:hover { border-color: var(--accent-dim); color: var(--accent-text); }
 
-/* A team's results open their match page and logs (Flashy). */
+/* A team's results open their match page and logs. */
 .ts-result-row { cursor: pointer; }
 .ts-result-row:hover td { background: rgba(var(--accent-rgb), 0.06); }
 .ts-open-match { color: var(--muted); font-size: var(--fs-small); white-space: nowrap; }
@@ -324,7 +324,7 @@ tr.dc-error .dc-code { color: #e05252; }
 tr.dc-warn .dc-code { color: #e0b440; }
 tr.dc-info .dc-code { color: var(--muted); }
 
-/* A podium's awards (UX pass, Flashy): the Season MVP as the headline, EVPs
+/* A podium's awards: the Season MVP as the headline, EVPs
    numbered, the best of each class in class order with a dash where nobody
    qualified, ratings in one right-hand column. */
 .ts-podium { justify-content: flex-start; }

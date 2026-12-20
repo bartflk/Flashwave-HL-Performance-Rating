@@ -1,4 +1,4 @@
-//! The Maps section in Settings (Q31, Flashy): every map the app knows, with
+//! The Maps section in Settings: every map the app knows, with
 //! where its image, its placement and its callouts come from, and how many
 //! of the player's matches were on it.
 //!

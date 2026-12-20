@@ -1,4 +1,4 @@
-//! Kills in context per player and match (PLAN §11 B and D).
+//! Kills in context per player and match.
 
 use crate::{Db, BATCH_ROWS};
 use anyhow::Result;

@@ -5,7 +5,7 @@
 //! class has as many pairs as the Sniper does. For each component the
 //! question is how often the team whose player was better at it won; for a
 //! set of weights, how often the higher-rated player's team won; and for a logistic model fitted on the pairs, which components carry
-//! weight once the others are known (PLAN §3, "Model v2"; §12, step 0).
+//! weight once the others are known.
 //!
 //! Components are extracted afresh for every performance, including ones the
 //! live model does not use, and measured against a pool of every Sniper

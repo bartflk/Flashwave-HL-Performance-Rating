@@ -4,9 +4,8 @@ import { api } from "../api/client";
 import type { DailyCheck } from "../api/types";
 
 /**
- * The once-a-day ETF2L check (Flashy: "a check 1 time per day when you
- * start up or whenever this info is checked, and if its correct in the
- * app"): ETF2L's seasons, results and final standings read again, at startup
+ * The once-a-day ETF2L check:
+ * ETF2L's seasons, results and final standings read again, at startup
  * and when the ETF2L tab opens. The backend skips it when it ran in the last
  * day or a sync is reading ETF2L anyway; a sync's end asks again. A card
  * shows only when a medal changed.

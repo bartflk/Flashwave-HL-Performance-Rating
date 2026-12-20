@@ -28,7 +28,7 @@ import { LeagueHead } from "../LeagueHead";
 import { Loading, Refreshing, Spinner } from "../Spinner";
 
 /**
- * The ETF2L tab (Q74, Flashy; PLAN §27): Teams and Players as one tab laid
+ * The ETF2L tab: Teams and Players as one tab laid
  * out like etf2l.org -- its own menu, a search over players and teams, and a
  * front page with today's officials, the news and the latest results --
  * in the app's own style, Highlander only.
@@ -76,9 +76,8 @@ function base(l: Loc): Loc {
 const same = (a: Loc, b: Loc) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * Read ETF2L again now (Flashy: "dd14 just won their season today ... want
- * the teams and players with medals to be updated with this, like a
- * refresh"): seasons, results and tables, then every page that shows a
+ * Read ETF2L again now:
+ * seasons, results and tables, then every page that shows a
  * medal, a table or a result is asked again.
  */
 function RefreshEtf2l() {
@@ -100,8 +99,8 @@ function RefreshEtf2l() {
     }
   }
   return (
-    // A square beside the search, the same height (Flashy: "placed
-    // horribly"); what it found under it for a few seconds.
+    // A square beside the search, the same height;
+    // what it found under it for a few seconds.
     <span className="e2-refresh">
       <button
         className="e2-refresh-btn"
@@ -177,13 +176,13 @@ export function Etf2lPage({ active, onOpenMatch }: { active: boolean; onOpenMatc
   );
   useEffect(() => onPlayerAsked(() => setStack((s) => (s[s.length - 1].at === "players" ? s : [...s, { at: "players" }]))), []);
 
-  // Mouse 4 / Alt+Left step back within the tab first (Flashy's Teams rule,
-  // kept): capture phase on window runs before the app's history, and
+  // Mouse 4 / Alt+Left step back within the tab first:
+  // capture phase on window runs before the app's history, and
   // stopPropagation keeps it from also going back a tab.
   const depth = useRef(stack.length);
   const qcDaily = useQueryClient();
-  // The daily check, whenever the tab is opened (Flashy: "whenever this
-  // info is checked"): skipped by the backend if it ran in the last day.
+  // The daily check, whenever the tab is opened:
+  // skipped by the backend if it ran in the last day.
   useEffect(() => {
     if (active) void checkEtf2lDaily(qcDaily);
   }, [active, qcDaily]);
@@ -406,7 +405,7 @@ function LeagueSearch({ onTeam }: { onTeam: (id: number) => void }) {
           {ps.length > 0 && <h4>{t("Players")}</h4>}
           {ps.map((x) => (
             // Someone from your logs who never played an official: still
-            // there to open, greyed (Flashy).
+            // there to open, greyed.
             <button
               key={`p${x.accountId}`}
               className={x.officials === 0 ? "e2-hit e2-hit-out" : "e2-hit"}
@@ -449,8 +448,8 @@ function useLeagueTables(season: number | null) {
   return useQuery({ queryKey: ["leagues", season], queryFn: () => api.getLeagues(season!), enabled: season !== null, staleTime: 5 * 60_000 });
 }
 
-/** A panel waiting on ETF2L (Flashy: "i want more loading indicators, when
- *  its waiting for a API reply on the tables in league overview"): its
+/** A panel waiting on ETF2L:
+ *  its
  *  heading and a waiting line where its rows will be. */
 function WaitingPanel({ title, children }: { title: string; children: string }) {
   return (
@@ -468,7 +467,7 @@ function place(n: number): string {
   return n === 1 ? t("1st") : n === 2 ? t("2nd") : n === 3 ? t("3rd") : t("{0}th", { "0": n });
 }
 
-/** Where the season is (Flashy: group stage or playoffs?): read from the
+/** Where the season is (group stage or playoffs?): read from the
  *  coming week's officials -- their round names and competitions, as the
  *  brackets read them. A season whose lower divisions are in their playoffs
  *  while the top ones still play groups gives both, playoffs first. */
@@ -697,7 +696,7 @@ function tierOf(division: string): number {
 
 /** Each division of the season: its winner once its final is played (a gold
  *  medal), its leader until then. The champions live here rather than on
- *  the banner (Flashy). */
+ *  the banner. */
 function DivisionLeaders({ season, waiting, onTeam, go }: { season: number | null; waiting: boolean; onTeam: (id: number) => void; go: (l: Loc) => void }) {
   const tablesQ = useLeagueTables(season);
   const tables = tablesQ.data;

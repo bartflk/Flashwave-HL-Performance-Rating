@@ -1,7 +1,7 @@
 /**
  * The app's logo -- a flash over two waves in a ring -- drawn in the theme's
- * own colours (Flashy: "logo doesn't change color when changing theme
- * color"): the disc in the panel colour, the ring and the lower wave in the
+ * own colours:
+ * the disc in the panel colour, the ring and the lower wave in the
  * accent (the lower wave in the theme's second colour when it has one), the bolt and the upper wave in the text colour. `public/logo.svg`
  * keeps the Gravel colours for the window icon and the favicon, which a
  * theme cannot reach.

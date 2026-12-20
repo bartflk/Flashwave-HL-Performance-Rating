@@ -8,7 +8,7 @@
 # What killing a player on each class is worth. Medic highest: a Medic pick
 # decides fights. v2, reviewed with a Premiership Sniper: Pyro and Spy were
 # undervalued, and Scout belongs above Engineer outside stopwatch defence.
-# Per-map and per-side values are planned (PLAN.md, "Victim values v2").
+# Per-map and per-side values are planned.
 # What killing each class is worth, before the map, the side and the state of
 # the fight adjust it. These are the model's opinion about who matters, and
 # every one of them should be arguable from how Highlander is played -- see
@@ -135,15 +135,15 @@ even_margin = 0.06
 # for v1. Fitted jointly, the duel and headshot share point the wrong way
 # once kills and deaths are known, so they are cut; DPM goes up on the
 # players' (and function's) say, since it cost nothing in accuracy.
-# Opening duels and untraded kills come from the fights pass (PLAN §11 B).
+# Opening duels and untraded kills come from the fights pass.
 #
-# v3 (PLAN §12 step 1): deaths in context. A death your team trades within
+# v3: deaths in context. A death your team trades within
 # 3 s is not counted (HLTV's traded-death rule), and deaths to a Scout, Spy
 # or Soldier cost a little extra. `hl validate sniper`: 72.4% of winners
 # picked, and 71.3% on matches since Season 34 against 69.3% for v2.
 # "Stationary" deaths were tried and predict nothing, so they stay out.
 #
-# v4 (PLAN §12 step 2): Fight KAST, the share of fights with a kill, assist,
+# v4: Fight KAST, the share of fights with a kill, assist,
 # survival or traded death (HLTV's KAST, per fight). 73.2% of winners picked,
 # 72.3% since Season 34 against 71.3% for v3. Counting survival only after a
 # shot fired validated worse, so surviving a fight counts as it is.
@@ -240,7 +240,7 @@ ours   = [1, 1, 1, 1, 1, 1, 1, 0.75, 0.5]
 # - The respawn-wave cost of a cap (Q25) now earns a place in every class it
 #   was measured for; v7 left it out of four on 690 matchups.
 # ---------------------------------------------------------------------------
-# v11 (4 Oct 2026, Flashy; the class-by-class review): the respawn-wave cost
+# v11: the respawn-wave cost
 # of a cap (Q25) is out of every model. It only exists on KOTH and 5CP, so a
 # rating with it meant one thing on payload and another off it, and it is
 # mostly a consequence -- you cap while your team is dead because your team
@@ -270,12 +270,12 @@ ours   = [1, 1, 1, 1, 1, 1, 1, 0.75, 0.5]
 # The fit wanted deaths at 0.35; held to half the model (0.30 + 0.20), the
 # 0.05 going to kills. Flank deaths and valued kills are gone: with 6x the
 # matchups they add nothing deaths and impact kills do not already say.
-# v12 (Flashy, 22 Oct 2026): every model is half round impact -- the
+# v12: every model is half round impact -- the
 # round-win chance each kill added and each death gave away, measured on 1.2
 # million league kills (round_impact.rs) -- and half what it was, with deaths
 # counting half as much outside the Medic's (a Medic's death is the uber).
 # The weight deaths gave up went to kills and damage: a Sniper who takes more
-# fights and dies more doing it is the proactive one (Flashy: S31 Low, more
+# fights and dies more doing it is the proactive one (S31 Low, more
 # kills, damage and impact than the Sniper rated above him). Picks the next
 # map's winner as well as v11 did (58.0% against 58.0% for Snipers, within
 # a point for every class); it stops paying for not taking fights.
@@ -431,7 +431,7 @@ round_impact       = 0.85
 # v11 (4 Oct 2026): ubers out, drops kept. Ubers repeat what deaths and
 # healing say (a Medic who lives builds them), and the newest games pick
 # better without them; drops are the game's own verdict on a Medic and stay
-# by the same judgement as above (Flashy: "an integral part of the game").
+# by the same judgement as above.
 # v14 (audit RA-2): a Medic's round impact is mostly the round-win chance his
 # own deaths gave away -- he has few kills to add any -- so it is dying under
 # another name, and with it the model was about three-quarters "who died less".

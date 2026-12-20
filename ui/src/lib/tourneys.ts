@@ -1,9 +1,8 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Whether the match list shows tournament dividers (Flashy: "would be nice
- * to have like a separator with a tournament name ... maybe make this a
- * setting"). On unless turned off in Settings; kept in localStorage like the
+ * Whether the match list shows tournament dividers.
+ * On unless turned off in Settings; kept in localStorage like the
  * stat colours.
  */
 const KEY = "hl.tournamentDividers";

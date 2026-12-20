@@ -89,7 +89,7 @@ function fmtAvg(s: DeepStat): string {
   return fmtStat({ ...s, value: s.average });
 }
 
-/** Officials or every game, remembered (Flashy: "for officials by default"). */
+/** Officials or every game, remembered. */
 const SCOPE_KEY = "hl.deep.scope";
 function storedScope(): "officials" | "all" {
   try {
@@ -114,8 +114,7 @@ export function DeepPanels({ accountId }: { accountId: number }) {
   const key = ["player_deep", accountId, scope];
   const q = useQuery({ queryKey: key, queryFn: () => api.getPlayerDeep(accountId, officials), staleTime: 5 * 60_000, placeholderData: keepPreviousData });
   const [cls, setCls] = useState<string | null>(null);
-  // Each step as the backend takes it (Flashy: "step by step and have a
-  // loading bar").
+  // Each step as the backend takes it.
   const [progress, setProgress] = useState<DeepProgress | null>(null);
   useEffect(() => {
     let off: (() => void) | undefined;
@@ -236,8 +235,7 @@ function DeepProgressBar({ p }: { p: DeepProgress | null }) {
 
 /**
  * What the numbers above were made from, step by step, and what is missing
- * and why (Flashy: "all the calculations and stat linking ... a way to see
- * what is missing and why").
+ * and why.
  */
 function CoveragePanel({ c, cov, officials, tooFew }: { c: ClassDeep; cov: DeepCoverage; officials: boolean; tooFew: [string, number][] }) {
   const cl = classLabel(c.class);
@@ -335,7 +333,7 @@ function CoveragePanel({ c, cov, officials, tooFew }: { c: ClassDeep; cov: DeepC
 }
 
 function ClassPanels({ c }: { c: ClassDeep }) {
-  // On by default (Flashy: "the averages be on by default").
+  // On by default.
   const [average, setAverage] = useState(true);
   return (
     <>
@@ -475,7 +473,7 @@ function Verdict({ s, average }: { s: DeepStat; average: boolean }) {
         </StatTip>
       </span>
       <span className="dp-bar" title={t("Better than {0}% of players on the class", { "0": Math.round(s.percentile) })}>
-        {/* Where Poor and Good start, faintly (Flashy): the bottom and top 30%. */}
+        {/* Where Poor and Good start, faintly: the bottom and top 30%. */}
         <span className="dp-zone dp-zone-poor" />
         <span className="dp-zone dp-zone-good" />
         <span className="dp-fill" style={{ width: `${Math.max(3, s.percentile)}%` }} />

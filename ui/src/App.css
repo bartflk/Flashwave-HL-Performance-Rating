@@ -219,9 +219,8 @@
 }
 
 /* One line under the bar in the theme's accent, fading out at both ends (the
-   RED, orange and BLU stripe it replaces read as three unrelated colours,
-   Flashy; it follows the theme, "the orange line in the header doesnt
-   change either"). */
+   RED, orange and BLU stripe it replaces read as three unrelated colours).
+   It follows the theme. */
 .topbar::after {
   content: "";
   position: absolute;
@@ -550,8 +549,8 @@
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  /* Room above, below and between the rows (Flashy: "this header needs
-     more padding top/bottom between the rows"): 16px inside, 14px between,
+  /* Room above, below and between the rows:
+     16px inside, 14px between,
      as every control panel has. */
   padding: 16px;
   display: flex;
@@ -742,7 +741,7 @@
 }
 
 /* Gravel's browns were written here as colours, so on every other theme
-   every second row came out brown (Flashy's audit): the theme's own now. */
+   every second row came out brown: the theme's own now. */
 .match-table tbody tr:hover {
   background: color-mix(in srgb, var(--accent) 10%, var(--bg));
 }
@@ -805,8 +804,8 @@ th.num {
   white-space: nowrap;
 }
 
-/* The match list in a window under 1300 px (Flashy: "fix the match table at
-   1024"): it was 83 px wider than its frame there, scrolling sideways, the
+/* The match list in a window under 1300 px:
+   it was 83 px wider than its frame there, scrolling sideways, the
    Match column holding its 340. Now that column takes what the others leave
    (max-width 0 in an auto table: the rest, and an ellipsis), and the cells
    sit a little closer. */
@@ -1859,7 +1858,7 @@ button.mini {
 /* Settings › Data sources: the name column wide enough for "trends.tf ↗". */
 .sources-list { grid-template-columns: 7.5em minmax(0, 1fr); row-gap: 8px; }
 
-/* ---- Settings: search, side menu, folding sections (Flashy's UX pass) ---- */
+/* ---- Settings: search, side menu, folding sections ---- */
 .settings-page { max-width: 1440px; }
 /* The head on the body's own columns: the title over the side menu, the search
    starting where the sections start, the fold links at the far edge. */
@@ -1942,7 +1941,7 @@ button.mini {
 .set-body > .panel > :nth-child(2) { margin-top: 0 !important; }
 /* A section of several (Interface size: the size, stat colours, tournament
    dividers): each after the first under its own name, a rule and room above,
-   not run together unlabelled (Flashy: "a bit cramped"). */
+   not run together unlabelled. */
 .set-body > .panel + .panel { margin-top: 20px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
 .set-body > .panel + .panel > h2:first-child {
   display: flex; align-items: center; gap: 6px; margin: 0 0 12px;
@@ -2052,8 +2051,8 @@ button.mini {
 .tourney-rule { display: inline-block; width: calc(50% - 90px); height: 1px; background: var(--border); }
 .tourney-between { display: inline-block; width: 180px; text-align: center; color: var(--muted); font-family: var(--font-display); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: var(--ls-caps); }
 
-/* The top bar in a narrow window (Flashy: "fix the top bar at narrow
-   widths"): it gave up a line to wrapping and a sideways scrollbar at 1024 px.
+/* The top bar in a narrow window:
+   it gave up a line to wrapping and a sideways scrollbar at 1024 px.
    Nothing in it wraps; what is said elsewhere goes first. The counts are in
    Sync's tooltip, the SteamID in the badge's menu, the name on its avatar. */
 .brand, .topbar-right, .tabs, .tab, .owner-text, .owner-name, .owner-id { white-space: nowrap; }
@@ -2073,8 +2072,8 @@ button.mini {
   .wordmark > span:not(.beta-tag) { display: none; }
 }
 
-/* The sync card's waterfall (Flashy: "a waterfall 3/4 lines high that fades
-   out"): the newest lines of the activity feed, oldest on top and fading.
+/* The sync card's waterfall:
+   the newest lines of the activity feed, oldest on top and fading.
    A click opens Settings › Activity log. */
 .act-fall {
   display: flex; flex-direction: column; gap: 2px; width: 100%;

@@ -11,8 +11,8 @@ import { sixesComponent } from "../../lib/sixesguide";
 import { t, tx } from "../../lib/i18n";
 
 /**
- * "How ratings work" for 6v6 (Flashy: "is 'how ratings work' page update for
- * 6's as well?"): each role's model from the 6v6 weights, laid out like the
+ * "How ratings work" for 6v6:
+ * each role's model from the 6v6 weights, laid out like the
  * Highlander page, with the parts not measured yet marked and what each one
  * counts for today.
  */

@@ -212,7 +212,7 @@
 .pp-gold { --medal: #e3b341; }
 .pp-silver { --medal: #b9c0c8; }
 .pp-bronze { --medal: #c98a52; }
-/* Medals: rounded squares in the medal's own colour, see-through (Flashy),
+/* Medals: rounded squares in the medal's own colour, see-through,
    the medal drawn in the full colour on top, and the count or label in text. */
 .pp-title, .pp-medal-tile, .ph-medal {
   color: var(--medal);
@@ -421,7 +421,7 @@
 .pp-career-classes .num { text-align: right; font-variant-numeric: tabular-nums; }
 .pp-career-foot { margin-top: 6px; }
 
-/* MVPs (Flashy): a star in violet, beside the medals; a class MVP shows
+/* MVPs: a star in violet, beside the medals; a class MVP shows
    the class too. */
 .pp-mvp { --medal: #b48cff; }
 .pp-mvp-tile { display: flex; gap: 2px; align-items: center; justify-content: center; }
@@ -453,7 +453,7 @@
 .pp-own .pp-links { flex-direction: row; gap: 12px; }
 @media (max-width: 900px) { .pp-side { grid-column: 1 / -1; align-items: stretch; } .pp-sig { align-items: flex-start; text-align: left; } }
 
-/* An official in a list opens its match page and logs (Flashy). */
+/* An official in a list opens its match page and logs. */
 .pp-matches li.pp-open { cursor: pointer; border-radius: 6px; transition: background 0.12s; }
 .pp-matches li.pp-open:hover { background: rgba(var(--accent-rgb), 0.08); }
 .pp-matches li.pp-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -513,7 +513,7 @@
 .pp-foot .pp-links a:hover { border-color: var(--accent-dim); color: var(--accent-text); text-decoration: none; }
 .pp-foot .pp-links a span { color: var(--muted); font-size: var(--fs-xs); }
 
-/* ---- Tables, styled (Flashy's audit): seasons, careers, stats. A tinted
+/* ---- Tables, styled: seasons, careers, stats. A tinted
    header band, alternate rows, a tint on hover, inside a rounded frame. ---- */
 .pp-seasons,
 .pp-career-classes {
@@ -636,8 +636,7 @@ button.pp-alias-more:hover { border-color: var(--accent-dim); background: rgba(v
 .dp-classes .seg { display: inline-flex; align-items: center; gap: 5px; }
 .dp-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .dp-row-head h3 { margin: 0; }
-/* "Show the class average": the app's own checkbox (Flashy: "the checkmark
-   and the text isn't styled"). */
+/* "Show the class average": the app's own checkbox. */
 .dp-avg { position: relative; display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: var(--fs-small); cursor: pointer; user-select: none; }
 .dp-avg input { position: absolute; opacity: 0; width: 0; height: 0; }
 .dp-check {

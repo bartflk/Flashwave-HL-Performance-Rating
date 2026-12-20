@@ -5,8 +5,8 @@ import { t } from "./i18n";
 const SITES = ["trends.tf", "logs.tf", "drops.tf", "more.tf", "demos.tf", "ETF2L", "RGL", "Steam"];
 
 /**
- * An error fit to show (Flashy: "if we have api errors, make a more generic
- * error"): a site that did not answer, refused or failed says so in a line,
+ * An error fit to show:
+ * a site that did not answer, refused or failed says so in a line,
  * without the request, URL and OS error. Anything else, already written for
  * people, comes through as it was. The full text stays in `detail`, for a
  * tooltip.

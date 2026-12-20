@@ -21,8 +21,7 @@ import { MatchOpenings } from "../players/LivesOnMap";
 
 type Tab = "map" | "openings" | "feed" | "fights" | "spread" | "aim" | "timeline";
 
-/** The views, each with its icon (Flashy: "do the same for the round picker
- *  and tabs"). */
+/** The views, each with its icon. */
 const TABS: Array<[Tab, string, IconName]> = [
   ["map", k("Kill map"), "map"],
   ["openings", k("Round openings"), "hex"],

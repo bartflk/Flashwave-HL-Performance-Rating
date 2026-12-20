@@ -1,6 +1,5 @@
 //! `hl logsdump`: a whole logs.tf database, read from a PostgreSQL dump of
-//! its `logs_raw (id, json, time)` table (Flashy: "make a complete index of
-//! players and get the most full comprehensive ratings roundup").
+//! its `logs_raw (id, json, time)` table.
 //!
 //! Two streaming passes over the dump, the JSON parsed on every core with the
 //! app's own reader (`normalize`), format classifier and rating model:
@@ -16,8 +15,7 @@
 //! ETF2L servers) or another team `match` -- scrims and officials on rented
 //! servers. Highlander games are rated in two pools, each with its own 1.00:
 //! `competitive` (official + match) and `pickup` (lobby + pug), so a lobby
-//! stomp is measured against lobbies and not against league play (Flashy:
-//! "do the dedupe and lobby/league split").
+//! stomp is measured against lobbies and not against league play.
 //!
 //! Out comes a separate SQLite file -- never the app's database:
 //!

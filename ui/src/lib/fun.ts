@@ -1,5 +1,5 @@
 /**
- * The fun features' arithmetic (PLAN.md Q88-Q103): personal records, streaks,
+ * The fun features' arithmetic: personal records, streaks,
  * achievements, goals, the map pool, Wrapped, a match's highlights and the
  * export. Pure functions over the games the app already holds, so each is
  * tested in test/fun.test.ts and drawn by components/fun/.
@@ -421,7 +421,7 @@ export interface Wrapped {
   last: FunGame | null;
   /** The best run of 1.00+ games in the year. */
   hotStreak: number;
-  // ---- the fuller Wrapped (Flashy: "put in some nicer stats too") ----
+  // ---- the fuller Wrapped ----
   deaths: number;
   assists: number;
   heal: number;

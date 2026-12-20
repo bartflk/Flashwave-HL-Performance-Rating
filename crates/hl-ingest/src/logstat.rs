@@ -18,8 +18,8 @@ pub struct FromRaw<'a> {
 }
 
 /// Buildings each player destroyed, by the class they were on: `(sentries,
-/// all buildings)`, from the server log's `killedobject` lines (Flashy: "is
-/// there a way to see if a player kills a sentry like a sniper?"). The
+/// all buildings)`, from the server log's `killedobject` lines.
+/// The
 /// destroyer only, not the assist line written beside it; a sentry, a
 /// dispenser or a teleporter, not a sapper an Engineer removed; never an
 /// Engineer's own building.

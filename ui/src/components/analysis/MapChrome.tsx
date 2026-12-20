@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { t } from "../../lib/i18n";
 
 /**
- * The kill map's controls (Flashy's UX pass): a pill toggle for the map's own
+ * The kill map's controls: a pill toggle for the map's own
  * modes, the zoom and full screen buttons floating on the map, the callouts
  * menu, and a legend whose entries switch their layer on and off.
  */
@@ -45,8 +45,7 @@ const PATHS = {
   caret: "M5 6.5 8 9.5l3-3",
   up: "M4 10 8 6l4 4",
   down: "M4 6l4 4 4-4",
-  // Lives on a map's controls (Flashy: "add some icons to differentiate
-  // what buttons do what").
+  // Lives on a map's controls.
   auto: "M8 2.5l1.3 3.2 3.2 1.3-3.2 1.3L8 11.5 6.7 8.3 3.5 7l3.2-1.3zM12.5 11v2.5M11.25 12.25h2.5",
   routes: "M2.5 13C5.5 13 4.5 3 8 3s2.5 10 5.5 10M2.5 8.5c1.5 0 2-2 3.2-2",
   grid: "M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z",
@@ -83,8 +82,8 @@ export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   );
 }
 
-/** A labelled group of a map's controls (Flashy: "this map ui still needs
- *  some clearer interface"): the kill map's and Lives on a map's alike. */
+/** A labelled group of a map's controls:
+ *  the kill map's and Lives on a map's alike. */
 export function CtlGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="ctl-group">

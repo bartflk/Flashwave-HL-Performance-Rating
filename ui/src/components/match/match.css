@@ -1604,7 +1604,7 @@
   .pos-row { grid-template-columns: 1fr; gap: 4px; }
 }
 
-/* STV-only panels without an STV, and the banner (Flashy) */
+/* STV-only panels without an STV, and the banner */
 .stv-locked-body { position: relative; margin-top: 8px; }
 .stv-locked-preview { position: absolute; inset: 0; overflow: hidden; filter: blur(4px); opacity: 0.45; pointer-events: none; user-select: none; }
 .stv-locked-card {
@@ -1653,7 +1653,7 @@
 .stv-fetch-btn { flex: none; }
 @media (max-width: 620px) { .stv-banner { flex-wrap: wrap; } }
 
-/* Demo linking: download on the left, drop on the right (Flashy) */
+/* Demo linking: download on the left, drop on the right */
 .demo-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 12px; }
 .demo-source {
   display: flex;
@@ -1728,7 +1728,7 @@
 .mx-badges { display: inline-flex; align-items: center; gap: 8px; }
 /* The header's badges as pills: one height, text centred, even padding --
    the Share button beside them had stretched them to its height with the
-   text left at the top (Flashy). */
+   text left at the top. */
 .mx-badges .badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 26px; padding: 0 10px; margin: 0; border-radius: 6px; font-size: var(--fs-xs); line-height: 1; vertical-align: middle; }
 
 .mx-board { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 18px 22px 20px; }
@@ -1862,7 +1862,7 @@ button.mx-name:hover, button.mx-name:focus-visible { color: var(--tf2-tan); }
 .part-demos li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: var(--fs-ui); }
 .part-demos-map { font-weight: 600; min-width: 170px; }
 
-/* Head to head (Flashy): two players, log by log, each rating's working. */
+/* Head to head: two players, log by log, each rating's working. */
 .hh { display: flex; flex-direction: column; gap: 12px; }
 .hh-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .hh-head h2 { margin: 0; }
@@ -1899,8 +1899,8 @@ button.mx-name:hover, button.mx-name:focus-visible { color: var(--tf2-tan); }
 .hh-bar > span.good { background: #3fbf6a; }
 .hh-bar > span.poor { background: #e05252; }
 
-/* ---- Match page UX pass (Flashy: "all the buttons styled, put in concrete
-   lined up positions and have more defined paddings"). One rule set for
+/* ---- Match page UX pass.
+   One rule set for
    every section: the same padding, the same header -- title and hint left,
    controls right, on one line -- and one control height. Last in the file,
    so it settles what the sections' own rules left uneven. ---- */
@@ -1990,8 +1990,8 @@ button.mx-name:hover, button.mx-name:focus-visible { color: var(--tf2-tan); }
 .match-page .hh-victims { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .match-page .hh-value { margin-left: auto; white-space: nowrap; }
 
-/* Head to head's two cards, one layout (Flashy: "the box design is very
-   inconsistant"): a header line, six numbers in equal columns -- the same
+/* Head to head's two cards, one layout:
+   a header line, six numbers in equal columns -- the same
    columns in both cards -- and the kills by class as tiles of one size. */
 .match-page .hh-card { display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; }
 .match-page .hh-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -2079,7 +2079,7 @@ button.mx-name:hover, button.mx-name:focus-visible { color: var(--tf2-tan); }
 .match-page .mx-foot { min-height: 48px; }
 
 /* The scoreboard's cells, tighter than the other tables' so it fits the
-   page's column (Flashy: "I don't want to scroll"). It no longer breaks out
+   page's column. It no longer breaks out
    to the window's width: "the full width table is kinda ugly, maybe go
    back". */
 .scoreboard td,
@@ -2102,8 +2102,8 @@ button.mx-name:hover, button.mx-name:focus-visible { color: var(--tf2-tan); }
   .scoreboard .player-name { max-width: 140px; }
   .scoreboard .tier-pill { min-width: 2.2em; padding-inline: 5px; }
 }
-/* At 1024 it was still 20 px wider than its panel (Flashy: "fix the
-   scoreboard tables at 1024 too"): names a little shorter, and the first and
+/* At 1024 it was still 20 px wider than its panel:
+   names a little shorter, and the first and
    last cells off the panel's full 22 px edge. */
 @media (max-width: 1100px) {
   .scoreboard .player-name { max-width: 100px; }
@@ -2143,8 +2143,7 @@ button.mx-name:hover, button.mx-name:focus-visible { color: var(--tf2-tan); }
 /* The scoreboard header's tools: the reading picker and Columns. */
 .sb-head-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
 
-/* The scoreboard runs to the section's edges (Flashy: "remove the side
-   margin padding for the table so there is more space in the section"):
+/* The scoreboard runs to the section's edges:
    no side border or rounding, its outer cells keep the heading's line. */
 .match-page .panel.box > .table-wrap {
   margin-inline: calc(-1 * var(--sec-pad-x));

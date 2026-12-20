@@ -137,7 +137,7 @@ impl Db {
     }
 
     /// ETF2L lists a merc -- someone playing for a team they are not on
-    /// yet -- with no team (Flashy's first DD14 official). Their team is the
+    /// yet -- with no team. Their team is the
     /// one whose players were on their side in the match's logs: for one
     /// match, or every match without it. Keyed by `(match, account)`.
     pub async fn merc_sides(&self, match_id: Option<i64>) -> Result<HashMap<(i64, i64), i64>> {
@@ -357,7 +357,7 @@ impl Db {
                     -- the owner's: a league log stored here (opened from an
                     -- ETF2L page, or a combined log's parts found on logs.tf)
                     -- is still the official it was, or every player in it
-                    -- loses one from the season tables (Flashy: S36 High's
+                    -- loses one from the season tables (S36 High's
                     -- Sniper table thinning out as matches were opened).
                     (EXISTS (SELECT 1 FROM match_context c WHERE c.log_id = r.log_id AND c.kind = 'official')
                      OR EXISTS (SELECT 1 FROM league_log l WHERE l.log_id = r.log_id)

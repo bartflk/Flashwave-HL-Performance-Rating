@@ -15,8 +15,8 @@ import { StvPartsNotice } from "./StvParts";
 
 /**
  * Demo linking: the demos behind this match, and two ways to add one --
- * the SourceTV demo from demos.tf, or a demo of your own dropped on the page
- * (Flashy), checked against the log before it is linked.
+ * the SourceTV demo from demos.tf, or a demo of your own dropped on the page,
+ * checked against the log before it is linked.
  *
  * TF2 cannot open a demo and seek in one console line (`demo_gototick` runs
  * before the demo has loaded), so the flow is two steps: open the demo once
@@ -163,8 +163,8 @@ function PartDemos({ d }: { d: MatchDetail }) {
 }
 
 /**
- * Ask demos.tf again for this match (Flashy: "a refresh button so i can
- * refresh to see if demos.tf updated"): an STV is often uploaded after the
+ * Ask demos.tf again for this match:
+ * an STV is often uploaded after the
  * log was read, and the sync only looks again on its own schedule.
  */
 export function LookAgain({ d }: { d: MatchDetail }) {
@@ -274,7 +274,7 @@ function ByLink({ d }: { d: MatchDetail }) {
  * Read this match again with this version of the app: its demos from their
  * files, then aim and the server log's fights. After an update that reads
  * demos better, the match catches up without a whole rebuild. Also on the
- * round openings view (Flashy: "add the read again button"), whose routes
+ * round openings view, whose routes
  * come from the reading.
  */
 export function ReadAgain({ logId }: { logId: number }) {

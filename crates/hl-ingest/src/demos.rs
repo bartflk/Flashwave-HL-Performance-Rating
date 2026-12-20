@@ -47,7 +47,7 @@ pub async fn set_extra_demo_dirs(db: &Db, dirs: &[String]) -> Result<()> {
 
 pub async fn index_demos(db: &Db, tf: &Path) -> Result<DemoIndexSummary> {
     let (mut files, mut failed) = hl_demos::scan(tf);
-    // And your other folders (Flashy): an archive, demoreviews. A file seen
+    // And your other folders: an archive, demoreviews. A file seen
     // twice, a folder inside tf among them, is one demo.
     // A folder that is not there now -- a drive unplugged -- keeps what was
     // found in it last time, rather than having it all pruned.
@@ -320,8 +320,8 @@ pub async fn fetch_stv(
             .await
             .context("demos.tf has no demo for this match, and ETF2L's could not be used");
     }
-    // The other parts of its recording too (Flashy: "make it fetch the
-    // missing STV parts automatically"): found before when the match is on
+    // The other parts of its recording too:
+    // found before when the match is on
     // the real clock already, and again after the first download puts it
     // there. A part already on this machine is not downloaded again.
     let me = db.get_me().await?;

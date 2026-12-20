@@ -1,4 +1,4 @@
-//! The full scouting report's matches (Flashy, 13 Dec 2026): the opponent's
+//! The full scouting report's matches: the opponent's
 //! scrims and officials this season, and what became of each.
 
 use crate::Db;

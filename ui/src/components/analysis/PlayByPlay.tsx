@@ -197,7 +197,7 @@ function KillTagChips({ k }: { k: KillView }) {
   );
 }
 
-/** Why the chosen player died, on their own deaths only (PLAN §12 step 1). */
+/** Why the chosen player died, on their own deaths only. */
 function DeathTagChips({ k }: { k: KillView }) {
   const t = k.tags;
   if (!t) return null;

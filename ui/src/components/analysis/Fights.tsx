@@ -13,7 +13,7 @@ import { tip } from "../../lib/glossary";
 const HOW = k("From the server log's kills, each with its time: a fight starts after 10 s with no kill, a kill is traded when the killer's team loses someone within 3 s.");
 
 /**
- * Every player's kills in context (PLAN §11 B and D): who opened fights,
+ * Every player's kills in context: who opened fights,
  * whose kills were traded straight back, who only cleaned up, and who died
  * around their own team's uber. A table, one team at a time, the owner's
  * team first; click a row to pick that player for every view.

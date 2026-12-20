@@ -1,7 +1,4 @@
-//! An RGL match page's statistics, read from the match's logs (Flashy: "keep
-//! working and iterating on the rgl page ... i want a lot of the site
-//! features [of tf2esports.com] copied": its per-map team comparison, player
-//! table, awards and medic matchup).
+//! An RGL match page's statistics, read from the match's logs.
 //!
 //! The logs are the ones `rgl::match_more` found and kept. Each log's JSON
 //! comes from the app's own database where the log is stored (an owner's

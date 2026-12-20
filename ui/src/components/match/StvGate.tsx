@@ -4,7 +4,7 @@ import { LookAgain } from "./DemoPanel";
 import { t, tx } from "../../lib/i18n";
 
 /**
- * What the STV demo would add, said where it would add it (Flashy).
+ * What the STV demo would add, said where it would add it.
  *
  * A panel that needs the STV and has none used to vanish, so nobody knew it
  * existed. It now stays, blurred over a sketch of what it shows, with the

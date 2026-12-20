@@ -1,5 +1,4 @@
-//! `hl logsdump-summary`: the few megabytes of a logs.tf index the app ships
-//! (Flashy: "if its only 3-6 mb, just bundle it in the app").
+//! `hl logsdump-summary`: the few megabytes of a logs.tf index the app ships.
 //!
 //! From the index `hl logsdump` writes, keep what the app shows and nothing
 //! more: every Highlander player's name and the other names they used most,

@@ -17,7 +17,7 @@ import "./fun.css";
  */
 export function MatchHighlights({ d }: { d: MatchDetail }) {
   const q = useQuery({ queryKey: ["analysis", d.logId], queryFn: () => api.getMatchAnalysis(d.logId) });
-  // Yours first (Flashy): everyone's is one click away.
+  // Yours first: everyone's is one click away.
   const [mineOnly, setMineOnly] = useState(true);
   const all = useMemo(() => (q.data ? highlights(q.data) : []), [q.data]);
   if (!q.data || all.length === 0) return null;

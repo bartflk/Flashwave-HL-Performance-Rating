@@ -1,4 +1,4 @@
-//! The owner's 6v6 profile (Flashy: "please bring them up to standard"):
+//! The owner's 6v6 profile:
 //! the same reads as the Highlander profile's, over `sixes_rating` by role
 //! instead of `rating` by class. Only the owner's own stored logs: the 6v6
 //! league sample's logs are in `sixes_rating` too, but have no `match` row.

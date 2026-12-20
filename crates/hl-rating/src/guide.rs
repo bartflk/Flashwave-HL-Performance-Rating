@@ -1,4 +1,4 @@
-//! The rating explained, from the live model (Flashy).
+//! The rating explained, from the live model.
 //!
 //! The "How ratings work" page is built from this, not written by hand: every
 //! class's components and weights come from the same [`Weights`] the rating

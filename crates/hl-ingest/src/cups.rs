@@ -1,9 +1,7 @@
 //! ETF2L's other Highlander tournaments, as a section of their own beside
-//! the seasons (Flashy: "a section for 1 day cups and smaller tournaments
-//! added as a side thing ... maybe a tournaments tab so you could explore
-//! them since seasons are the main"): the one-night cups, the Experimental
-//! Cups, the Nations' Cups, the Highlander Open and the preseason cups
-//! (Flashy: "preseason cups under tournaments").
+//! the seasons:
+//! the one-night cups, the Experimental
+//! Cups, the Nations' Cups, the Highlander Open and the preseason cups.
 //!
 //! A tournament is every competition ETF2L files under one name: "Highlander
 //! Experimental Cup #10" holds its group stage and each bracket's Grand

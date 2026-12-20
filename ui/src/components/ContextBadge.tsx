@@ -57,7 +57,7 @@ export function ContextBadge({ c }: { c: MatchContext }) {
 }
 
 /**
- * Q63 (Flashy): the badge as a menu -- set the match's kind by hand when the
+ * Q63: the badge as a menu -- set the match's kind by hand when the
  * app got it wrong, or give it back to the app. Kept through every sync.
  */
 export function KindPicker({ logId, c, children }: { logId: number; c: MatchContext; children?: React.ReactNode }) {

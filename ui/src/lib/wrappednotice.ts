@@ -2,9 +2,8 @@ import { useSyncExternalStore } from "react";
 import { wrappedYear } from "./fun";
 
 /**
- * Wrapped's banner on Matches and its notification (Flashy: "put a banner
- * up on the matches page that you can click away so people can see it and
- * a notification"). Shown in December and January, each until closed, once
+ * Wrapped's banner on Matches and its notification.
+ * Shown in December and January, each until closed, once
  * per year; opening Wrapped closes both.
  */
 type Which = "banner" | "notice";

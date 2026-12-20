@@ -1,5 +1,4 @@
-//! The owner's 6v6 profile, to the Highlander profile's standard (Flashy:
-//! "i dont see this back on the 6v6 page. please bring them up to standard").
+//! The owner's 6v6 profile, to the Highlander profile's standard.
 //!
 //! The same [`hl_rating::profile`] summary -- form, career, trend, best and
 //! worst games, officials/scrims/pugs, who you played -- built from

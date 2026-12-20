@@ -27,7 +27,7 @@ import { Backdrop } from "../Backdrop";
 import { BanTag } from "../BanTag";
 
 /**
- * The league's screens (Q29, and Flashy's UX passes), shown inside the ETF2L
+ * The league's screens, shown inside the ETF2L
  * tab (Q74): every ETF2L Highlander season as a tile -- its banner from
  * ETF2L's news, who won it, how you did -- then a season's podiums and
  * division tables, then a team's own page, built like a player's profile,

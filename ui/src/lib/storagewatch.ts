@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 import { api } from "../api/client";
 
 /**
- * A card when the app's copies pile up (Flashy: "a notification if you have
- * more than 2 backups and also notify you if you exceed 5 gb"): more than
+ * A card when the app's copies pile up:
+ * more than
  * two backups, or the database, its backups and what was left behind them
  * over 5 GB together. Looked at when the app starts and after every sync.
  * Dismissed, it stays away until there are more backups or another GB.

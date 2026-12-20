@@ -1,13 +1,12 @@
-//! Where a game's damage per minute and accuracy stand on their class
-//! (Flashy, October 2026: "a colour-coded damage per minute, like osu has
-//! colours for difficulties ... and this for accuracy"): each class's
+//! Where a game's damage per minute and accuracy stand on their class:
+//! each class's
 //! values at fixed percentiles of the games held, the top 1% the last. An
 //! official counts fully, a scrim half and a pug a quarter, so the scale is
 //! what serious games look like.
 //!
 //! Each class also has a scale per map where enough games were played on
-//! it (Flashy: "300 dpm on steel on sniper is crazy vs 300 dpm on
-//! koth_product"): a stat is placed among the class's games on that map,
+//! it:
+//! a stat is placed among the class's games on that map,
 //! and on the class as a whole where the map has too few.
 
 use anyhow::Result;
@@ -31,8 +30,7 @@ pub struct ClassScale {
     /// Games each was measured on.
     pub dpm_games: usize,
     pub accuracy_games: usize,
-    /// Of those games, the officials, and the players they were played by
-    /// (Flashy: "out of how many games, how many players").
+    /// Of those games, the officials, and the players they were played by.
     pub dpm_officials: usize,
     pub accuracy_officials: usize,
     pub dpm_players: usize,
@@ -185,8 +183,8 @@ pub async fn stat_scales(db: &Db) -> Result<StatScales> {
     for (c, v) in acc {
         classes.entry(c).or_default().set_accuracy(v);
     }
-    // The logs.tf archive's scales where it has them (Flashy: "compare to
-    // more than just the games we have right now"): millions of games
+    // The logs.tf archive's scales where it has them:
+    // millions of games
     // against the thousands held here. A map only the games here have
     // enough of keeps their scale.
     let mut info = None;
@@ -251,8 +249,8 @@ impl StatScales {
 }
 
 /// The owner's games as percentiles of their class (on the map where it has
-/// a scale): what the match list's Class % sort orders by (Flashy: "add the
-/// class % switch to the matches list too"). Keyed by log id.
+/// a scale): what the match list's Class % sort orders by.
+/// Keyed by log id.
 pub async fn own_percentiles(db: &Db, account: u32, stat: Stat) -> Result<BTreeMap<i64, f64>> {
     let scales = stat_scales(db).await?;
     let mut out = BTreeMap::new();

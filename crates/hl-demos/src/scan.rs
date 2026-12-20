@@ -111,7 +111,7 @@ pub fn scan(tf: &Path) -> (Vec<DemoFile>, Vec<(PathBuf, String)>) {
 /// `demoreviews/2024/s34/week3` is four.
 const EXTRA_DEPTH: usize = 8;
 
-/// Every `.dem` in another folder of yours (Flashy: an archive on another
+/// Every `.dem` in another folder of yours (an archive on another
 /// drive, a demoreviews folder), subfolders included. These are copies of
 /// demos recorded at the time, so the file's date is when recording stopped
 /// -- for a SourceTV demo too, which in `tf/demos/stv` would be a download

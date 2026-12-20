@@ -5,9 +5,8 @@ export type RankBy = "value" | "pct";
 
 /**
  * DPM and accuracy sorted by the number, or by where it stands among the
- * class's games on the map (Flashy: "is it possible to sort accuracy and
- * damage by percentile?"; "add the class % switch to the matches list
- * too"): the same percentile their colour shows. Remembered per table.
+ * class's games on the map:
+ * the same percentile their colour shows. Remembered per table.
  */
 export function useRankBy(id: string): [RankBy, (r: RankBy) => void] {
   const key = `hl.${id}.rankBy`;

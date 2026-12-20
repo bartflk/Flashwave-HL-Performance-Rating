@@ -3,7 +3,7 @@ import { t } from "../../lib/i18n";
 import { SettingsIcon, type IconName } from "./icons";
 
 /**
- * One section of Settings (Flashy's UX pass): an icon, a title, a line
+ * One section of Settings: an icon, a title, a line
  * saying what it is for, an (i) with the longer story, and a fold that is
  * remembered. The panel inside keeps its own controls; its old heading and,
  * with `hideIntro`, its old first paragraph are hidden, since this header

@@ -1,5 +1,4 @@
-//! Seasons from before the league sample's window (Flashy, October 2026,
-//! for Clark: "are you still working on adding seasons prior to s24?").
+//! Seasons from before the league sample's window.
 //!
 //! ETF2L's API has every Highlander season back to Season 1 (January 2012):
 //! results, tables, and every match's page with who played. What it lacks is
@@ -389,7 +388,7 @@ pub async fn import(db: &Db, sources: &crate::sources::Sources, w: &hl_rating::W
 }
 
 /// Where the dump's index is looked for when none is set: where `hl
-/// logsdump` wrote it on Flashy's machine.
+/// logsdump` wrote it by default.
 pub const DEFAULT_INDEX: &str = "F:/logs.tf database/index-v2.sqlite3";
 /// The setting naming the index, once chosen.
 pub const INDEX_KEY: &str = "logs_dump_index";

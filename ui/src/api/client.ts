@@ -323,7 +323,7 @@ const realApi = {
   getParts: (logId: number) => invoke<PartScore[]>("get_parts", { logId }),
   /** Fetch one part's log from logs.tf and score it. */
   fetchPart: (partId: number) => invoke<MatchDetail | null>("fetch_part", { partId }),
-  /** Where you walked in one match, one route per life (PLAN §14). */
+  /** Where you walked in one match, one route per life. */
   getPaths: (logId: number) => invoke<PathRow[]>("get_paths", { logId }),
   getBuildings: (logId: number) => invoke<BuildingRow[]>("get_buildings", { logId }),
   /** Whether a downloaded demo is deleted once it has been read (Q23). */
@@ -369,7 +369,7 @@ const realApi = {
     if (!path) return null;
     return invoke<Backup>("save_backup_as", { path });
   },
-  /** What the demo says about one player's aim in one match (PLAN §14).
+  /** What the demo says about one player's aim in one match.
    *  Without a player it answers for the owner, as it always did. */
   getAim: (logId: number, player?: number) => invoke<AimResponse>("get_aim", { logId, player }),
   /** Null when the match has no STV timeline to read (Q27). */

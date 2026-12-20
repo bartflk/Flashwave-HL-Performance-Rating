@@ -1,4 +1,4 @@
-//! The league sample in the rating pool (Flashy, September 2026).
+//! The league sample in the rating pool.
 //!
 //! A rating says how a game compares with the pool of games on the same
 //! class. That pool was only the owner's own matches -- a few hundred logs
@@ -57,7 +57,7 @@ async fn performances_of(db: &Db, w: &Weights, ids: Vec<i64>) -> Result<Vec<(i64
 /// Rates up to `limit` sample logs downloaded since the last full pass,
 /// against its baselines and scale, as [`crate::rating::rate_logs`] does for
 /// the owner's: a season the downloader has just reached is ranked as its
-/// logs land, not at the next Sync (Flashy: "#1 of 1" in AFA 2025).
+/// logs land, not at the next Sync.
 ///
 /// `tried` holds logs tried this run that gave no rating: one with no
 /// rateable player stays unrated and is not read again. Returns the logs read (0 when there

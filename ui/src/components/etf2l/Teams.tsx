@@ -11,8 +11,8 @@ import { tierOf } from "./Brackets";
 import { Loading } from "../Spinner";
 
 /**
- * The ETF2L tab's Teams (Flashy: "looks very discombobulated… come up with a
- * nice design"): a search beside the title, your teams as cards with their
+ * The ETF2L tab's Teams:
+ * a search beside the title, your teams as cards with their
  * record drawn as a bar, then every team of the current season by division,
  * the way ETF2L lists a season's teams.
  */
@@ -141,8 +141,7 @@ export function TeamsLanding({ onTeam }: { onTeam: (id: number) => void }) {
           <h2 className="ts-section">{tx("Teams in {0}", { "0": seasonTitle(latest) })}</h2>
           {/* Two divisions a row, in tier order (Prem beside High, Mid beside
               Low), each pair the same height; one left over takes the
-              row and splits its list in two, so no column runs on alone
-              (Flashy: "the teams columns are un-even"). */}
+              row and splits its list in two, so no column runs on alone. */}
           <div className="tm-divs">
             {divisions.map((d, i) => {
               const wide = divisions.length % 2 === 1 && i === divisions.length - 1;

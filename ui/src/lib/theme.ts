@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { k } from "./i18n";
 
 /**
- * The colour theme (Q10, function's ask; more and your own, Flashy).
+ * The colour theme (suggested by function): built-in ones and your own.
  *
  * A theme is the set of colour roles index.css declares (`--bg`, `--panel`,
  * `--accent-hi` …) — no component knows themes exist. The first four are
@@ -49,8 +49,7 @@ export type Theme = {
   /** A second colour, for the logo's lower wave (Miku's pink hair ties);
    *  the accent when left out. */
   second?: string;
-  /** The map screenshot behind the page's headers or around the page
-   *  (Flashy: "can you put images like this into the app per theme"). */
+  /** The map screenshot behind the page's headers or around the page. */
   backdrop?: BackdropMap;
   /** Made in the app; editable and removable. */
   custom?: boolean;

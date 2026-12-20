@@ -26,7 +26,7 @@ const SETTLED_FOR: Duration = Duration::from_secs(20);
 
 /// A demo smaller than this is still being recorded, however long it has
 /// sat still. TF2 can hold a recording at 0 bytes for the whole match and
-/// write it at the end (Flashy, 30 Sept 2026: two demos "finished" 25 s
+/// write it at the end (two demos "finished" 25 s
 /// after they were created, at 0 bytes, so the after-game check ran at the
 /// start of the match and gave up long before its log existed). A played
 /// match's demo is megabytes; a header alone is about a kilobyte.

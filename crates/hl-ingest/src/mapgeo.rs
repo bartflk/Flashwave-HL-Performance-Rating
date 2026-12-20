@@ -1,4 +1,4 @@
-//! Maps read from the player's own TF2 files (Flashy, 13 Dec 2026): a
+//! Maps read from the player's own TF2 files: a
 //! top-down picture of where players can stand, and the objectives, for
 //! maps with no overview image and for exact control points everywhere.
 //!

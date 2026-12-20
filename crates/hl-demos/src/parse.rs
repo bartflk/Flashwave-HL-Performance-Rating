@@ -1,4 +1,4 @@
-//! Reading a demo's packets (PLAN §14): where every player stood and looked,
+//! Reading a demo's packets: where every player stood and looked,
 //! tick by tick.
 //!
 //! The rest of this crate reads only a demo's 1072-byte header. This module

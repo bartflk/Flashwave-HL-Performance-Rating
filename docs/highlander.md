@@ -6,9 +6,7 @@ a league rule, a wiki-documented game mechanic, or a claim from competitive
 players — and the three are labelled, because they are not the same kind of
 thing. Sources at the bottom.
 
-Read `PLAN.md` §11 for what the community says *wins* games and how each claim
-could be tested. This file is the ground underneath that: what the game
-actually is.
+This file is the ground under the rating: what the game actually is.
 
 ---
 

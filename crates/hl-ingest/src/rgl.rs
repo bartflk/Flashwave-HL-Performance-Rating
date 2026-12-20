@@ -1,5 +1,5 @@
-//! RGL's North American Highlander, read live for the RGL tab's first page
-//! (Flashy: "make a very rudimentary rgl page"; PLAN §30). Nothing is
+//! RGL's North American Highlander, read live for the RGL tab's first page.
+//! Nothing is
 //! stored yet: the seasons, a season's map pool and its divisions' teams
 //! come from RGL's public API, `https://api.rgl.gg/v0`, and are kept in
 //! memory for half an hour. A team's page (roster, results, its other
@@ -7,12 +7,11 @@
 //! side) are read the same way. A season's matches are read one by one
 //! (RGL's paged match list ignores its filter and carries no scores), for
 //! its standings and results; the league's bans come from its paged list.
-//! A decided match does not change, so it is kept on disk (`rgl_match`,
-//! Flashy: "store finished seasons on disk"): a finished season opens from
+//! A decided match does not change, so it is kept on disk:
+//! a finished season opens from
 //! there, a live one asks RGL only for the matches still to be played.
 //!
-//! RGL's API is a free service, so it is asked as little as it can be
-//! (Flashy: "make sure to properly use the api to not overburden them"):
+//! RGL's API is a free service, so it is asked as little as it can be:
 //! - at most 4 requests a second, under the 5 its `RateLimit-*` headers
 //!   allow, waiting out the window when they say none are left (`http.rs`);
 //! - one request at a time for the same answer: two screens wanting a
@@ -200,7 +199,7 @@ pub struct RglSeason {
 #[serde(rename_all = "camelCase")]
 pub struct RglDivision {
     pub name: String,
-    /// Its place on the app's ETF2L ladder (PLAN §30), for comparing.
+    /// Its place on the app's ETF2L ladder, for comparing.
     pub tier: Option<&'static str>,
     pub teams: Vec<RglTeam>,
 }
@@ -223,7 +222,7 @@ pub struct RglTeam {
     pub team_status: Option<String>,
 }
 
-/// RGL's division on the ETF2L ladder, as Flashy chose.
+/// RGL's division on the ETF2L ladder.
 pub fn tier_of(division: &str) -> Option<&'static str> {
     Some(match division {
         "Invite" => "Premiership",
@@ -369,9 +368,7 @@ pub async fn season(db: &Db, sources: &Sources, id: i64) -> Result<RglSeason> {
 }
 
 /// A season's card on the Seasons page: its best division's top three, its
-/// teams across every division, and its first and last match date (Flashy:
-/// "keep working and iterating on the rgl page ... i want a lot of the site
-/// features copied", tf2esports' Events page).
+/// teams across every division, and its first and last match date.
 ///
 /// What it asks RGL: the season's page, its divisions and each division's
 /// teams (the season's own read already needs them, and they are kept on
@@ -494,8 +491,7 @@ async fn season_span(db: &Db, sources: &Sources, id: i64, ids: &[i64], over: boo
 /// the dates and the full count show where they are already known, from
 /// disk or memory, and nothing more is asked. On a cold start that would
 /// otherwise have been two matches and four or five team lists for each of
-/// some twenty-five seasons (Flashy: "make sure to properly use the api to
-/// not overburden them. I wanna make this very critical").
+/// some twenty-five seasons.
 pub async fn season_card(db: &Db, sources: &Sources, id: i64, full: bool) -> Result<RglSeasonCard> {
     let (head, over) = season_head(db, sources, id).await?;
     let groups = head.groups();
@@ -805,9 +801,8 @@ pub struct RglTeamHistory {
 /// for its newest twelve rather than made to wait ten minutes.
 const HISTORY_SEASONS: usize = 12;
 /// How many a team page reads on its own: the season shown and the two
-/// before it, about 26 requests the first time (Flashy, 1 Nov 2026: "make
-/// sure to properly use the api to not overburden them. I wanna make this
-/// very critical"). The rest only when asked for, with the page's "Read
+/// before it, about 26 requests the first time.
+/// The rest only when asked for, with the page's "Read
 /// older seasons", up to [`HISTORY_SEASONS`].
 pub const HISTORY_SEASONS_FIRST: usize = 3;
 /// Opponents listed.
@@ -1467,8 +1462,7 @@ pub async fn player_more(db: &Db, sources: &Sources, input: &str) -> Result<RglP
 // ---- A match's lineups, earlier meetings and logs ------------------------------
 
 /// What a match page shows beyond RGL's match: who was on each team then,
-/// the two teams' earlier meetings, and the match's logs (Flashy: "up to
-/// parity with etf2l"; the ETF2L match page has all three).
+/// the two teams' earlier meetings, and the match's logs.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RglMatchMore {

@@ -435,7 +435,7 @@ export interface NewsPost extends NewsItem {
   html: string;
 }
 
-/** One of RGL's NA Highlander seasons (PLAN §30). */
+/** One of RGL's NA Highlander seasons. */
 export interface RglSeasonItem {
   id: number;
   name: string;
@@ -1267,7 +1267,7 @@ export interface SyncDone {
   fetched: number;
   failed: number;
   stats: IndexStats;
-  /** What every step did; null for a rebuild (Flashy: a more descriptive
+  /** What every step did; null for a rebuild (a more descriptive
    *  sync card). */
   report?: SyncReport | null;
 }
@@ -2216,7 +2216,7 @@ export interface KillView {
   tags: KillTags | null;
 }
 
-/** What one kill meant (PLAN §11 B). Not exclusive. */
+/** What one kill meant. Not exclusive. */
 export interface KillTags {
   /** First kill of a fight: more than 10 s after the previous kill. */
   opening: boolean;
@@ -2592,7 +2592,7 @@ export interface Backups {
   items: Backup[];
 }
 
-/** One life as a route across the map, from your own demo (PLAN §14). */
+/** One life as a route across the map, from your own demo. */
 export interface PathRow {
   demoId: number;
   seq: number;
@@ -3655,7 +3655,7 @@ export interface RglLink {
   won: boolean | null;
 }
 
-// ---- The fun features (PLAN.md Q88-Q103) ------------------------------------
+// ---- The fun features ------------------------------------
 
 /** One of your games, for records, goals, achievements and Wrapped. */
 export interface FunGame {
@@ -3788,7 +3788,7 @@ export interface ReplayShot {
   ended: boolean;
 }
 
-// ---- The full scouting report (Flashy, 13 Dec 2026) ----------------------
+// ---- The full scouting report ----------------------
 
 export interface ScoutLog {
   logId: number;

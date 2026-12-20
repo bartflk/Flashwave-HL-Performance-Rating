@@ -1,6 +1,6 @@
 /* The ETF2L tab (Q74): etf2l.org's flow in the app's own style. */
 
-/* Wider than the other pages (Flashy: "the body is very slim"): a front
+/* Wider than the other pages: a front
    page with a rail beside it needs the room. */
 .content.e2-page {
   /* TF2's colours, as on the match page: the HUD's tan, RED and BLU. Every
@@ -35,7 +35,7 @@
 .e2-brand { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; min-width: 0; }
 /* One line, or two as a whole (useOneLine): the title alone on the first,
    the menu and the search together under it, rather than the search
-   dropping to a line of its own (Flashy). On one line nothing wraps; on two,
+   dropping to a line of its own. On one line nothing wraps; on two,
    the search goes under the menu, whole, only if even they do not fit. */
 .e2-head:not(.stacked) { flex-wrap: nowrap; }
 .e2-head:not(.stacked) .e2-brand,
@@ -145,7 +145,7 @@
 .e2-hit:hover { background: rgba(var(--accent-rgb), 0.12); }
 .e2-hit-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .e2-hit-meta { color: var(--muted); font-size: var(--fs-small); white-space: nowrap; }
-/* Someone who never played an official: there, but greyed (Flashy). */
+/* Someone who never played an official: there, but greyed. */
 .e2-hit-out { color: var(--faint); }
 .e2-hit-out .e2-hit-meta { color: var(--faint); font-style: italic; }
 
@@ -425,7 +425,7 @@
 .e2-search-big::before { left: 14px; }
 .e2-search-big input[type="search"] { font-size: var(--fs-section); padding-top: 11px; padding-bottom: 11px; padding-left: 38px; }
 
-/* Players: someone who never played an official, greyed (Flashy). */
+/* Players: someone who never played an official, greyed. */
 .player-hit.out { opacity: 0.55; }
 .player-hit.out:hover,
 .player-hit.out.active { opacity: 0.85; }
@@ -685,7 +685,7 @@
 .e2-logs { display: flex; flex-wrap: wrap; gap: 6px; }
 .e2-etf2l-link { align-self: flex-start; }
 
-/* ---- Home, fleshed out (Flashy: the home page misses more info) --------- */
+/* ---- Home, fleshed out (the home page misses more info) --------- */
 .e2-home > .e2-strip { grid-column: 1 / -1; }
 .e2-titles { display: flex; flex-direction: column; gap: 2px; }
 .e2-titles .muted { font-size: var(--fs-small); }
@@ -1008,7 +1008,7 @@ button.rc-card:hover .rc-name { color: var(--tf2-tan); }
 
 
 
-/* ---- The bracket, Challonge-style (Flashy: "kinda mangled") ------------- */
+/* ---- The bracket, Challonge-style ------------- */
 .br-scroll { overflow-x: auto; margin: 0 -4px; padding: 4px 4px 8px; }
 .br-box { position: relative; }
 .br-band {
@@ -1119,7 +1119,7 @@ button.rc-card:hover .rc-name { color: var(--tf2-tan); }
 .rc-comments li.staff { padding-left: 12px; border-left: 3px solid var(--tf2-tan); background: rgba(var(--accent-rgb), 0.05); border-radius: 0 6px 6px 0; }
 .rc-c-staff { padding: 1px 6px; border-radius: 4px; background: rgba(var(--accent-rgb), 0.18); color: var(--accent); font-size: var(--fs-micro); font-weight: 700; letter-spacing: var(--ls-caps); }
 
-/* ---- Teams (Flashy: "looks very discombobulated") ------------------------- */
+/* ---- Teams ------------------------- */
 /* The search beside the title. Not a flex item's 360px basis any more: in
    the page's column that set its height, and the icon floated in the gap. */
 .tm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
@@ -1256,7 +1256,7 @@ button.rc-card:hover .rc-name { color: var(--tf2-tan); }
 .tm-row-head span:first-child, .tm-row-head span:nth-child(4), .tm-row-head span:nth-child(5) { text-align: right; }
 .tm-row.tm-row-head:hover { background: none; }
 
-/* ---- The bracket, bigger and with more pop (Flashy) ------------------------ */
+/* ---- The bracket, bigger and with more pop ------------------------ */
 .br-bracket {
   background:
     radial-gradient(90% 120% at 100% 0%, rgba(var(--accent-rgb), 0.07), transparent 55%),
@@ -1326,9 +1326,8 @@ button.rc-card:hover .rc-name { color: var(--tf2-tan); }
 .e2-logs { flex-direction: column; align-items: flex-start; }
 .mp-logs { flex-direction: column; align-items: flex-start; }
 
-/* ---- The visual pass (Flashy: "some of the texts presented could have a
-   transparent background like the playoffs info", "the tables ... are not
-   styled at all", "more color variance") ---- */
+/* ---- The visual pass
+   ---- */
 
 /* Text on a banner sits on smoked glass, so a bright map shot behind it
    never washes it out. */
@@ -1444,7 +1443,7 @@ button.rc-card:hover .rc-name { color: var(--tf2-tan); }
 .e2-head.stacked .e2-head-tools { flex: 1 1 260px; max-width: 420px; min-width: 220px; }
 
 /* Waiting on ETF2L: the season strip's place held by a quiet card, the
-   teams page's tables by a line (Flashy: "more loading indicators"). */
+   teams page's tables by a line. */
 .e2-strip-wait {
   margin: 0 0 16px;
   padding: 18px 20px;

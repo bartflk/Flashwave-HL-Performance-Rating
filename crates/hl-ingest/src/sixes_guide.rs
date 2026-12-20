@@ -1,5 +1,5 @@
-//! "How ratings work" for 6v6 (Flashy: "is 'how ratings work' page update
-//! for 6's as well?"): every role's model as the 6v6 rating uses it, from
+//! "How ratings work" for 6v6:
+//! every role's model as the 6v6 rating uses it, from
 //! the same `weights.sixes.toml`, so a refit redraws the page.
 //!
 //! What each component means is written in the UI, where the translations

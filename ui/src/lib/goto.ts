@@ -220,7 +220,7 @@ export function onOpenTournament(open: (name: string) => void): () => void {
 
 const LEAGUE_MATCH_EVENT = "hl:league-match";
 
-/** The ETF2L tab, on one official's match page, with its logs (Flashy: a
+/** The ETF2L tab, on one official's match page, with its logs (a
  *  player's or team's latest officials could not be opened). */
 export function openLeagueMatch(matchId: number) {
   ask("league-match", matchId);
@@ -287,7 +287,7 @@ export function onCompare(f: () => void): () => void {
   return () => window.removeEventListener(COMPARE_EVENT, f);
 }
 
-/** The full scouting report's team (Flashy, 13 Dec 2026), and whether to
+/** The full scouting report's team, and whether to
  *  build it (find and import their matches) on opening. */
 let scouting: { teamId: number; fixtureTime: number | null; build: boolean } | null = null;
 const SCOUT_EVENT = "hl:scout";

@@ -13,8 +13,8 @@ import { Help, StatTip } from "../StatTip";
 import { MatchupRow, type RowUnit } from "./Matchups";
 
 /**
- * A 6v6 match's matchups (audit P2, Flashy: "the audit [should] check for
- * differences between highlander and 6's"): role against role -- the
+ * A 6v6 match's matchups:
+ * role against role -- the
  * pockets, the roamers, the two Scouts by role, the Demomen and the Medics --
  * on the 6v6 rating, where the class matchups paired nine Highlander classes
  * and said "not rated yet" for ratings 6v6 never gets.

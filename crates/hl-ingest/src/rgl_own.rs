@@ -1,10 +1,7 @@
-//! Which of the owner's matches were RGL matches (Flashy chose "B now":
-//! RGL context on the owner's matches -- the season, division, week and
-//! opponent, and the way to the RGL match page -- without counting them as
-//! officials, so no rating or pool changes).
+//! Which of the owner's matches were RGL matches.
 //!
-//! Gently, as every RGL read must be (Flashy: "make sure to properly use the
-//! api to not overburden them"): at most once a [`KEEP_S`], one profile read
+//! Gently, as every RGL read must be:
+//! at most once a [`KEEP_S`], one profile read
 //! for the owner -- an owner RGL does not know costs that and nothing more --
 //! then their newest [`MAX_MATCHES`] RGL matches, each match's logs found the
 //! way the RGL match page finds them and kept on disk for good there. The

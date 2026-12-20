@@ -6,7 +6,7 @@ import type { RglTeam } from "../src/api/types.ts";
 const team = (id: number, name: string, seeding: number | null, status: string | null = "Active", finalRank: number | null = null): RglTeam => ({ id, name, tag: null, finalRank, seeding, teamStatus: status });
 
 test("dropped teams take no seed, and the seeds are numbered again over the rest", () => {
-  // The Invite list Flashy sent: seeds 1 and 3 dropped out.
+  // An Invite list: seeds 1 and 3 dropped out.
   const rows = divisionRows([
     team(1, "Locked In Syndrome", 1, "Dead"),
     team(2, "Team Fun", 2),

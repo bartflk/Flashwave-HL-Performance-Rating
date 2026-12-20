@@ -37,7 +37,7 @@ use std::collections::HashMap;
 /// v11: the cap's respawn cost out of every class; Medic ubers, Heavy kills
 /// in context and Spy deaths out (the class-by-class review).
 /// v12: round impact is half of every model; deaths count half as much
-/// outside the Medic's, their weight going to kills and damage (Flashy).
+/// outside the Medic's, their weight going to kills and damage.
 /// v13: deaths on payload and attack/defend maps weighed apart; a Sniper's
 /// there count a third of a KOTH death (measured: under a kill each, a KOTH
 /// death about 1.4).
@@ -204,19 +204,19 @@ pub enum Component {
     Opening,
     /// Share of kills not traded straight back.
     Untraded,
-    /// Deaths the team did not trade within 3 s (PLAN §12 step 1).
+    /// Deaths the team did not trade within 3 s.
     UntradedDeaths,
     /// Deaths to a Scout, Spy or Soldier.
     FlankDeaths,
     /// Deaths near a spot already killed from twice in the same life.
     StationaryDeaths,
-    /// Share of fights with a kill, assist, survival or traded death (PLAN §12 step 2).
+    /// Share of fights with a kill, assist, survival or traded death.
     FightKast,
     /// The same, with survival counted only when the player fired in the fight.
     FightKastEngaged,
-    /// Impact kills, each also scaled by its situation (PLAN §12 step 3).
+    /// Impact kills, each also scaled by its situation.
     SituationKills,
-    /// Win chance the player's kills added up, in points (PLAN §12 step 5).
+    /// Win chance the player's kills added up, in points.
     /// Where `SituationKills` scales a kill's value by its state, this *is*
     /// the state's value, measured and unnormalised: a kill at even numbers
     /// is worth 0.19 and a clean-up at four up 0.05.
@@ -239,8 +239,7 @@ pub enum Component {
     RoundImpact,
     /// Deaths on a payload or attack/defend map (v13). `Deaths` is the same
     /// count on the symmetric maps (KOTH, 5CP): a class can weigh the two
-    /// apart, as the Sniper's measured cost of a death does (Flashy: "on
-    /// attack you should be dying and taking risks").
+    /// apart, as the Sniper's measured cost of a death does.
     DeathsAttackDefend,
 }
 
@@ -505,7 +504,7 @@ pub fn extract(
                 .map(|f| f64::from(f.caps_mates_dead) * all10),
             // KOTH and 5CP only. On payload and attack/defend a capture
             // moves the attackers' spawn up, so the wait it adds to their
-            // dead is the mode working, not a cost (Flashy): left out, like
+            // dead is the mode working, not a cost: left out, like
             // on a map with no points.
             Component::CapsSpawnDelay => (flags.cp && !flags.attack_defend)
                 .then(|| impact.and_then(|i| i.fights))

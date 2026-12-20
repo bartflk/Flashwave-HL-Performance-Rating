@@ -1,6 +1,5 @@
 //! `hl logsdump-sixes`: every 6v6 game in the logs.tf dump, read the way the
-//! 6v6 rating reads the owner's own (the 6v6 plan, P5; Flashy: the release
-//! is "when the 6v6 matches have been parsed from the 120 gig sample").
+//! 6v6 rating reads the owner's own.
 //!
 //! One pass over the dump. The logs read are the index's (`hl logsdump`):
 //! 6v6 by its classifier, each game uploaded twice read once, officials,
@@ -200,8 +199,8 @@ pub async fn pool(file: &Path, out: &Path) -> Result<()> {
 }
 
 /// `hl sixes-sample-fill`: the 6v6 league sample's logs.tf JSON from the
-/// dump instead of logs.tf (Flashy: "use the F:\logs.tf database when you
-/// need the mass data"). trends.tf lists which logs are ETF2L 6v6 officials;
+/// dump instead of logs.tf.
+/// trends.tf lists which logs are ETF2L 6v6 officials;
 /// every listed log still without its JSON is looked for in one pass over
 /// the dump, and stored as from "logs.tf dump". The raw logs still come
 /// from drops.tf, by the app. The app must be closed (its database).

@@ -1,5 +1,4 @@
-// Keep `target` from ballooning (Flashy: "so it doesn't balloon into 60 gigs
-// again" -- hl-queue's had reached 68 GB, the main checkout's 25).
+// Keep `target` from ballooning.
 //
 // Runs before every `npm run dev` and `npm run build` (so `npm run release`
 // too). Cargo never deletes old build output on its own: every dev, test and

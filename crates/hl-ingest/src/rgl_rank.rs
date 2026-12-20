@@ -1,6 +1,4 @@
-//! An RGL Highlander power ranking, after tf2esports.com's Rankings page
-//! (Flashy: "keep working and iterating on the rgl page ... i want a lot of
-//! the site features [of tf2esports.com] copied").
+//! An RGL Highlander power ranking, after tf2esports.com's Rankings page.
 //!
 //! RGL's API gives no ranking, so it is worked out here, and only from
 //! matches the app already has: the live season's (read for Home) and the

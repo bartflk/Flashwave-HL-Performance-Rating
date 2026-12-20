@@ -1225,7 +1225,7 @@
 .co-list li { cursor: pointer; font-size: var(--fs-small); }
 .co-list li:hover { background: rgba(var(--muted-rgb), 0.12); }
 
-/* --- the kill map's controls (Flashy's UX pass, 13 Oct) --- */
+/* --- the kill map's controls --- */
 
 /* The bar over the map: the layer, whose, and the layer's own options. */
 .km-bar {

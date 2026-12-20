@@ -1,6 +1,6 @@
 //! Requests that failed lately, so a screen opened again does not ask again
-//! straight away (Flashy, auditing the profile's requests: "see if we can
-//! cache stuff to lessen the load"). A site that is down, or a lookup that
+//! straight away.
+//! A site that is down, or a lookup that
 //! failed, is left alone for a quarter of an hour; what was stored before
 //! is shown meanwhile. In memory only: a restart tries again.
 

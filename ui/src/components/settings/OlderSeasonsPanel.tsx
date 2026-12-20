@@ -13,13 +13,13 @@ const FIRST_IN_WINDOW = 24;
 /** logs.tf began in 2013: before Season 5, results and medals but no logs. */
 const FIRST_WITH_LOGS = 5;
 /** Season 19 (summer 2019): ETF2L gives a deadline for every match's time
- *  and nobody who played, and its teams' rosters are in no log near it
- *  (Flashy's import, October 2026): results and medals only. */
+ *  and nobody who played, and its teams' rosters are in no log near it:
+ * results and medals only. */
 const NO_LOGS = new Set([19]);
 
 /**
- * Seasons before the league sample's six years (Flashy, October 2026, for
- * Clark: "are you still working on adding seasons prior to s24?"). ETF2L has
+ * Seasons before the league sample's six years.
+ * ETF2L has
  * every season's results and who played; their logs are found in the
  * logs.tf dump's index, then downloaded from drops.tf and rated like the
  * rest of the league. On a computer without the dump it says so.

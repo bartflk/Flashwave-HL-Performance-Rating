@@ -1,5 +1,5 @@
-//! ETF2L's recruitment posts for the ETF2L tab (Q74, Flashy: "recruitments
-//! would be nice to incorporate"): players looking for a team and teams
+//! ETF2L's recruitment posts for the ETF2L tab:
+//! players looking for a team and teams
 //! looking for players, Highlander only.
 //!
 //! The ETF2L API lists them newest first, twenty a page, filtered by
@@ -134,8 +134,8 @@ pub async fn latest(db: &Db, sources: &Sources, format: hl_core::GameFormat) -> 
     }
 }
 
-// ---- One post, read from its page (Flashy: "is it possible to get the
-// actual post?"). Neither ETF2L API carries a post's text, its date or its
+// ---- One post, read from its page.
+// Neither ETF2L API carries a post's text, its date or its
 // comments; the post's own page on etf2l.org has them all, so the app reads
 // that page when a post is opened. If ETF2L changes the page, the parts not
 // found are simply missing and the card still links to the post.

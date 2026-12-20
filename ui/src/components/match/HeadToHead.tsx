@@ -15,8 +15,8 @@ import { Loading } from "../Spinner";
 import { Help, StatTip } from "../StatTip";
 
 /**
- * Two players in one match, log by log (Flashy: "more granular info and a
- * breakdown on the ratings that I can inspect"): rating, impact, kills,
+ * Two players in one match, log by log:
+ * rating, impact, kills,
  * deaths, damage, who they killed and their duel on every log, and each
  * rating opened into its parts -- the raw number, where it stands among
  * everyone on that class and map, its weight, and what it added.
@@ -129,8 +129,8 @@ export function HeadToHead({ d }: { d: MatchDetail }) {
           <div className="hh-totals">
             {[0, 1].map((i) => (
               <div key={i} className={`hh-card hh-${i === 0 ? "a" : "b"}`}>
-                {/* One layout for both cards (Flashy: "the box design is very
-                    inconsistant"): the name and what their kills were worth on
+                {/* One layout for both cards:
+                    the name and what their kills were worth on
                     top, six numbers in fixed columns, then the kills by class
                     as tiles of one size. */}
                 <header className="hh-card-head">

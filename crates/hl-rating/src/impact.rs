@@ -23,7 +23,7 @@ pub struct KillCtx {
     pub counts: bool,
     /// Its assist counts (inside a round; logs.tf credits feign-death assists).
     pub assist_counts: bool,
-    /// `(diff, adv)` from the fights pass (PLAN §12 step 3), where it has run.
+    /// `(diff, adv)` from the fights pass, where it has run.
     pub situation: Option<(i8, i8)>,
 }
 
@@ -45,7 +45,7 @@ pub struct Impact {
     /// Round impact (v12): round-win chance added by kills, less that given
     /// away by deaths, in rounds. `None` without a server log.
     pub round: Option<f64>,
-    /// The player's kills in context (PLAN §11 B), where the fights pass has
+    /// The player's kills in context, where the fights pass has
     /// read the log. `None` without a raw log.
     pub fights: Option<FightCounts>,
 }

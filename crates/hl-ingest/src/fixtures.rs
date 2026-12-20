@@ -1,4 +1,4 @@
-//! Upcoming officials and head-to-head records (Q48, Flashy; PLAN §27).
+//! Upcoming officials and head-to-head records.
 //!
 //! ETF2L lists every scheduled match in one short list
 //! (`/matches?scheduled=1`, a handful at a time even mid-season); it is

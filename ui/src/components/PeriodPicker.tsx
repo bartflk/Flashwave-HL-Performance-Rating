@@ -25,8 +25,7 @@ const shortDate = (t: number) =>
  * to the day after its last, and counts every game in it.
  *
  * `range` off leaves out a season's dates under the select, for a page that
- * shows them itself: the match list puts them on a divider in its table
- * (Flashy: "the date appears behind the buttons on the right").
+ * shows them itself: the match list puts them on a divider in its table.
  */
 /** `sixes`: 6v6's seasons, on the 6v6 profile and match list (the parity pass). */
 export function PeriodPicker({ range = true, sixes = false }: { range?: boolean; sixes?: boolean }) {

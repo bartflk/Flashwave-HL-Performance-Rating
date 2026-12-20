@@ -179,7 +179,7 @@ pub struct PlayerRow {
     /// Every class played, longest first.
     pub classes: Vec<(TfClass, i64)>,
     /// Each class played, longest first: what the class icons' hover card
-    /// shows (Flashy: airshots, backstabs and accuracy per class moved off
+    /// shows (airshots, backstabs and accuracy per class moved off
     /// the scoreboard into it).
     pub class_lines: Vec<ClassStat>,
     pub time_s: i64,

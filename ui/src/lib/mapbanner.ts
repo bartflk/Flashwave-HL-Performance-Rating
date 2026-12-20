@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 
 /**
- * A season banner from its own map pool (Flashy: the RGL home "with a
- * picture in there just like the etf2l highlander"): RGL publishes no season
+ * A season banner from its own map pool:
+ * RGL publishes no season
  * artwork, and an ETF2L 6v6 season may have none, so the season's maps stand
  * in -- the top-down picture of one of them the app holds (built in, or the
  * player's own), the same map for the same season every time.

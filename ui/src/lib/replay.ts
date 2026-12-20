@@ -1,4 +1,4 @@
-// The round replay's reading of a round (Flashy, 13 Dec 2026: health,
+// The round replay's reading of a round (health,
 // buildings, hits, points, a scoreboard, a free camera). Pure functions over
 // `ReplayRound`, kept apart from drawing so they can be tested.
 

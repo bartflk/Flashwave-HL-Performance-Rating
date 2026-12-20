@@ -570,7 +570,7 @@ impl Db {
 
     /// What each player played for this team in its officials: `(account,
     /// class, seconds)`, from the logs of its ETF2L matches, most time first
-    /// per account (Flashy: the class must be the one played for the team,
+    /// per account (the class must be the one played for the team,
     /// not the one played most in the owner's pugs).
     pub async fn team_classes(&self, team: i64) -> Result<Vec<(u32, String, i64)>> {
         let rows = sqlx::query(

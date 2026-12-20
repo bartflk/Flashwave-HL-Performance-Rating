@@ -1,7 +1,5 @@
 //! Every active ETF2L ban, for a "Banned" tag beside the player's name
-//! wherever the app shows one (Flashy: "we need to add etf2l bans and have
-//! them applied if they have them active"; the effect chosen: a badge
-//! everywhere, nothing taken out of ratings or awards).
+//! wherever the app shows one.
 //!
 //! ETF2L's `GET /bans?status=active` lists them, a hundred a page, each with
 //! the player's SteamID, start, end and reason. Read at most once a

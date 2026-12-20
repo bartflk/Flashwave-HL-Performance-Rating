@@ -1,4 +1,4 @@
-//! Callouts (Q28, Flashy): named zones on each map, and where players spent
+//! Callouts: named zones on each map, and where players spent
 //! their time in them.
 //!
 //! Callouts are the community's words, not data: no file in the game says
@@ -458,7 +458,7 @@ pub async fn positions(db: &Db, data: &Path, log_id: i64, map: &str) -> Result<O
     if !any {
         return Ok(None);
     }
-    // Sides from the log (Flashy): a combined log's demos can have the teams
+    // Sides from the log: a combined log's demos can have the teams
     // in each other's colours, and a player's colour in whichever demo came
     // first put half of one team with the other. The log's team is one per
     // player for the whole match. Anyone the log does not have keeps the

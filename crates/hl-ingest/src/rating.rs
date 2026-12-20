@@ -74,7 +74,7 @@ async fn rate_all_inner(
         }
     }
 
-    // Pass 2: the pools. The owner is in them now (Flashy): with the league
+    // Pass 2: the pools. The owner is in them now: with the league
     // in the pool they are one player among thousands, where in their own
     // matches alone they were half of their class's pool and were left out
     // so as not to be measured against themselves. Only their officials, once

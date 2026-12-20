@@ -70,7 +70,7 @@ export function useLive() {
   };
 }
 export const secs = (iso: string | null) => (iso ? Date.parse(iso) / 1000 : 0);
-/** RGL's division on the ETF2L ladder (PLAN §30), as the backend's tier_of. */
+/** RGL's division on the ETF2L ladder, as the backend's tier_of. */
 export const LADDER: Record<string, string> = { Invite: "Premiership", Advanced: "High", Main: "Mid", Intermediate: "Low", Amateur: "Low", Newcomer: "Open" };
 /** "Today", "Tomorrow" or the date, for a day's heading. */
 export function dayLabel(time: number): string {

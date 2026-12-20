@@ -1,6 +1,6 @@
 # tf2esports.com: features to bring into the RGL tab (and the app)
 
-Looked at on 12 Nov 2026 (Flashy: "i want a lot of the site features copied as well, make a list").
+Looked at on 12 Nov 2026.
 tf2esports.com covers every league and format; the app's RGL tab covers RGL's NA Highlander, from
 RGL's public API (api.rgl.gg), logs.tf (via drops.tf by Icewind) and the app's own ratings. Each
 item says where its data would come from, and whether it can be built without asking a service

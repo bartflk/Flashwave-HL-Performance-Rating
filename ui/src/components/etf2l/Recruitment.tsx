@@ -15,8 +15,8 @@ import { Loading } from "../Spinner";
 import { balanceWrap } from "../../lib/balance";
 
 /**
- * ETF2L's recruitment, Highlander only (Q74; Flashy: "recruitments would be
- * nice to incorporate"): players looking for a team and teams looking for
+ * ETF2L's recruitment, Highlander only:
+ * players looking for a team and teams looking for
  * players, newest first, filtered by class and skill. A player opens their
  * profile in the app, a team its page; the post itself is on etf2l.org.
  */

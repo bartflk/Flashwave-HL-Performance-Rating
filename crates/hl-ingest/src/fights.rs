@@ -1,4 +1,4 @@
-//! Kills in context (PLAN §11 B and D): which kill opened a fight, which
+//! Kills in context: which kill opened a fight, which
 //! was traded straight back, which only cleaned up, and how kills and
 //! deaths sit around the ubers.
 //!
@@ -33,11 +33,11 @@ pub const FORCE_SHARE: i64 = 40;
 
 /// A death within this many units of a spot the player already got
 /// [`STATIONARY_KILLS`] kills from, in the same life, is "stationary": the
-/// Sniper rule to move after a kill or two (PLAN §11, §12 step 1).
+/// Sniper rule to move after a kill or two.
 pub const STATIONARY_UNITS: f64 = 300.0;
 pub const STATIONARY_KILLS: usize = 2;
 
-/// The classes that take and hold space together (PLAN §11, "four groups").
+/// The classes that take and hold space together.
 pub fn is_combo(c: TfClass) -> bool {
     matches!(c, TfClass::Medic | TfClass::Demoman | TfClass::Heavy | TfClass::Pyro)
 }
@@ -111,7 +111,7 @@ pub struct FightStats {
     pub deaths_to_combo: u32,
     /// Deaths near a spot already killed from twice in the same life.
     pub stationary_deaths: u32,
-    /// Fight KAST (PLAN §12 step 2): fights the player was alive for, and
+    /// Fight KAST: fights the player was alive for, and
     /// those where they got a kill or assist, survived, or had every death
     /// in it traded.
     pub fights_present: u32,
@@ -345,7 +345,7 @@ fn cap_costs(gs: &GameState) -> Vec<(u32, u32, u32)> {
 /// §18b). The usual wait is per colour over the whole log, where
 /// `hl situation --spawn-delay` has the round's map to key it by.
 ///
-/// Not on payload or attack/defend (Flashy): there a capture moves the
+/// Not on payload or attack/defend: there a capture moves the
 /// attackers' spawn up, and the wait that adds is the mode, not a mistake.
 /// A round whose map is unknown is kept.
 fn cap_spawn_delays(gs: &GameState, map_of_round: &dyn Fn(u32) -> Option<String>) -> Vec<(u32, u32)> {
@@ -442,11 +442,11 @@ pub fn kill_credits(raw: &RawLog) -> Vec<(i64, u32, f64)> {
 /// Bump to recompute every stored log's fights on the next pass.
 /// 2: deaths in context (traded, by killer group, stationary).
 /// 3: Fight KAST.
-/// 4: each kill's situation (numbers and uber advantage), PLAN §12 step 3.
+/// 4: each kill's situation (numbers and uber advantage).
 /// 5: what each capture cost -- enemies alive, own team dead (Q17, Q25).
 /// 6: each kill's credit, shared with whoever damaged the victim (Q6b).
 /// 7: the long respawn delays each capture cost the capper's dead (Q25, §18b).
-/// 8: ...but not on payload or attack/defend (Flashy).
+/// 8: ...but not on payload or attack/defend.
 pub const VERSION: i64 = 8;
 
 /// Logs written per transaction by [`derive_all`].

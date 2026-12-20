@@ -656,7 +656,7 @@
   font-size: var(--fs-small);
 }
 
-/* ---- Profile, tidied (Flashy: "sauce up the profile page"): the hero, a
+/* ---- Profile, tidied: the hero, a
    sticky row of tabs, the class toolbar, then one section at a time. ---- */
 
 .pf-tabs {

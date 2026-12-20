@@ -1,4 +1,4 @@
-//! The fun features' commands (PLAN.md Q88-Q103).
+//! The fun features' commands.
 
 use crate::error::{CmdError, CmdResult};
 use crate::AppState;

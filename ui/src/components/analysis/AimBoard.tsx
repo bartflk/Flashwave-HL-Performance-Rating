@@ -3,7 +3,7 @@ import type { AimRow } from "../../api/types";
 import { t, tx } from "../../lib/i18n";
 
 /**
- * The kills on a target, seen down your own scope (PLAN §14).
+ * The kills on a target, seen down your own scope.
  *
  * The centre is the head you killed. A dot is where your crosshair sat
  * relative to it: right of centre means you were aiming to their right, above

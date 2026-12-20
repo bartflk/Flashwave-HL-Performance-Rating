@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { t } from "../lib/i18n";
 
 /**
- * Something is happening (Q81, Flashy: "a lot of actions that take a time
- * loading, i want a bunch of places to have a loading spinner"). A ring in
+ * Something is happening.
+ * A ring in
  * the colour of the text around it, as tall as that text, so it fits a
  * hint, a button or a heading alike.
  */

@@ -41,7 +41,7 @@ export function LifeList(props: {
 }) {
   const { rows, tickRate, focus, onFocus, partial, stv, onFetchStv, fetching } = props;
   // No scroll bar: an arrow at the top or bottom says there is more that
-  // way, and scrolls a page when clicked (Flashy's UX pass).
+  // way, and scrolls a page when clicked.
   const list = useRef<HTMLOListElement>(null);
   const [more, setMore] = useState({ up: false, down: false });
   const measure = useCallback(() => {

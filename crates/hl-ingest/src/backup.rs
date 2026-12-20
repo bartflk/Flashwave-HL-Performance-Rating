@@ -9,7 +9,7 @@
 //! copy while the app is still using the original, and the result is a plain
 //! database file that can be copied back by hand.
 //!
-//! **Size** (Flashy, October 2026: a tester's folder had reached 14 GB). Five
+//! **Size** (a tester's folder had reached 14 GB). Five
 //! whole copies were fine at 200 MB; the league sample made the database 1.5
 //! to 2.3 GB, half of it every official's logs.tf JSON and server log, which
 //! the league sample downloads again anyway. So a copy leaves those out

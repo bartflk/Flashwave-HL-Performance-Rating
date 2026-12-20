@@ -1,4 +1,4 @@
-//! A team as ETF2L's API describes it (Q48, Flashy; PLAN §27): its tag,
+//! A team as ETF2L's API describes it: its tag,
 //! links, former names, who is on it now and in what role, and every
 //! competition it entered -- the cups included, which the league tables do
 //! not hold.

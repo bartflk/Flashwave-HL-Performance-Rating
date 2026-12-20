@@ -1,5 +1,5 @@
 /**
- * Share cards (Q89, Flashy: "sharing a picture is quite a good idea"): a
+ * Share cards: a
  * match, a season, a profile, a record or a Wrapped card as a PNG in the
  * app's look, for Discord. Drawn on a canvas from a plain description, in
  * the theme's own colours and fonts, so every card is one layout and nothing

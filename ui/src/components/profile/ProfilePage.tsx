@@ -55,7 +55,7 @@ const THIN_SAMPLE = 20;
 
 /**
  * The owner's profile: Highlander by class, or 6v6 by role (`format`), the
- * same page either way (Flashy: "please bring them up to standard").
+ * same page either way.
  */
 export function ProfilePage({
   steamid,
@@ -186,8 +186,8 @@ export function ProfilePage({
 
       {tab === "rating" && (
         <>
-          {/* The card another player's page shows, on your own too (Flashy,
-              16 Nov 2026): the rating on the league scale, the bars and
+          {/* The card another player's page shows, on your own too:
+              the rating on the league scale, the bars and
               your ranks per season. Highlander's; 6v6 has its own below. */}
           {!sixes && ownAccount !== null && active && (
             <section className="panel own-rating-card">
@@ -751,9 +751,8 @@ function RecentSixesOfficials({ p, onOpenMatch }: { p: Profile; onOpenMatch: (lo
 }
 
 /**
- * The plain numbers beside the rating, as trends.tf leads with them (Flashy:
- * "damage per minute, accuracy, time played, wins and losses ... at a
- * glance"): over the same games as the rest of the page.
+ * The plain numbers beside the rating, as trends.tf leads with them:
+ * over the same games as the rest of the page.
  */
 function HeadlineStrip({ h, cls }: { h: Headline; cls: string }) {
   const hours = Math.floor(h.seconds / 3600);

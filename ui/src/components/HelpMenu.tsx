@@ -6,8 +6,8 @@ import { openRatingGuide } from "../lib/sixesguide";
 import { t } from "../lib/i18n";
 
 /**
- * The top bar's "?" (Flashy: "can this page be put somewhere thats easier to
- * see ... like in a dropdown in the main menu"): How ratings work for each
+ * The top bar's "?":
+ * How ratings work for each
  * format, the activity log, and a problem report to paste. The bookmarks
  * menu's look, so the two read as one row.
  */

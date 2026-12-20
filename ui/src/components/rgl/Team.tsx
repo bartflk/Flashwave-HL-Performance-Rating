@@ -18,7 +18,7 @@ import { Reading, OnRgl } from "./bits";
 import { rowOf } from "../../lib/rglrank";
 
 /**
- * Teams, as the ETF2L tab's (Flashy: "up to parity with etf2l"): a name
+ * Teams, as the ETF2L tab's: a name
  * search, your teams from your RGL career, and the live season's teams by
  * division with their record so far. The search asks RGL once a word, three
  * letters at least, as the header's does; the rest is read already for Home.
@@ -237,7 +237,7 @@ export const useTeamHistory = (id: number | null, all = false) =>
 /**
  * A team page reads its newest three seasons on its own; the rest, up to
  * twelve, only when asked here: each is a dozen requests to RGL the first
- * time (Flashy: "make sure to properly use the api to not overburden them").
+ * time.
  */
 function ReadOlder({ d, onRead }: { d: RglTeamHistory; onRead: () => void }) {
   const left = Math.min(d.seasonsLinked, 12) - d.seasons.length;

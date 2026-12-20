@@ -108,5 +108,4 @@ logs.tf holds under a second id, which is where syncing again cannot help.
 
 Scout picks on KOTH were measured again, properly this time, and the answer
 is the opposite of the guess: on KOTH the Scout is the average class to
-kill, and on stopwatch he is the *best* one. Nothing changed in the app —
-the write-up is in `PLAN.md` under Q4 if you want the numbers.
+kill, and on stopwatch he is the *best* one. Nothing changed in the app.

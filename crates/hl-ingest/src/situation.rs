@@ -216,7 +216,7 @@ pub fn toml_table(f: &HashMap<KillState, f64>, source: &str) -> String {
 }
 
 /// What a kill in each state is worth as a change in win chance, rather than
-/// as a factor against the even-numbers kill (PLAN §12 step 5).
+/// as a factor against the even-numbers kill.
 ///
 /// The same measurement the factors come from, left in the units it was made
 /// in: at even numbers with no uber a kill takes its team from 50.0% to

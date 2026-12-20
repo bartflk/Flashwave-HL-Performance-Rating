@@ -32,7 +32,7 @@ function pairedSides(v: PositionsView): Set<string> {
 }
 
 /**
- * Q28 (Flashy): where each player spent the match, by callout -- the
+ * Q28: where each player spent the match, by callout -- the
  * anchors and the rotators. From the STV's every-second positions, so only
  * for a match with one, and only on a map whose callouts are drawn.
  *

@@ -55,7 +55,7 @@ export function Settings({
   const sync = useSyncStatus();
   const busy = sync.state === "running";
 
-  // Flashy's UX pass: a search, a side menu, and sections that fold.
+  // A search, a side menu, and sections that fold.
   const [query, setQuery] = useState("");
   const [foldAll, setFoldAll] = useState({ n: 0, closed: false });
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
@@ -393,7 +393,7 @@ export function Settings({
 
 /**
  * Where the data comes from, and who made it possible: the sites this app
- * reads, credited by name where a person runs them (Flashy: drops.tf is
+ * reads, credited by name where a person runs them (drops.tf is
  * Icewind's).
  */
 function SourcesPanel() {
@@ -528,9 +528,8 @@ function UpdatesPanel({ version }: { version: string }) {
 
 /** What changed in each release, newest first; the same notes as on GitHub. */
 /**
- * The league's officials (Flashy: "update this league sample data every
- * time you sync ... but also someone could manually update the snapshot for
- * themselves"): how current it is, and a button that catches up now, with
+ * The league's officials:
+ * how current it is, and a button that catches up now, with
  * each step shown as it goes.
  */
 function LeagueDataPanel() {
@@ -869,9 +868,7 @@ function ThemePanel() {
   return (
     <div className="panel">
       <h2>{t("Theme")}</h2>
-      {/* The map behind the page (Flashy: "have it on the sides like when you
-          have the body in the middle and the map on the left and right,
-          kinda like a steam profile"). */}
+      {/* The map behind the page. */}
       <div className="th-backdrop-row">
         <span className="th-backdrop-label">{t("Map backdrop")}</span>
         <div className="km-seg" role="radiogroup" aria-label={t("Map backdrop")}>
@@ -992,7 +989,7 @@ function ThemePanel() {
   );
 }
 
-/** How big the whole interface is drawn: for 2K and 4K screens (Flashy). */
+/** How big the whole interface is drawn: for 2K and 4K screens. */
 function ScalePanel() {
   const scale = useScale();
   return (
@@ -1022,7 +1019,7 @@ function ScalePanel() {
   );
 }
 
-/** Tournament dividers in the match list, on or off (Flashy). */
+/** Tournament dividers in the match list, on or off. */
 function TournamentDividersPanel() {
   const on = useTournamentDividers();
   return (
@@ -1049,7 +1046,7 @@ function TournamentDividersPanel() {
   );
 }
 
-/** How the scoreboard colours damage per minute and accuracy (Flashy). */
+/** How the scoreboard colours damage per minute and accuracy. */
 function StatColoursPanel() {
   const palette = usePalette();
   const pcts = [0, 10, 25, 40, 55, 70, 80, 90, 95, 99];
@@ -1155,7 +1152,7 @@ function DemosPanel() {
 }
 
 /**
- * Other folders with demos in them (Flashy): an archive on another drive,
+ * Other folders with demos in them: an archive on another drive,
  * demoreviews folders. Scanned with their subfolders, and only ever read:
  * the clean-up after a sync deletes demos the app downloaded, never these.
  */

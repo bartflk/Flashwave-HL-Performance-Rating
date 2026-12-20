@@ -1,7 +1,6 @@
 /**
- * A wrapping row that never leaves one piece alone on its last line (Flashy:
- * "a lot of stuff like this has to happen in the app"; the Columns button,
- * or the Class group, dropping under a full line of everything else). Used
+ * A wrapping row that never leaves one piece alone on its last line.
+ * Used
  * as a ref, `ref={balanceWrap}`: React 19 runs the cleanup it returns.
  *
  * Where the row would end with a single child under a line of two or more,

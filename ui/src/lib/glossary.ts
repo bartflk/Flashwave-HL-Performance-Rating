@@ -2,8 +2,7 @@ import { k } from "./i18n";
 
 /**
  * What every number in the app means, how it is worked out, and where it
- * comes from (Q80, Flashy: "a lot of people are giving me questions about a
- * lot of the ratings, mvp allocation and how everything is decided").
+ * comes from.
  *
  * One entry per statistic, shown by `StatTip` on hover; `more` points at the
  * section of the How ratings work page that says it at length. Keep these

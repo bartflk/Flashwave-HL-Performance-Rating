@@ -302,8 +302,8 @@ export function SeasonView({ id, onTeam, more }: { id: number; onTeam: (id: numb
 // ---- A season's standings and results ----------------------------------------
 
 /**
- * A season's standings and results (Flashy: "continue work on the RGL
- * page"). RGL gives only a final rank, so the tables are worked out from
+ * A season's standings and results.
+ * RGL gives only a final rank, so the tables are worked out from
  * the matches, each read on its own at RGL's pace: about 40 s the first
  * time, then kept for half an hour.
  */

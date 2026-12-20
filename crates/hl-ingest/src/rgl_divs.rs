@@ -1,8 +1,8 @@
-//! RGL divisions on the scoreboard (PLAN §30, phase 3): a player ETF2L has
+//! RGL divisions on the scoreboard: a player ETF2L has
 //! no division for gets their RGL one, from RGL's roster lists. Worked out
 //! at most once a [`KEEP_S`] in the background and stored; reading a match
-//! never asks RGL (Flashy: "make sure to properly use the api to not
-//! overburden them"). Finished seasons' rosters are kept on disk for good
+//! never asks RGL.
+//! Finished seasons' rosters are kept on disk for good
 //! by `rgl::division_stints`, so a day's pass reads only the running season.
 
 use crate::catalogue::PlayerDivision;

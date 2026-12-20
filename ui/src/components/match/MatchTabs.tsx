@@ -20,7 +20,7 @@ const SECTIONS: Array<[string, string]> = [
 ];
 
 /**
- * Q82 (Flashy): a sticky row of link tabs under the match's header, one per
+ * Q82: a sticky row of link tabs under the match's header, one per
  * section the page actually drew, the one in view marked. A click opens the
  * section if it was folded and scrolls to it.
  */

@@ -6,7 +6,7 @@ import { t } from "../../lib/i18n";
 import { RglMark } from "../RglMark";
 
 /**
- * The division of the people you play (Q38, Flashy): every player's ETF2L
+ * The division of the people you play: every player's ETF2L
  * division at the time of the match -- the season it was in, or their
  * nearest season within a year, shown faded -- and each side's average.
  */

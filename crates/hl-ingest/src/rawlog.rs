@@ -44,7 +44,7 @@ pub struct RawLog {
     /// Everything else the game state needs (see `state.rs`), in log order.
     pub events: Vec<Event>,
     /// Every `shot_fired`: `(time, account)`. Tells a player who fired in a
-    /// fight from one who sat it out (Fight KAST, PLAN §12 step 2).
+    /// fight from one who sat it out (Fight KAST).
     pub shots: Vec<(i64, u32)>,
 }
 

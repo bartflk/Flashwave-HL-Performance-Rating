@@ -9,8 +9,8 @@ import { classLabel } from "../analysis/common";
 import { Loading } from "../Spinner";
 
 /**
- * Thirteen years of logs.tf in a card (Flashy: "build the bundled logs.tf
- * summary"): every Highlander game on each class, competitive -- officials
+ * Thirteen years of logs.tf in a card:
+ * every Highlander game on each class, competitive -- officials
  * and other team games -- apart from pickup (TF2Center lobbies and pugs),
  * each rated against all of logs.tf history, with a rank among the class's
  * regulars and a rating a year. From the summary built into the app: no

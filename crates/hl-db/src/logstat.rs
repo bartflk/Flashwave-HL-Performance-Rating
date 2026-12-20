@@ -292,8 +292,8 @@ impl Db {
     }
 
     /// Every main-class game of 5 minutes or more: `(class, damage, seconds,
-    /// weight, map, account)`, an official weighing 1, a scrim 0.5 and a pug 0.25
-    /// (Flashy: "take the DPM from scrims and pugs less serious"). The map
+    /// weight, map, account)`, an official weighing 1, a scrim 0.5 and a pug 0.25.
+    /// The map
     /// is the log's own, or none for a combined log or one over several maps.
     pub async fn dpm_sample(&self) -> Result<Vec<(String, i64, i64, f64, Option<String>, i64)>> {
         Ok(sqlx::query_as(&format!(

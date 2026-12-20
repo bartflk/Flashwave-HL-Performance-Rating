@@ -97,8 +97,7 @@ pub async fn match_detail_from(
     crate::kills::enrich(&log, &kills, me, &mut detail);
     crate::demos::enrich(db, &log, &mut detail).await?;
 
-    // Buildings destroyed, from the server log's rows (Flashy: "see if a
-    // player kills a sentry like a sniper").
+    // Buildings destroyed, from the server log's rows.
     let buildings: std::collections::HashMap<i64, (i64, i64)> =
         db.sentry_kills_of_log(log_id).await?.into_iter().map(|(a, s, b)| (a, (s, b))).collect();
     if !buildings.is_empty() {

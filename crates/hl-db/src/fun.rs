@@ -1,4 +1,4 @@
-//! The reads behind the fun features (PLAN.md Q88-Q103): every game of the
+//! The reads behind the fun features: every game of the
 //! owner's with its numbers, the kills between them and each opponent, and
 //! who they played beside. Wrapped, records, nemesis, the map pool report,
 //! achievements, goals and export are all built from these.

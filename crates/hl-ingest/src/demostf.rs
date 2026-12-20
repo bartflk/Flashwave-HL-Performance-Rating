@@ -183,14 +183,14 @@ pub async fn index(db: &Db, sources: &Sources, me: SteamId) -> Result<Found> {
     Ok(Found { listed: all.len(), matched: pairs.len() })
 }
 
-/// Ask demos.tf again for one match (Flashy: "a refresh button so i can see
-/// if demos.tf updated ... for games after i loaded the log"): the pages of
+/// Ask demos.tf again for one match:
+/// the pages of
 /// demos around its time, matched as a sync would, for the log and any parts
 /// folded into it that have no demo yet. Leaves the sync's walk alone.
 ///
 /// demos.tf is asked for one player's demos (`players[]`), so the player
 /// asked about must be in the match: you when you played it, otherwise its
-/// own players in turn (Flashy: the S36 High final, which demos.tf lists
+/// own players in turn (the S36 High final, which demos.tf lists
 /// under SchmitShot, read as having no demo because only your demos were
 /// asked for), until one of them brings the demos.
 pub async fn index_one(db: &Db, sources: &Sources, me: SteamId, log_id: i64) -> Result<Found> {

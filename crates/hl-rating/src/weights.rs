@@ -27,7 +27,7 @@ pub struct Weights {
     /// One model per class, keyed by class name, plus `generic` for the
     /// classes that have no model of their own yet.
     models: HashMap<String, Vec<(Component, f64)>>,
-    /// Kill factors by situation (PLAN §12 step 3): rows by uber advantage
+    /// Kill factors by situation: rows by uber advantage
     /// (the victim's team, neither, the killer's), columns by the numbers
     /// difference -4..=4. `None`: every kill counts 1.
     situation: Option<[[f64; 9]; 3]>,
@@ -541,7 +541,7 @@ dpm = 0.0
 
     #[test]
     fn round_impact_is_half_of_every_model_and_deaths_count_little() {
-        // v12 (Flashy): a player who takes more fights and wins them comes out
+        // v12: a player who takes more fights and wins them comes out
         // ahead even when they die more.
         let w = Weights::default_weights();
         for c in TfClass::ALL {

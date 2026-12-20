@@ -82,7 +82,7 @@ export function Notifications({ onOpenMatch }: { onOpenMatch: (logId: number) =>
 }
 
 /**
- * What the daily ETF2L check changed (Flashy): a medal won since the last
+ * What the daily ETF2L check changed: a medal won since the last
  * look -- "DD14 won S36 High" -- or moved to ETF2L's own final standings.
  */
 function Etf2lCheckCard() {
@@ -113,8 +113,7 @@ function Etf2lCheckCard() {
 }
 
 /**
- * Backups piling up or the app's folder growing (Flashy: "a notification if
- * you have more than 2 backups and also notify you if you exceed 5 gb"),
+ * Backups piling up or the app's folder growing,
  * with the way to Settings > Backups, where copies are deleted.
  */
 function StorageCard() {
@@ -145,8 +144,8 @@ function StorageCard() {
 }
 
 /**
- * 6v6 has arrived (Flashy: "a notification after the new update and an easy
- * way to change to 6's, or show people where to change this setting"): turn
+ * 6v6 has arrived:
+ * turn
  * it on from the card, or open the setting. Shown once, until dismissed.
  */
 function SixesCard() {
@@ -341,8 +340,8 @@ function DemoSeenCard() {
 }
 
 /**
- * What each step of the sync did (Flashy: "make the sync toast be more
- * descriptive"): one line per step that brought something in, the steps
+ * What each step of the sync did:
+ * one line per step that brought something in, the steps
  * that failed with their reason, and how long it took. A step with nothing
  * to do is left out rather than listed as zero.
  */
