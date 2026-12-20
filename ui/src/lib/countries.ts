@@ -1,5 +1,5 @@
 /**
- * Country flags (Flashy): ETF2L's countries -- run together, as
+ * Country flags: ETF2L's countries -- run together, as
  * "UnitedKingdom", "TheIsleOfMan", "European" -- to a flag in
  * public/flags (flagcdn.com's 40 px PNGs, public domain; Windows draws no
  * flag emoji) and a name to show. Generated; "International" and anything

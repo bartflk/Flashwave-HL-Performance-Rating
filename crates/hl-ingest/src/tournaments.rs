@@ -1,6 +1,5 @@
-//! The tournaments the owner played, for the match list's dividers (Flashy:
-//! "a timeline separation where it separates timelines by the tournaments
-//! played ... it kinda gets lost in the sea of other logs"). A season's
+//! The tournaments the owner played, for the match list's dividers.
+//! A season's
 //! group stages and playoffs are one tournament: ETF2L names them
 //! "Highlander Season 33 (Spring 2025): Group Stage #1" and so on, and the
 //! part before the colon is the tournament.

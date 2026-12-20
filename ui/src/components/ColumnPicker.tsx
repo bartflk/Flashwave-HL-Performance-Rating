@@ -6,8 +6,7 @@ import { t } from "../lib/i18n";
 export type PickerCol = { key: string; label: string; name: string; group?: string; on?: boolean };
 
 /**
- * Which of a table's columns this viewer shows (Flashy: "add the columns
- * button to the other tables too ... i want all the stats possible"),
+ * Which of a table's columns this viewer shows,
  * remembered per table. Only the columns someone ticked or unticked are
  * stored, so a column added later starts as its default.
  */

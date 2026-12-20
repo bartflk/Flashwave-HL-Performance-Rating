@@ -9,7 +9,7 @@
 import json, os, sqlite3, sys
 from collections import Counter
 
-os.chdir(r"C:\Users\Flashwave\Desktop\Highlander performence rating system")
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 PLACEMENT = {
     "gullywash": (9.3, -8464.0, 4761.0), "process": (10.0, -9102.0, 5120.0), "bagel": (9.0, -8192.0, 4608.0),

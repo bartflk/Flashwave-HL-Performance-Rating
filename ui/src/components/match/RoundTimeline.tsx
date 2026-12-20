@@ -441,8 +441,8 @@ function Legend({ jumps, mine }: { jumps: boolean; mine: boolean }) {
 /**
  * A marker's letter or cross drawn, not typed: a font's "U" and "✚" sit a
  * pixel or two off centre, and which way depended on the font and where the
- * marker landed (Flashy: "sometimes they're centered sometimes leaning left
- * or right"). On a 16-unit grid, centred by construction.
+ * marker landed.
+ * On a 16-unit grid, centred by construction.
  */
 function MarkGlyph({ kind }: { kind: "uber" | "pick" }) {
   return (

@@ -17,7 +17,7 @@ import { tip } from "../../lib/glossary";
 import { Loading, Refreshing, Spinner } from "../Spinner";
 
 /**
- * Ratings for everyone (Q36, Flashy): a player's rating per class on the
+ * Ratings for everyone: a player's rating per class on the
  * league scale, the HLTV-style stat bars -- each component group as a
  * percentile against the league on their class -- and their ranks.
  */
@@ -112,13 +112,12 @@ export function PlayerStatsCard({ accountId, cls }: { accountId: number; cls?: s
 
 /**
  * "#3 of 8 Sniper in Mid, S34", and on hover or focus the whole table it
- * comes from, the player highlighted (Flashy: "is it possible to get like
- * an overview when you hover over that").
+ * comes from, the player highlighted.
  */
 export function RankChip({ r, accountId }: { r: Rank; accountId?: number }) {
   const [open, setOpen] = useState(false);
   // Fixed to the window, beside the chip: an absolute popover near the foot
-  // of the page made the page taller and the scrollbar jump (Flashy). Up
+  // of the page made the page taller and the scrollbar jump. Up
   // when there is no room below.
   const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number } | null>(null);
   const place = (el: HTMLElement) => {
@@ -148,7 +147,7 @@ export function RankChip({ r, accountId }: { r: Rank; accountId?: number }) {
       <span className="muted">{t("of {0}", { "0": r.of })}</span> <ClassIcon cls={r.class} size={16} /> {t("in")} <DivisionBadge d={{ name: r.division, tier: r.tier }} /> <span className="muted">{seasonShort(r.season, r.seasonName)}</span>
       {/* On the page itself, not inside the header: the profile header is a
           layer of its own (its map backdrop), and inside it the sticky tabs
-          and toolbar below drew over the list (Flashy: "the overlap"). */}
+          and toolbar below drew over the list. */}
       {open &&
         createPortal(
         <span className="rank-pop" role="tooltip" id={`rank-${r.season}-${r.class}`} style={pos ?? undefined}>
@@ -188,7 +187,7 @@ export function TopPlayers({ onPick }: { onPick: (accountId: number) => void }) 
   const [season, setSeason] = useState<number | null>(null);
   const q = useQuery({ queryKey: ["rankings", season, tier, cls], queryFn: () => api.getRankings(season, tier, cls), placeholderData: keepPreviousData });
   const r = q.data;
-  // Everyone who played an official there (Flashy and function): the ranked,
+  // Everyone who played an official there: the ranked,
   // then those under the threshold, greyed out.
   const top = useMemo(() => r?.rows ?? [], [r]);
   const s = useSort("top-players", top, { rank: (x) => x.rank ?? 9999, name: (x) => x.name, team: (x) => x.team?.name ?? null, games: (x) => x.games, rating: (x) => x.avg });

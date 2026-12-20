@@ -1,8 +1,5 @@
 // Clear away the extra worktrees, their build caches and the test copies of
-// the database that piled up beside the project (Flashy, 6 Nov 2026: "make
-// sure these double worktrees and builds get automatically cleaned up after
-// releases and checked on" -- C: was down to 37 GB, 105 GB of it worktrees
-// and scratch databases).
+// the database that piled up beside the project.
 //
 //   node scripts/tidy.mjs            clean what is safe to, then report
 //   node scripts/tidy.mjs --report   only report (before every dev/build)
@@ -13,19 +10,11 @@
 //   - a worktree (other than the main checkout) whose branch is merged into
 //     main, with nothing uncommitted, and no file touched for 2 days. Its
 //     links into the main checkout (node_modules, dev-data) are unlinked
-//     first, never followed. The branch is kept. Worktrees the Claude app
-//     made itself (.claude/worktrees) are the app's: only their build cache
-//     goes, by the same rule.
+//     first, never followed. The branch is kept. Of a worktree
+//     inside the main checkout only the build cache goes, by the same rule.
 //   - a worktree's `target` (only a build cache) when nothing in it was
 //     touched for 7 days, merged or not.
-//   - in Claude's scratch folders for this project: copies of the database
-//     (*.sqlite3 and their -wal/-shm) and `target` folders not touched for
-//     7 days. Nothing else (an .exe a person kept is theirs). A scratch
-//     folder with a file named KEEP is left whole. Both layouts are read:
-//     Temp\claude\<project slug>\<session>\scratchpad, and the newer
-//     Temp\claude\<hash>\<session>\scratchpad, where a session counts as
-//     this project's only when its transcript is under
-//     ~\.claude\projects\<project slug>*\<session>.jsonl.
+//   - whatever this machine's own `scripts/tidy.local.mjs` clears, if it has one.
 //
 //   - in the temp folder: the app's unpacked league snapshots and the
 //     tests' scratch folders and databases (`hl-<what>-<process id>`)
@@ -36,9 +25,9 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, rmSync, rmdirSync, statfsSync, unlinkSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const report = process.argv.includes("--report");
@@ -173,7 +162,7 @@ function holdsData(p) {
   look(p, 0);
   return found;
 }
-const appMade = (p) => p.startsWith(join(mainPath, ".claude", "worktrees") + sep);
+const inside = (p) => p.startsWith(mainPath + sep);
 
 for (const w of worktrees) {
   if (within(mainPath, w.path) || within(resolve(root), w.path)) continue;
@@ -205,7 +194,7 @@ for (const w of worktrees) {
     continue;
   }
   try {
-    if (merged && clean && idle >= IDLE_WORKTREE && !appMade(w.path) && !holdsData(w.path) && extras.length === 0) {
+    if (merged && clean && idle >= IDLE_WORKTREE && !inside(w.path) && !holdsData(w.path) && extras.length === 0) {
       remove(w.path);
       freed += work.bytes;
       lines.push(`worktree ${name}: removed (${state}); branch kept`);
@@ -222,72 +211,19 @@ for (const w of worktrees) {
 }
 if (destructive) git("worktree", "prune");
 
-// ---- Claude's scratch folders --------------------------------------------------
+// ---- This machine's own scratch folders --------------------------------------
+// `scripts/tidy.local.mjs` in the main checkout, when there is one (it is not
+// in the repository): it clears what only this machine has, with these tools.
 
-const slug = mainPath.replace(/[^A-Za-z0-9]/g, "-");
-const claudeTemp = join(tmpdir(), "claude");
-// Sessions this project has had: a transcript per session under
-// ~/.claude/projects/<slug>*, worktrees' folders included.
-const projectsDir = join(homedir(), ".claude", "projects");
-const mySessions = new Set();
-for (const d of list(projectsDir)) {
-  if (!d.startsWith(slug)) continue;
-  for (const f of list(join(projectsDir, d))) if (f.endsWith(".jsonl")) mySessions.add(f.slice(0, -".jsonl".length));
-}
-// Old layout: every session under the slug is this project's. New layout:
-// folders named by a hash, where only the sessions with a transcript are.
-const sessionDirs = [];
-for (const top of list(claudeTemp)) {
-  for (const session of list(join(claudeTemp, top))) {
-    if (top === slug || mySessions.has(session)) sessionDirs.push(join(claudeTemp, top, session));
-  }
-}
-// Only database copies and build folders: the rest of a scratch folder is
-// somebody's notes, scripts and downloads.
-const junk = (name) => /\.sqlite3(-wal|-shm|\.gz)?$/i.test(name) || name === "target";
-let scratchBytes = 0;
-let scratchJunk = 0;
-for (const sessionDir of sessionDirs) {
-  const dir = join(sessionDir, "scratchpad");
-  if (!existsSync(dir)) continue;
-  scratchBytes += walk(sessionDir).bytes;
-  if (existsSync(join(dir, "KEEP"))) continue;
-  const found = [];
-  const look = (p) => {
-    for (const name of list(p)) {
-      const sub = join(p, name);
-      const st = lstat(sub);
-      if (!st || st.isSymbolicLink()) continue;
-      if (junk(name)) found.push(sub);
-      else if (st.isDirectory()) look(sub);
-    }
-  };
-  look(dir);
-  for (const p of found) {
-    const { bytes, newest } = walk(p);
-    if (now - newest < IDLE_CACHE) continue;
-    if (!destructive) {
-      scratchJunk += bytes;
-      continue;
-    }
-    try {
-      remove(p);
-      scratchJunk += bytes;
-      freed += bytes;
-    } catch {
-      // held by a running session: next time
-    }
-  }
-}
-if (!destructive) {
-  if (scratchJunk > 0) lines.push(`scratch: ${fmt(scratchBytes)} in Claude's folders, ${fmt(scratchJunk)} of it old database copies and build folders (npm run tidy)`);
-} else {
-  lines.push(`scratch: ${fmt(scratchJunk)} of old database copies and build folders removed from Claude's folders (${fmt(scratchBytes - scratchJunk)} left)`);
+const local = join(mainPath, "scripts", "tidy.local.mjs");
+if (existsSync(local)) {
+  const own = await import(pathToFileURL(local).href);
+  freed += own.tidy({ mainPath, destructive, now, lines, fmt, list, lstat, walk, remove, idle: IDLE_CACHE });
 }
 
 // ---- The app's and the tests' leftovers in the temp folder ------------------
 // The league snapshot each start unpacks, and the tests' scratch databases,
-// named by process: Flashy's temp folder held 45 GB of them (13 Dec 2026).
+// named by process: one temp folder held 45 GB of them (13 Dec 2026).
 // Only these names, and only a day old: a running test's are minutes old.
 // Every one is `hl-<what>-<process id>`, sometimes with a counter or an extension.
 const tempJunk = /^hl-[a-z0-9-]+-\d+(-\d+)?(\.sqlite3(-wal|-shm|-journal)?)?$/i;

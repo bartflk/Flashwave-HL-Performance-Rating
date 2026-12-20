@@ -1,6 +1,6 @@
 # Design principles: how Flashwave.tf looks and behaves
 
-Written 12 Nov 2026 (Flashy: "make a file with stylistic choices and ux design principles"), from
+Written 12 Nov 2026, from
 the app as it is and from tf2esports.com, which does a lot of the same job well. Anything new,
 on any tab, follows this. When it and the code disagree, the code is usually older: fix the code.
 

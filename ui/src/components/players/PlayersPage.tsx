@@ -132,7 +132,7 @@ function Results({
       {hits.map((h) => (
         <button
           key={h.accountId}
-          // Never played an official: from your matches only, greyed (Flashy, Q74).
+          // Never played an official: from your matches only, greyed.
           className={`player-hit${picked === h.accountId ? " active" : ""}${h.officials === 0 ? " out" : ""}`}
           title={h.officials === 0 ? t("Not in the league: only in your matches") : undefined}
           onClick={() => onPick(h.accountId)}

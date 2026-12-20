@@ -118,8 +118,8 @@ impl Db {
             "SELECT * FROM (
                -- A log found by the app's own logs.tf search has no length
                -- until its JSON is in: read it from there, and -1 for a
-               -- log not downloaded yet, which stays a candidate (Flashy:
-               -- 109 officials' logs left out of the sample, and their
+               -- log not downloaded yet, which stays a candidate (else
+               -- 109 officials' logs are left out of the sample, and their
                -- players out of the season tables, for a missing length).
                -- A log uploaded with no map or one typed by hand
                -- (Ashville 3-4: six of S33's Group Stage #2) is of the

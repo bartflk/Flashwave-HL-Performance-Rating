@@ -39,8 +39,8 @@ struct Player {
     classes: Vec<(TfClass, i64)>,
 }
 
-/// A player's main class from their class times (question 19, Flashy: "only
-/// if the player plays the class more than 50% of the game"): an off-class
+/// A player's main class from their class times:
+/// an off-class
 /// is someone's main class only above half their time; below, their main
 /// class is the one of the six they played most, and the off-class is a
 /// stint. `None` for no time at all.
@@ -104,7 +104,7 @@ pub fn roles_of(json: &Value) -> Vec<RoleRow> {
                 pair.truncate(2);
             }
             // A team's only Soldier is the one with the Medic: the pocket.
-            // Flashy, serveme #1572231: RED ran a Sniper in place of the
+            // serveme #1572231: RED ran a Sniper in place of the
             // roamer, its Soldier had no role and so no rating. A lone Scout
             // could be either, and is left out as before.
             if pair.len() == 1 && class == TfClass::Soldier {

@@ -52,8 +52,7 @@ const SIXES_VIEWS: Array<{ id: View; label: string; hint?: string }> = [
 const SORTS: Array<{ key: string; label: string; num?: boolean; title?: string }> = [{ key: "date", label: k("Date") }];
 
 /** Your numbers in each match, one column each, the keys the backend sorts
- *  on (Flashy: "add the columns button to the other tables too ... kills
- *  per 30 minutes and stuff like that. i want all the stats possible").
+ *  on.
  *  K / D / A, damage, DPM and rating show unless turned off. */
 type StatCol = PickerCol & { title: string; value: (me: MyLine, m: MatchSummary) => number | null | undefined; fmt?: (v: number) => string };
 const perMin = (n: number | undefined, me: MyLine) => (n === undefined || me.timeS <= 0 ? null : (n * 60) / me.timeS);
@@ -124,14 +123,14 @@ export function Matches({ onOpen, format = "hl" }: { onOpen: (logId: number) => 
   const classSort = parseClassSort(sort.key);
   const picker = useColumns("matches", STAT_COLS);
   const statCols = STAT_COLS.filter(picker.shown);
-  // Class % (Flashy: "add the class % switch to the matches list too"):
+  // Class %:
   // DPM and accuracy ordered by where each game stands on its class and map,
   // worked out by the backend across the whole history.
   const [rankBy, pickRank] = useRankBy("matches");
   const hasPct = statCols.some((c) => c.key === "dpm" || c.key === "acc");
   const scales = useStatScales().data;
-  // Tournament dividers (Flashy: "separates timelines by the tournaments
-  // played"), on a date order only.
+  // Tournament dividers,
+  // on a date order only.
   // Highlander's seasons and cups only, so not in the 6v6 list.
   const dividersOn = useTournamentDividers() && !six;
   const tourneys = useQuery({ queryKey: ["my_tournaments"], queryFn: api.myTournaments, staleTime: 10 * 60_000, enabled: dividersOn }).data ?? [];
@@ -549,7 +548,7 @@ function SortHead(props: {
 }
 
 /**
- * Q58 (Flashy): import a log from here, not only from Settings. A log id
+ * Q58: import a log from here, not only from Settings. A log id
  * or logs.tf link, fetched now; a log you are in opens straight away.
  */
 function ImportLog({ onOpen }: { onOpen: (logId: number) => void }) {

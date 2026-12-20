@@ -1,6 +1,4 @@
-//! A combined log, its parts and their demos, round by round (Q84, Flashy:
-//! "when there is a combined, and demos with it, correctly match the maps
-//! and the sides").
+//! A combined log, its parts and their demos, round by round.
 //!
 //! A combined log keeps each team on one colour for the whole match; each
 //! part was written in its own colours, and each part's Red is whoever was
@@ -57,8 +55,7 @@ pub struct LedgerMap {
     pub agrees: Option<bool>,
     /// The log that is exactly this map: a combine of its games uploaded
     /// beside the parts ("ashville", "Combined Upward"), or its only log.
-    /// What the page reads for "the whole map" (Flashy: "a per-map setting
-    /// instead of per log").
+    /// What the page reads for "the whole map".
     pub whole_log: Option<i64>,
     /// Every log of this map, the whole-map combine included, oldest first.
     pub logs: Vec<i64>,

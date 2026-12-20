@@ -35,7 +35,7 @@ pub struct AppState {
     pub sources: Arc<Sources>,
     /// Set while a sync or reprocess is running; a second one is refused.
     pub busy: Arc<AtomicBool>,
-    /// Stops the running sync (Flashy): taken and fired by `sync_cancel`.
+    /// Stops the running sync: taken and fired by `sync_cancel`.
     pub sync_cancel: Arc<std::sync::Mutex<Option<tokio::sync::oneshot::Sender<()>>>>,
     /// Locked by the startup jobs until they finish; a sync waits on it.
     pub startup: Arc<tokio::sync::Mutex<()>>,
@@ -571,7 +571,7 @@ Look for its window in the taskbar, or close the other one and start again.".to_
     // season tables, profiles and impact (Q85). A database from
     // before them has thousands of logs to read; a few minutes in
     // the background, a chunk at a time, then nothing until new
-    // logs arrive (Flashy: S31 Low's table was all dashes).
+    // logs arrive (S31 Low's table was all dashes).
     {
         let db = db.clone();
         tauri::async_runtime::spawn(async move {
@@ -594,7 +594,7 @@ Look for its window in the taskbar, or close the other one and start again.".to_
     // The league sample, when it is switched on (Settings).
     let busy = Arc::new(AtomicBool::new(false));
     let league_activity = league::SharedActivity::default();
-    // The mass log downloader is the developer's (Flashy): it runs in
+    // The mass log downloader is the developer's: it runs in
     // a dev build only. A release never starts it, whatever the
     // database's setting says.
     if cfg!(debug_assertions) {
@@ -640,8 +640,7 @@ fn startup_progress(handle: &tauri::AppHandle) -> impl FnMut(hl_ingest::Progress
 /// - The two builds shared one database. A dev build's newer migrations make
 ///   the installed app refuse the file as unopenable and move it aside, and
 ///   the two never saw each other's lock.
-/// - Started from a packaged host -- the Claude desktop app is an MSIX
-///   package -- Windows redirects every *new* file under AppData into the
+/// - Started from a packaged host (an MSIX package), Windows redirects every *new* file under AppData into the
 ///   package's private copy. The database stayed where it was, but its -wal
 ///   (the latest changes), its lock and the lang folder landed where Explorer
 ///   and the installed app could not see them.

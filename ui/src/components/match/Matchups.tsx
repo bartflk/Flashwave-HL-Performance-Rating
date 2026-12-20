@@ -64,8 +64,8 @@ export function Matchups({ d }: { d: MatchDetail }) {
         </div>
       </header>
 
-      {/* Held to a readable width and centred (Flashy: "the class matchups
-          dont have to be spread that wide"): on a wide window the names sat
+      {/* Held to a readable width and centred:
+          on a wide window the names sat
           far from their bars. */}
       <div className="mu-table">
       <div className="mu-cols" aria-hidden>

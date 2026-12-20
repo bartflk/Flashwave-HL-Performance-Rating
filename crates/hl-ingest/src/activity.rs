@@ -1,7 +1,4 @@
-//! What the app is doing, as it does it (Flashy: "the syncs to tell more
-//! than reading etf2l 6v6 seasons ... a waterfall 3/4 lines high that fades
-//! out, also logging all these things + api statuses and other debug
-//! options").
+//! What the app is doing, as it does it.
 //!
 //! Two things, both in memory for this run only (the log file in the data
 //! folder keeps the lines across runs):

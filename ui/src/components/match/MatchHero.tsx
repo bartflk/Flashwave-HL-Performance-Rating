@@ -37,7 +37,7 @@ export function MatchHero({ d, ledger }: { d: MatchDetail; ledger?: Ledger | nul
 
   const mine = d.myTeam;
   // A match you did not play: the ETF2L official it was, found by its time
-  // and its players (Flashy: the S36 High final read as RED against BLU).
+  // and its players (the S36 High final read as RED against BLU).
   const leagueQ = useQuery({ queryKey: ["league_sides", d.logId], queryFn: () => api.getLeagueSides(d.logId), enabled: !mine, staleTime: 10 * 60_000 });
   const league = mine ? null : (leagueQ.data ?? null);
   const left: "Red" | "Blue" = mine ?? "Red";
@@ -214,8 +214,7 @@ function Side(props: { side: "Red" | "Blue"; team: SideTeam | null; you: boolean
         ) : (
           <span className="mx-name">{name}</span>
         )}
-        {/* One line of pills, one height (Flashy: "the country and the
-            standings and medal are not lined up"). */}
+        {/* One line of pills, one height. */}
         <span className="mx-facts">
           {team?.country && (
             <span className="mx-fact">
@@ -305,8 +304,7 @@ function Links({ d }: { d: MatchDetail }) {
   if (d.demosTfId) links.push(["demos.tf", `https://demos.tf/${d.demosTfId}`]);
   if (etf2lId) links.push(["ETF2L", `https://etf2l.org/matches/${etf2lId}/`]);
   // The sites as pills; a combined log's own logs as a quieter group beside
-  // them, so seven look-alike links read as two things (Flashy: "every link,
-  // button and text has to have its place").
+  // them, so seven look-alike links read as two things.
   return (
     <span className="mh-links">
       {links.map(([label, url]) => (

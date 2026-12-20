@@ -7,7 +7,7 @@ import { t, tx } from "../../lib/i18n";
 import { CalloutPresetButtons } from "../CalloutPresets";
 
 /**
- * Q28 (Flashy): callouts as zones on the map -- the jigsaw -- and an editor
+ * Q28: callouts as zones on the map -- the jigsaw -- and an editor
  * to draw and fix them, because seeded callouts are drafts until someone
  * who plays the map has checked them. Zones are in game units.
  *

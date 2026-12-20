@@ -35,8 +35,8 @@ interface Slide {
 }
 
 /**
- * Wrapped (Q88, Flashy: "first: it is December"; "make the wrapped a bit
- * nicer ... put in some nicer stats too"): your year in cards, one at a
+ * Wrapped:
+ * your year in cards, one at a
  * time, each with its own colour, the numbers counting up, maps behind the
  * map cards, and each saved or copied as an image.
  */
@@ -755,8 +755,7 @@ function buildSlides(w: Wrapped, name: string, onOpenMatch: (logId: number) => v
 
 /**
  * The banner that opens Wrapped, in December and January: on the profile,
- * and on Matches with a × (Flashy: "put a banner up on the matches page
- * that you can click away so people can see it").
+ * and on Matches with a ×.
  */
 export function WrappedBanner({ onOpen, onClose }: { onOpen: () => void; onClose?: () => void }) {
   const now = new Date();

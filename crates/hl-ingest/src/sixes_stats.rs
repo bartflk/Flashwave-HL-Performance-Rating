@@ -54,9 +54,9 @@ pub struct SixesPlayerStats {
     pub backcaps_proposed: Option<i64>,
     /// PROPOSED: damage as Sniper on the enemy combo (Medic, Demoman, pocket).
     pub sniper_combo_damage: Option<i64>,
-    /// Space created, as Flashy defined it (question 17: "going in first
-    /// and taking high ground and forward positions, taking most of the
-    /// damage and attention"), the parts a log can measure:
+    /// Space created: going in first, taking high ground and forward
+    /// positions, taking most of the damage and attention. The parts a log
+    /// can measure:
     /// the share of the team's damage taken (the Medic's left out) ...
     pub damage_taken_share: Option<f64>,
     /// ... and how often they were their team's first to take damage when a

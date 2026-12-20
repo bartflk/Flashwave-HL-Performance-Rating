@@ -28,9 +28,9 @@ export interface DemoSeen {
 }
 
 /** How long after a demo to look the first time. Straight away was too
- *  soon: the log was not up yet (ivg, Flashy). */
+ *  soon: the log was not up yet. */
 const FIRST_LOOK_MS = 10_000;
-/** Then every few seconds, one small request each, not a sync (Flashy). */
+/** Then every few seconds, one small request each, not a sync. */
 const LOOK_EVERY_MS = 5_000;
 /** And no longer than this after the first look. */
 const LOOK_FOR_MS = 120_000;

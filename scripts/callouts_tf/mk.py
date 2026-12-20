@@ -1,8 +1,9 @@
 # mk.py <map> <json of labels> <placement kind> <first> <second> <shared csv> <first_at callout x,y> <source>
-import sys, json, numpy as np
+import json, pathlib, sys
+import numpy as np
 m = sys.argv[1]; L = json.loads(open(sys.argv[2]).read())
 M = np.array(json.load(open(f'grid/{m}_M.json'))['M'])
-ov = f"C:/Users/Flashwave/Desktop/Highlander performence rating system/.claude/worktrees/parity/overviews/{m}.png"
+ov = str(pathlib.Path(__file__).resolve().parents[2] / "overviews" / f"{m}.png")
 spec = {"map": m, "overview": ov, "M": M.tolist(), "labels": L, "source": sys.argv[8], "placement": json.loads(sys.argv[3])}
 if sys.argv[4] != "-":
     shared = sys.argv[6].split(",")

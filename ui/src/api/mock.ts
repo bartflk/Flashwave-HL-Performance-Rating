@@ -404,7 +404,7 @@ function mockProfile(accountId: number): PlayerProfile {
       { matchId: 85001, competition: "Highlander Season 33 Playoffs", tier: 4, time: 1_757_000_000, season: 33, division: "Low", stage: "Playoffs", round: "Grand Final", team: sbq, opponent: mockTeam(3, "Gibus and The Gang"), scoreFor: 6, scoreAgainst: 3, won: true },
     ],
     etf2lId: 97913,
-    // Flashy's api-v2 /player answer, 3 October 2026.
+    // An api-v2 /player answer, 3 October 2026.
     registered: 1_402_247_571,
     etf2lTitle: "Player",
     etf2lTeams: [
@@ -1563,7 +1563,7 @@ export const mockApi: Api = {
           }
         : { team: { id: 37805, name: "DD14", country: "France", avatar: "https://etf2l.org/wp-content/uploads/avatars/6a18b9b147176.png" }, opp: null, season: null, seasonName: null, scheduled: null },
     ),
-  // SBQRRA's transfers and Flashy's teams from ETF2L, 3 October 2026.
+  // SBQRRA's transfers and a player's teams from ETF2L, 3 October 2026.
   getTeamTransfers: () => delay(teamTransfers35600 as unknown as TeamTransfers),
   getTeamInfo: () => delay(teamInfo35600 as unknown as TeamInfo),
   // ETF2L's scheduled matches, 3 October 2026; DD14 given the first one so
@@ -2805,7 +2805,7 @@ export const mockApi: Api = {
     const h = headToHeadS33 as unknown as HeadToHead;
     return delay({ ...h, accounts: [a, b] as [number, number], logs: h.logs.map((l) => ({ ...l, sides: l.sides.map((s, i) => s && { ...s, accountId: i === 0 ? a : b }) as HeadToHead["logs"][number]["sides"] })) });
   },
-  // From `hl season-breakdown 33 3 sniper` for Flashy, 24 October 2026:
+  // From `hl season-breakdown 33 3 sniper` for one player, 24 October 2026:
   // every row opens it.
   // From `hl stat-scales` on a copy, 25 October 2026.
   getStatScales: () => delay(statScales as unknown as StatScales),

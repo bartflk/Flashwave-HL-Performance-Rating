@@ -1,4 +1,4 @@
-//! ETF2L's Highlander news for the ETF2L tab (Q74, Flashy; PLAN §27).
+//! ETF2L's Highlander news for the ETF2L tab.
 //!
 //! ETF2L's site is WordPress, and its posts come whole from the WordPress
 //! API: `/wp-json/wp/v2/posts`, category 18 being Highlander. The list is
@@ -155,8 +155,8 @@ struct SeasonHeld {
 }
 
 /// A season's own posts, oldest first: its announcement, tiers, playoffs,
-/// Grand Final, awards and wrap-up (Flashy: "linking the seasons to the news
-/// posts"). The Highlander posts of its weeks whose title names it. Kept: a
+/// Grand Final, awards and wrap-up.
+/// The Highlander posts of its weeks whose title names it. Kept: a
 /// season over for a month for good, the one being played for six hours.
 /// Best effort, like the news: a failed read keeps the last list.
 pub async fn season(db: &Db, sources: &Sources, season: i64, season_name: &str) -> Result<Vec<NewsItem>> {

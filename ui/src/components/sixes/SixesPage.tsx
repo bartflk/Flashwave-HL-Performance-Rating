@@ -43,8 +43,7 @@ export function SixesPage({ onOpenMatch }: { onOpenMatch: (logId: number) => voi
   // The sections built so far: the season's tables, and its matches by week
   // (the 6v6 plan, P2). The rest of the menu waits for its step.
   type Section = "home" | "season" | "matches" | "tournaments" | "teams" | "seasons" | "players" | "news" | "recruitment";
-  // Home first, as Highlander's (Flashy: "the etf2l 6's page doesnt have a
-  // home, please match this with the highlander").
+  // Home first, as Highlander's.
   const [section, setSection] = useState<Section>("home");
   // A page opened over the section: a team (from a table, a match or the
   // Teams list), a news post, or a recruitment post.

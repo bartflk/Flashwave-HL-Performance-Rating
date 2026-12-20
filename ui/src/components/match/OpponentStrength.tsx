@@ -10,8 +10,8 @@ import { Loading } from "../Spinner";
 import { StatTip } from "../StatTip";
 
 /**
- * How strong each side was coming in (Q78, Flashy: "build the opponent
- * strength on match pages"): every player's competitive career rating from
+ * How strong each side was coming in:
+ * every player's competitive career rating from
  * the logs.tf summary built into the app, averaged per side over those with
  * 20+ competitive games, side by side. Who was favoured, and whether the
  * weaker lineup won anyway.
@@ -131,8 +131,8 @@ export function latestLineup(roster: TeamRosterRow[]): Array<{ accountId: number
 }
 
 /**
- * A team's strength from its latest lineup (Q78, Flashy: "do the team page
- * strength"): the average logs.tf career of its players, and each of them.
+ * A team's strength from its latest lineup:
+ * the average logs.tf career of its players, and each of them.
  */
 export function RosterStrength({ roster, onPlayer, sixes = false }: { roster: TeamRosterRow[]; onPlayer: (accountId: number) => void; sixes?: boolean }) {
   // 6v6 (audit P4): their 6v6 ratings to date, each on their most played

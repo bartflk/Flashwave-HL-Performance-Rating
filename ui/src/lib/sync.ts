@@ -218,7 +218,7 @@ export function explain(raw: string): string {
 
 /** Ask for a sync, and show it as running from the click rather than from the
  *  first event — indexing takes a few seconds before anything is reported. */
-/** Stop the running sync (Flashy). The card says so when the backend has. */
+/** Stop the running sync. The card says so when the backend has. */
 export async function cancelSync() {
   try {
     await api.syncCancel();
@@ -332,7 +332,7 @@ function stageAbout(what: string): string {
 }
 
 /**
- * Where a sync is and what that step is for (Flashy): "Step 3 of 9",
+ * Where a sync is and what that step is for: "Step 3 of 9",
  * a name for it, and one sentence on what it does -- so a sync that takes
  * minutes says why. `null` for a rebuild, which names itself.
  */

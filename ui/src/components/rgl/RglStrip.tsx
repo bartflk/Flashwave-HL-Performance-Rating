@@ -7,9 +7,8 @@ import type { Loc } from "./data";
 
 /**
  * The live RGL season across the top of the RGL home, as ETF2L's
- * Highlander home has its season (Flashy: "the rgl page doesnt have a real
- * home either, i would love a banner with a picture in there just like the
- * etf2l highlander"). RGL publishes no season artwork, so the picture is one
+ * Highlander home has its season.
+ * RGL publishes no season artwork, so the picture is one
  * of the season's own maps; what the season is, in numbers, beside it.
  */
 export function RglStrip({ go }: { go: (l: Loc) => void }) {

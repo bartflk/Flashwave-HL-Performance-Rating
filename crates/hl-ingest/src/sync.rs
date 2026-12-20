@@ -33,7 +33,7 @@ pub struct SyncOptions {
     pub max_fetch: Option<usize>,
 }
 
-/// The match a slow step is on, for the sync card to name it (Flashy):
+/// The match a slow step is on, for the sync card to name it:
 /// "Official vs Kebab · upward · 14 Sept".
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -159,8 +159,8 @@ pub async fn sync(
     }
 
     // 2. logs.tf: only the last hour, the logs drops.tf has not mirrored and
-    //    trends.tf may not have listed yet (Flashy: "logs.tf is only to check
-    //    if there is a new log in the past 1 hour"). The whole history once,
+    //    trends.tf may not have listed yet.
+    //    The whole history once,
     //    on the first sync or a full one, for the old logs trends.tf never
     //    indexed. A supplement, so a logs.tf that is down costs nothing else.
     progress(Progress::Indexing { source: "logs.tf", rows: 0 });
@@ -666,7 +666,7 @@ fn round_starts(v: &serde_json::Value) -> Vec<i64> {
 
 /// A log that is several logs in one: more than one map in its rounds'
 /// title or its own, "combined" in its title, or longer than one map runs
-/// (Flashy: the S36 High final as one 116-minute upload, its seven parts
+/// (the S36 High final as one 116-minute upload, its seven parts
 /// unknown).
 pub fn looks_combined(v: &serde_json::Value) -> bool {
     let title = v["info"]["title"].as_str().unwrap_or("").to_ascii_lowercase();
@@ -675,8 +675,8 @@ pub fn looks_combined(v: &serde_json::Value) -> bool {
     title.contains("combined") || map.contains('/') || map.contains('+') || long || round_starts(v).len() > 4
 }
 
-/// The parts of a combined log, found on logs.tf (Flashy: "i want this
-/// system expanded ... so it can detect combined games"). trends.tf lists a
+/// The parts of a combined log, found on logs.tf.
+/// trends.tf lists a
 /// combined log's parts only once it has indexed them, and the parts' rounds
 /// are only known for logs already downloaded -- so a fresh final, or one
 /// opened from ETF2L, showed as one log of its own.

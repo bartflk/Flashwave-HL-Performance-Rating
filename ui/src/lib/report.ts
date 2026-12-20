@@ -6,9 +6,8 @@ import { t } from "./i18n";
 import { copy } from "./toast";
 
 /**
- * A problem report to paste into a chat (Flashy: "when you get errors like
- * this, you can make a copy-able rapport so that its easier for me to copy
- * paste into here and you can determine the problem easier"): what failed
+ * A problem report to paste into a chat:
+ * what failed
  * and its message, the app and its data, every warning and error this run,
  * the lines around the failure, and how each site has been answering.
  *

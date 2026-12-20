@@ -56,7 +56,7 @@ function loadMarks(demoId: number, round: number): Mark[] {
 }
 
 /**
- * The round replay (Flashy, 13 Dec 2026, "take A"): the map fills the stage,
+ * The round replay: the map fills the stage,
  * the score at the top, both teams in the corners, a dock of controls at the
  * bottom. Health, buildings, hits, heal beams and the points on the map; a
  * scoreboard on Tab; a free camera to drag and zoom; review mode with lanes
@@ -108,7 +108,7 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
     }
   };
   const nudgeSpeed = (d: number) => setSpeed(SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1, SPEEDS.indexOf(speed) + d))]);
-  // Free camera by default (Flashy: "i wanted a free cam"), on the whole map
+  // Free camera by default, on the whole map
   // until it is moved; the last camera picked is kept, Follow aside.
   const [camera, setCameraRaw] = useState<Camera>(() => {
     try {
@@ -130,7 +130,7 @@ function Stage({ r, demo, map, round, setRound, overviewData, me }: StageProps) 
   };
   const [free, setFree] = useState<{ cx: number; cy: number; w: number } | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
-  // Players switched off in the team boxes (Flashy): not drawn, rows faded.
+  // Players switched off in the team boxes: not drawn, rows faded.
   const [hidden, setHidden] = useState<Set<number>>(() => new Set());
   const toggleHidden = (slot: number) =>
     setHidden((h) => {

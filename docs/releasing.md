@@ -155,7 +155,7 @@ had reached 68 GB. `npm run sweep -- --report` says how big it is.
 ## Worktrees and scratch copies
 
 Side worktrees (`Desktop\hl-build`, `hl-queue`, ...) each grow their own
-`target`, and test copies of the database pile up in Claude's scratch
+`target`, and test copies of the database pile up in scratch
 folders: on 6 Nov 2026 they held 105 GB. `scripts/tidy.mjs` runs at the end
 of `npm run release`, and `npm run tidy` runs it any time. It removes a
 worktree only when its branch is merged into main, nothing is uncommitted

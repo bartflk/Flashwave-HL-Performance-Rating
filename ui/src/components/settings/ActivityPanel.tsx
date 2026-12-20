@@ -21,9 +21,8 @@ const LEVELS: Array<[Level | "all", () => string]> = [
 const SHOWN = 400;
 
 /**
- * Settings › Activity log (Flashy: "logging all these things + api statuses
- * and other debug options ... easy to copy from the settings, file location
- * and everything"): the log file and how to get it out, how each site has
+ * Settings › Activity log:
+ * the log file and how to get it out, how each site has
  * answered this run, and every line the app wrote, live.
  */
 export function ActivityPanel() {

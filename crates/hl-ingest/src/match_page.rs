@@ -1,5 +1,4 @@
-//! An official's own page on etf2l.org, for the ETF2L tab's match page (Flashy:
-//! "an overview of the match page like ETF2L, comments and other info").
+//! An official's own page on etf2l.org, for the ETF2L tab's match page.
 //!
 //! ETF2L's API has a match's teams, maps and players but not its schedule,
 //! its per-map results with their logs, its demos or its comments; the

@@ -14,7 +14,7 @@ import { useFormatsPlayed } from "../../lib/gameformat";
 import { setGuideFormat, useGuideFormat } from "../../lib/sixesguide";
 
 /**
- * How ratings work (Flashy): every class, what its rating is made of, and
+ * How ratings work: every class, what its rating is made of, and
  * how a game becomes a number.
  *
  * Nothing on this page is written by hand about the weights: they come from

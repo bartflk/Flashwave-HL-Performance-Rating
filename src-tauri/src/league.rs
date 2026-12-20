@@ -1,4 +1,4 @@
-//! The league sample running in the background (Flashy): one step at a
+//! The league sample running in the background: one step at a
 //! time, for as long as the app is open and the sample is switched on.
 //!
 //! The pace is the point. logs.tf has banned this address for asking too

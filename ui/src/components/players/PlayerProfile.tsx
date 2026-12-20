@@ -28,7 +28,7 @@ import { Backdrop } from "../Backdrop";
 import { BanTag } from "../BanTag";
 
 /**
- * A player's profile, HLTV-style (Q35, Flashy; PLAN §26): who they are,
+ * A player's profile, HLTV-style: who they are,
  * their teams season by season, their divisions and medals, their
  * officials -- from the ETF2L officials the league job downloaded and who
  * played them, and ETF2L's own page for the country and declared classes.
@@ -93,8 +93,7 @@ export function PlayerProfile({ accountId, yours }: { accountId: number; yours: 
  * right-hand column (your own profile puts your numbers there, above the
  * links), and `own` dresses it as yours: the main class behind the name.
  */
-/** What the header shows instead of Highlander's on a 6v6 page (Flashy
- *  chose to show the 6v6 team and medals there). */
+/** What the header shows instead of Highlander's on a 6v6 page. */
 export interface HeaderFormat {
   current: PlayerSeason | null;
   medals: Medal[];
@@ -112,8 +111,7 @@ export function PlayerHeader({ p, aside, own, format }: { p: Profile; aside?: Re
   const titles = medalTitles(medals);
   const played = p.mainClass;
   const declared = p.declaredClasses.map((c) => c.toLowerCase()).filter((c) => c !== played);
-  // Every name they went by, as its own pill (Flashy: "the names need to
-  // have a different background so its easier to differentiate").
+  // Every name they went by, as its own pill.
   const [allAliases, setAllAliases] = useState(false);
   const shownAliases = allAliases ? p.aliases : p.aliases.slice(0, 8);
   // When the profile opened: a ban that runs out while it is open can wait.
@@ -219,7 +217,7 @@ export function PlayerHeader({ p, aside, own, format }: { p: Profile; aside?: Re
           {!format && <HeaderRanks accountId={p.accountId} />}
           {(titles.length > 0 || mvpTitles(mvps).length > 0) && (
             <div className="pp-titles">
-              {/* One explanation per kind, not one per badge (Flashy). */}
+              {/* One explanation per kind, not one per badge. */}
               {titles.length > 0 && (
                 <StatTip k="medal">
                   <span className="pp-title-group">
@@ -600,8 +598,8 @@ function tournamentOf(competition: string): string {
 const FINAL = /^(grand[- ]finals?|finals?)$/i;
 
 /**
- * The cups a player played, beside their seasons (Flashy: "1 day cups and
- * smaller tournaments ... it would show up in the players history"): each
+ * The cups a player played, beside their seasons:
+ * each
  * tournament and team with the bracket, the record and how far they went.
  */
 export function TournamentsTable({ p }: { p: Profile }) {

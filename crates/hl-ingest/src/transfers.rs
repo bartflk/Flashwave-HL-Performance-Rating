@@ -1,4 +1,4 @@
-//! ETF2L transfers (Q48, Flashy; PLAN §27): who joined and left a team, and
+//! ETF2L transfers: who joined and left a team, and
 //! when.
 //!
 //! ETF2L lists them per team (`/team/{id}/transfers`) and per player

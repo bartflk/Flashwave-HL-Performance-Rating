@@ -1,4 +1,4 @@
-//! The full scouting report (Flashy, 13 Dec 2026): everything the opponent
+//! The full scouting report: everything the opponent
 //! played since their season started, scrims as well as officials, and what
 //! their demos show.
 //!

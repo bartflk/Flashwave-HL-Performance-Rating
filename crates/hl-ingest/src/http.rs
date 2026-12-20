@@ -637,7 +637,7 @@ mod tests {
 
     #[test]
     fn a_deleted_log_is_told_from_a_busy_server() {
-        // Q77: what the 23 in Flashy's list said, against what an outage says.
+        // Q77: what the 23 in a real list said, against what an outage says.
         assert!(not_found(&anyhow::anyhow!("https://logs.tf/api/v1/log/4089847: HTTP 404 Not Found")));
         assert!(not_found(&anyhow::anyhow!("HTTP 410 Gone")));
         assert!(!not_found(&anyhow::anyhow!("https://logs.tf/api/v1/log/1: HTTP 502 Bad Gateway")));

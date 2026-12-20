@@ -1,5 +1,5 @@
-//! Two players in one match, log by log (Flashy, October 2026: "I want more
-//! granular info and a breakdown on the ratings that I can inspect"): each
+//! Two players in one match, log by log:
+//! each
 //! log's rating with every part of it -- raw number, percentile against the
 //! pool on that class and map, weight, share of the score -- beside impact,
 //! kills, deaths, damage, who they killed, and how often they killed each

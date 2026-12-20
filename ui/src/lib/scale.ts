@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { inTauri } from "../api/client";
 
 /**
- * How big the whole interface is drawn (Flashy: for 2K and 4K screens).
+ * How big the whole interface is drawn (for 2K and 4K screens).
  *
  * The app window's own zoom, the way a browser's Ctrl + zooms a page: text,
  * spacing, the map and every chart grow together and stay sharp. In the app

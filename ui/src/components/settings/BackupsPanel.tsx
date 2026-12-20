@@ -45,8 +45,7 @@ function Twice({ label, confirm, onConfirm, disabled }: { label: string; confirm
 }
 
 /**
- * Copies of the database, and what everything the app keeps takes (Flashy,
- * October 2026: a tester's folder had reached 14 GB, and nothing here said
+ * Copies of the database, and what everything the app keeps takes (a tester's folder had reached 14 GB, and nothing here said
  * so). A copy is taken before every sync and rebuild, without the league
  * officials' logs, which download again; the newest and one a day before it
  * are kept, within a budget; what an interrupted copy left behind is listed

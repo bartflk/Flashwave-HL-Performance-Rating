@@ -1,4 +1,4 @@
-//! Aim, read from a demo (PLAN §14, Q16b).
+//! Aim, read from a demo.
 //!
 //! The demo carries its own kill events, each stamped with the exact tick, so
 //! the shot itself needs no guessing from log times (those are only good to
@@ -187,7 +187,7 @@ pub struct Time {
 pub struct Pass {
     pub shots: Vec<Shot>,
     pub deaths: Vec<Death>,
-    /// Where everyone walked, one route per life (PLAN §14). A POV demo
+    /// Where everyone walked, one route per life. A POV demo
     /// carries its recorder throughout, so their routes are whole; everyone
     /// else is only in the demo while the recorder could see them, so their
     /// routes break wherever the demo lost them.

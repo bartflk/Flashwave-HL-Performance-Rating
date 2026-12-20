@@ -2,8 +2,8 @@ import { useState } from "react";
 
 /**
  * `useState`, kept in localStorage under `hl.<key>` so it outlasts a tab
- * switch and a restart (Flashy: "i usually look for sniper ... i go to some
- * other tab and go back and i have to click them again"). A stored value
+ * switch and a restart.
+ * A stored value
  * `ok` turns down -- an old shape, or storage that was edited -- is thrown
  * away for the default, so a bad value never breaks the page it sets.
  */

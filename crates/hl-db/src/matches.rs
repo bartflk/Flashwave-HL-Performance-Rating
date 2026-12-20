@@ -124,13 +124,13 @@ pub struct MatchFilter {
 /// The orderings the match list offers, as `(key, SQL)`. The owner's line is
 /// `p`, so `p.kills IS NULL` puts matches they did not play last either way.
 ///
-/// Every stat the match list can show has one (Flashy: "i want all the
-/// stats possible"): the owner's totals, per minute, per 30 minutes and the
+/// Every stat the match list can show has one:
+/// the owner's totals, per minute, per 30 minutes and the
 /// ratios.
 /// The owner's rating in a match: Highlander's by class, or, for a 6v6 log
 /// (which has none in `rating`), their 6v6 main role's from `sixes_rating`
-/// -- off-class stints left out. Flashy, with Matches › 6v6 showing "–" in
-/// every Rating cell: "the ratings didn't calculate". The table holds one
+/// -- off-class stints left out. Without it Matches › 6v6 showed "–" in
+/// every Rating cell. The table holds one
 /// model only (a rewrite drops the others), so no version is picked: a text
 /// MAX would have put "s10" below "s9" (audit M1).
 // A player who played an off-class the whole match (a Sniper main) has only
@@ -1590,7 +1590,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_deleted_log_is_never_asked_again_and_a_failing_one_waits_a_week() {
-        // Q77 (Flashy): 23 logs logs.tf had deleted were listed and retried
+        // Q77: 23 logs logs.tf had deleted were listed and retried
         // for good.
         let db = Db::connect_in_memory().await.unwrap();
         for id in 1..=6 {

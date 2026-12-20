@@ -9,8 +9,8 @@ import { t } from "../../lib/i18n";
 import { Loading } from "../Spinner";
 
 /**
- * ETF2L's Highlander news, read in the app (Q74; Flashy: "if it's available
- * through the API I prefer it in the app"). The posts come from ETF2L's
+ * ETF2L's Highlander news, read in the app.
+ * The posts come from ETF2L's
  * WordPress as HTML; the page is built from that HTML element by element,
  * keeping text, headings, lists, quotes, tables, links and ETF2L's own
  * pictures, and dropping everything else. Nothing of the post's is inserted
@@ -232,8 +232,8 @@ function node(n: Node, key: string): ReactNode {
 
 /**
  * A season's own posts on its page, in the order they came out: the
- * announcement, tiers, playoffs, Grand Final, awards and wrap-up (Flashy:
- * "linking the seasons to the news posts"). Each opens in the app. Nothing
+ * announcement, tiers, playoffs, Grand Final, awards and wrap-up.
+ * Each opens in the app. Nothing
  * when ETF2L has none for it.
  */
 export function SeasonNews({ season, onPost }: { season: number; onPost: (id: number) => void }) {

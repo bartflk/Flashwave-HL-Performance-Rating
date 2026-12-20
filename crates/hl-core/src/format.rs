@@ -1,8 +1,7 @@
 //! The formats the app covers, and the roles a 6v6 player plays.
 //!
-//! The app is growing from Highlander to all of competitive TF2 (Flashy, 13
-//! Nov 2026: "format neutral ... it will become all encompassing for tf2
-//! competitive"). 6v6 comes first, planned in phases (the 6v6 plan artifact,
+//! The app is growing from Highlander to all of competitive TF2.
+//! 6v6 comes first, planned in phases (the 6v6 plan artifact,
 //! P0 to P8); this is P0's shared vocabulary.
 //!
 //! Formats are never mixed: a Soldier's Highlander logs never feed a 6v6

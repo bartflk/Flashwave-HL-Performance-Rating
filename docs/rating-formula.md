@@ -317,7 +317,7 @@ most half, and counts a Medic's round impact as dying, because for him it is
 
 **Round impact is half of every model but the Medic's**, and deaths count
 little outside it, so a player who takes more fights and wins them comes out
-ahead even when they die more (Flashy, v12).
+ahead even when they die more (v12).
 
 **Damage per minute is a small part (a tenth at most) of every model but the
 Medic's.** The v9 refit found it redundant in all nine; v12 brought it back,

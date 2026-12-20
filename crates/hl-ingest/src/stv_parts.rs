@@ -1,6 +1,4 @@
-//! The other parts of a match's SourceTV (Flashy: "make it fetch the missing
-//! STV parts automatically, give a prompt and also a possibility to check for
-//! missing demos").
+//! The other parts of a match's SourceTV.
 //!
 //! A server splits its recording into files of about eighteen minutes, and
 //! demos.tf lists each as a demo of its own; a log is linked to one. A koth
@@ -117,8 +115,7 @@ pub async fn find(db: &Db, sources: &Sources, me: SteamId, log_id: i64) -> Resul
     // and begins before its last one ended.
     let (from, to) = (first + offset as f64, last + offset as f64);
     // Every player asked until the parts cover every round: one player's
-    // list leaves out a part they were not in (Flashy: "why the 3 rounds are
-    // missing"; a koth match's last part, after a substitution).
+    // list leaves out a part they were not in.
     let mut found: Vec<Part> = Vec::new();
     for account in ask {
         let listed: Vec<DemosTfMeta> =

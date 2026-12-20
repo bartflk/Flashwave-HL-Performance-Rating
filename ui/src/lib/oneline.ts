@@ -2,10 +2,7 @@ import { useCallback, useRef, useState } from "react";
 
 /**
  * Whether a header's parts fit on one line, for headers that go to two lines
- * as a whole rather than letting one piece wrap on its own (Flashy: "if the
- * title makes it so the nav buttons and the search cant be on the same line,
- * just put the nav and search 1 line under. A lot of stuff like this has to
- * happen in the app").
+ * as a whole rather than letting one piece wrap on its own.
  *
  * The parts are the elements marked `data-fit` inside the header. Each counts
  * at its natural width, the same on one line or two, so the answer does not

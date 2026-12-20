@@ -7,8 +7,8 @@ import { t, tx } from "../../lib/i18n";
 import { Loading } from "../Spinner";
 
 /**
- * Why a player's season rating is what it is (Flashy: "add the breakdown to
- * the season rankings rows too"): every official with its rating, the
+ * Why a player's season rating is what it is:
+ * every official with its rating, the
  * opponents' strength and what it added, its stage weight; the sum that
  * makes the season; and the rating's parts over the season's logs.
  */

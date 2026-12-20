@@ -1,4 +1,4 @@
-//! Teams and seasons (Q29, Flashy): a year of ETF2L Highlander, every team.
+//! Teams and seasons: a year of ETF2L Highlander, every team.
 //!
 //! "Add a teams page per season... look at their win percentages on each map
 //! in the map pool. List their best players... profile pages for teams."
@@ -32,8 +32,8 @@ const OLD_LIST_PAGES: i64 = 80;
 /// on (see [`canonical_tier`]).
 pub const TIER_NAMES: [&str; 6] = ["Premiership", "High", "Mid", "Low", "Open", "Fresh Meat"];
 
-/// A division's place on today's ladder, whatever the season called it
-/// (Flashy): ETF2L once numbered its divisions, and its own tier numbers
+/// A division's place on today's ladder, whatever the season called it:
+/// ETF2L once numbered its divisions, and its own tier numbers
 /// do not line up across eras. Division 1 and 2 are High, 3 and 4 Mid, 5
 /// Low, 6 Open, 7 Fresh Meat; a group letter ("Division 5A", "Mid B",
 /// "Open A") is dropped. `None` for a name that is not a division ("Top
@@ -73,7 +73,7 @@ pub fn canonical_tier(division: &str) -> Option<i64> {
 
 /// ETF2L's seasons between 27 and 32 carry no number: they are named by the
 /// time of year. Their places in the numbering, by date -- Season 27 ended
-/// in October 2022 and Season 32 began in July 2024 (Flashy's results page).
+/// in October 2022 and Season 32 began in July 2024.
 const UNNUMBERED: [(&str, i64); 4] = [("Winter 2023", 28), ("Spring 2023", 29), ("Autumn 2023", 30), ("Winter 2024", 31)];
 
 /// Seasons ETF2L ran between two numbered ones, with no number free for
@@ -167,8 +167,8 @@ pub fn parse_name(name: &str) -> Option<(i64, String, String, String)> {
     Some((season, season_name, if division.is_empty() { label.to_string() } else { division }, stage))
 }
 
-/// ETF2L's other Highlander tournaments (Flashy: "all highlander
-/// tournaments"): the Experimental Cups, one-night cups, the Highlander
+/// ETF2L's other Highlander tournaments:
+/// the Experimental Cups, one-night cups, the Highlander
 /// Open, the Nations' Cup. Not the fun-team brackets. They are named after
 /// themselves, not a season.
 pub fn is_tournament(category: &str, kind: &str, name: &str) -> bool {
@@ -407,8 +407,7 @@ pub fn parse_sixes_name(name: &str) -> Option<(i64, String, String, String)> {
             None => (season, format!("Season {season}"), rest),
         }
     } else {
-        // The seasons ETF2L named by the time of year alone (Flashy's data
-        // audit, 13 Dec 2026: five whole seasons were never read).
+        // The seasons ETF2L named by the time of year alone.
         let rest = name.strip_prefix("6v6 ")?;
         let (written, season, label) = SIXES_UNNUMBERED.iter().find(|(written, ..)| rest.starts_with(written))?;
         let rest = rest[written.len()..].trim_start();
@@ -613,8 +612,8 @@ async fn fetch_competitions(
 
     // 2b. The league tables, for ETF2L's own placings: once a season is
     // over, its table marks 1st, 2nd and 3rd (`ach`), which the medals are
-    // checked against (Flashy: "use the etf2l api to verify the season
-    // winners"). A running season's every sync; a finished one's once.
+    // checked against.
+    // A running season's every sync; a finished one's once.
     let have_tables: std::collections::HashSet<i64> = db.etf2l_raw("tables").await?.into_iter().map(|(id, _, _)| id).collect();
     for (id, name, archived, _) in found {
         if *archived && have_tables.contains(id) {
@@ -721,7 +720,7 @@ pub async fn tidy_competitions(db: &Db) -> Result<usize> {
     Ok(changed)
 }
 
-/// One old season, whole (Flashy, October 2026: Clark asked for the seasons
+/// One old season, whole (Clark asked for the seasons
 /// before 24): every competition ETF2L files under it -- the league, its
 /// tiers and playoffs, not the cups -- with their results, tables and every
 /// played match's page (who played, each map's score). The list is walked to
@@ -825,8 +824,8 @@ pub async fn fetch_match_detail(db: &Db, sources: &Sources, match_id: i64) -> Re
             let account = match p.pointer("/steam/id3").and_then(Value::as_str).and_then(|id3| SteamId::parse(id3).ok()) {
                 Some(id) => Some(id.account_id()),
                 // Seasons 19 to 21's pages list their players with an empty
-                // `steam` (Flashy's old-season import found none of them in
-                // a log): the player's own page has it.
+                // `steam`:
+                // the player's own page has it.
                 None => match p.get("id").and_then(Value::as_i64) {
                     Some(etf2l_id) => steam_of_player(db, sources, etf2l_id).await?,
                     None => None,
@@ -1370,7 +1369,7 @@ mod tests {
 }
 
 /// An ETF2L official a log was played as, for a log the owner was not in
-/// (Flashy: the S36 High Grand Final, one 116-minute upload, read as RED
+/// (the S36 High Grand Final, one 116-minute upload, read as RED
 /// against BLU): each colour's team, and ETF2L's result.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -1476,8 +1475,8 @@ pub struct DailyCheck {
 const DAILY_KEY: &str = "etf2l_daily_check";
 const DAY_S: i64 = 24 * 3600;
 
-/// Once a day (Flashy: "a check 1 time per day when you start up or
-/// whenever this info is checked, and if its correct in the app"): read
+/// Once a day:
+/// read
 /// ETF2L's seasons, results and tables again, and say which medals that
 /// changed. `force` runs it whatever the last time was.
 pub async fn daily_check(db: &Db, sources: &Sources, now: i64, force: bool) -> Result<DailyCheck> {

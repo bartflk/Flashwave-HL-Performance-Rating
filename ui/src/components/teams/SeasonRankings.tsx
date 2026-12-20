@@ -129,8 +129,8 @@ export function SeasonRankings({ season, onTeam }: { season: number; onTeam: (id
   });
   const v = q.data;
   const offered = useMemo(() => columns(view).filter((c) => !c.only || c.only.includes(cls)), [view, cls]);
-  // The viewer's pick of them (Flashy: "add the columns button to the other
-  // tables too"); a stat and its per-30 form are picked apart.
+  // The viewer's pick of them;
+  // a stat and its per-30 form are picked apart.
   const pickable: PickerCol[] = useMemo(
     () => offered.map((c) => ({ key: c.key, label: c.label, name: typeof c.tip === "string" ? c.label : c.tip.what.replace(/\.$/, ""), group: c.raw ? t("From the server log") : t("From logs.tf") })),
     [offered],

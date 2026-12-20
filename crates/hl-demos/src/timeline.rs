@@ -60,7 +60,7 @@ pub const TIMELINE_VERSION: i64 = 3;
 /// as the new one, and the aim pass records them again (audit SY-6).
 pub const MIN_READABLE_VERSION: i64 = 1;
 
-/// Ticks between samples: every one. Measured on three demos (PLAN §14b):
+/// Ticks between samples: every one. Measured on three demos:
 /// recomputing "a second before" from a timeline matched the demo to 0.05°
 /// on average at every tick, and drifted to 1-2° with outliers past 100° at
 /// every second or fourth, for a saving of a quarter to a half of 2-3 MB. The

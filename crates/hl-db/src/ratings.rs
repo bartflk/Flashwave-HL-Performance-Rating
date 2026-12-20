@@ -32,8 +32,7 @@ pub struct HistoryDbRow {
 }
 
 /// One class's totals over a set of games, from `match_player_class`: the
-/// profile's headline numbers (Flashy: "damage per minute, accuracy, time
-/// played, wins and losses ... at a glance").
+/// profile's headline numbers.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct ClassTotals {
     pub seconds: i64,

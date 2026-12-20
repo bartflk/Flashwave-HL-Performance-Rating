@@ -14,10 +14,8 @@ import { ResultLine, UpcomingLine } from "./Matches";
 import { balanceWrap } from "../../lib/balance";
 
 /**
- * ETF2L's other Highlander tournaments, beside the seasons (Flashy: "a
- * section for 1 day cups and smaller tournaments added as a side thing ...
- * maybe a tournaments tab so you could explore them since seasons are the
- * main"): the one-night cups, the Experimental and Nations' Cups, the
+ * ETF2L's other Highlander tournaments, beside the seasons:
+ * the one-night cups, the Experimental and Nations' Cups, the
  * Highlander Open and the preseason cups, each opening its brackets round by
  * round and who won them (hl_ingest::cups).
  */

@@ -234,7 +234,7 @@ export function KillMap({ a, player, slice, stv }: { a: Analysis; player: number
   }, [a.players]);
 
   // The Movement legend's switches: lives by how they ended, and each kind
-  // of building (Flashy: the icons were not toggleable).
+  // of building (the icons were not toggleable).
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set());
   const toggleHidden = (key: string) =>
     setHidden((h) => {
@@ -245,7 +245,7 @@ export function KillMap({ a, player, slice, stv }: { a: Analysis; player: number
   const shownRoutes = useMemo(() => routes.filter((r) => !hidden.has(r.died ? "died" : "lived")), [routes, hidden]);
   // The demos that recorded the rounds on screen: a combined log has one per
   // part, each on its own map, and their buildings belong on their own map
-  // (Flashy: Upward's and Swiftwater's sentries drawn beside Product).
+  // (Upward's and Swiftwater's sentries drawn beside Product).
   const sliceDemos = useMemo(() => {
     if (slice.rounds === null) return null;
     return new Set((pathQ.data ?? []).filter((r) => r.roundNum !== null && slice.rounds!.has(r.roundNum)).map((r) => r.demoId));
@@ -311,8 +311,7 @@ export function KillMap({ a, player, slice, stv }: { a: Analysis; player: number
 
   return (
     <div className={full ? "killmap full" : "killmap"} ref={box}>
-      {/* Labelled groups, an icon on every option (Flashy: "do the same for
-          the kill map controls"). */}
+      {/* Labelled groups, an icon on every option. */}
       <div className="ctl-bar" ref={balanceWrap}>
         <CtlGroup label={tr("Layer")}>
           <Seg
@@ -1265,9 +1264,7 @@ function heatGrid(
 }
 
 /** How far a kill or death spreads, in grid cells (180 across the map): about
- *  a room, so the heat reads as areas, not the spots a 2-cell blur left
- *  (Flashy: "it would be better to have a bigger gradient ... vs just random
- *  spots"). */
+ *  a room, so the heat reads as areas, not the spots a 2-cell blur left. */
 const HEAT_SIGMA = 6;
 
 /** A Gaussian blur, done as two passes, across and down. */

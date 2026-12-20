@@ -14,7 +14,7 @@ import { usePlayer, useRanking } from "./data";
 /** How many matches a season is, to say what reading it costs. */
 const SEASON_READS = 150;
 
-/** RGL Highlander's power ranking (Flashy: "i want a lot of the site features copied", tf2esports' Rankings). */
+/** RGL Highlander's power ranking. */
 export function Rankings({ steamid, onTeam }: { steamid: string | null; onTeam: (id: number) => void }) {
   const [shown] = useShowResults();
   const q = useRanking(shown);

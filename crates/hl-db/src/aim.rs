@@ -1,4 +1,4 @@
-//! Aim read from demos (PLAN §14): stored per kill, rebuilt by the aim pass.
+//! Aim read from demos: stored per kill, rebuilt by the aim pass.
 
 use crate::Db;
 use anyhow::Result;

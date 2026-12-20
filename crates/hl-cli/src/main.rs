@@ -56,7 +56,7 @@ COMMANDS:
                            raw log and check it against logs.tf
     validate CLASS [--weights PATH]... [--split YYYY-MM-DD] [--league] [--json]
                            How often each component, and each weighting, picks
-                           the team that won (PLAN §12 step 0, Q8). Any of the
+                           the team that won. Any of the
                            nine classes. Ends with a model proposed from the
                            fit and what it is worth cross-validated. --weights
                            takes a TOML file with a [model.CLASS] table; repeatable
@@ -96,12 +96,12 @@ COMMANDS:
     import ID|URL          Fetch one log now, whatever the index thinks of it
     situation [--toml [--round]] | --victims [--json]
                            What a kill is worth by numbers and uber advantage
-                           (PLAN §12 step 3); --toml prints the [situation] table
+                          ; --toml prints the [situation] table
                            (from winning the fight, or the round). --victims
                            instead asks what killing each class was worth, KOTH
                            against stopwatch, over what the situation predicted
     aim <LOG_ID> [--json]  Your aim behind every kill in a match, from its demo:
-                           crosshair error, flick and range (PLAN §14)
+                           crosshair error, flick and range
     aim --derive [--all]   Read every linked demo and store the aim behind every
                            kill; --all re-reads demos already done
     kept [DEMO_ID]         Demos kept as timelines (Q3); with an id, read one
@@ -111,7 +111,7 @@ COMMANDS:
                            check what is stored against the demo itself
     demo <PATH> [--stride N] [--json]
                            Read a demo's packets: who is in it, and where you
-                           stood and looked (PLAN §14)
+                           stood and looked
     parts <LOG_ID> [--fetch]
                            The logs a combined log was built from, each scored
                            on its own; --fetch gets any that are missing
@@ -1738,8 +1738,7 @@ async fn run() -> Result<()> {
         }
 
         ["medals", rest @ ..] => {
-            // Every medal of every season and division, for checking them
-            // (Flashy's audit, 1 Oct 2026).
+            // Every medal of every season and division, for checking them.
             let db = Db::connect(&db_path).await?;
             let teams = db.etf2l_teams().await?;
             let cat = hl_ingest::catalogue::Catalogue::load(&db).await?;

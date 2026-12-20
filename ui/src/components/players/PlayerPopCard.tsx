@@ -17,7 +17,7 @@ import { Loading } from "../Spinner";
 import { BanTag } from "../BanTag";
 
 /**
- * A player card from the scoreboard (Q40, Flashy; PLAN §26): click a name
+ * A player card from the scoreboard: click a name
  * on a match page and a small card opens beside it -- who they are, their
  * medals, their main class rating and best rank, you and them -- with a way
  * through to the full profile.

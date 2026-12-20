@@ -25,7 +25,7 @@ import { Loading, Spinner } from "../Spinner";
 import { balanceWrap } from "../../lib/balance";
 
 /**
- * The ETF2L tab's Matches (Q74, Flashy; PLAN §27): what is coming, with a
+ * The ETF2L tab's Matches: what is coming, with a
  * countdown each, and what was just played; and a page for one official --
  * its score or countdown, maps, lineups with ratings, head-to-head, logs.
  */
@@ -57,10 +57,8 @@ function TeamLink({ x, onTeam }: { x: { id: number; name: string; avatar: string
 }
 
 /**
- * The cup a match is part of, or null for a league season's own divisions
- * (Flashy: "the main divisions are open to prem, the zombies and whatever are
- * just halloween ones, there should be like a destinction that they are just
- * for a fun cup"). A one-night cup's brackets have names of their own
+ * The cup a match is part of, or null for a league season's own divisions.
+ * A one-night cup's brackets have names of their own
  * (Vampires, Werewolves), which are not league tiers.
  */
 export function cupOf(competition: string | undefined): string | null {
@@ -167,7 +165,7 @@ function byDay<T>(rows: T[], time: (r: T) => number): Array<[string, T[]]> {
 }
 
 export function MatchesPage({ onTeam, onMatch }: { onTeam: (id: number) => void; onMatch: (id: number, f?: Fixture) => void }) {
-  // The week as a calendar first: the upcoming list is on Home already (Flashy).
+  // The week as a calendar first: the upcoming list is on Home already.
   const [mode, setMode] = useState<Mode>("week");
   const [division, setDivision] = useState("");
   const [onlyMine, setOnlyMine] = useState(false);
@@ -818,8 +816,8 @@ function fromPage(matchId: number, p: Etf2lMatchPage): ResultRow | null {
 
 /**
  * A log of an official, opened as a full match page in the app: scoreboard,
- * matchups, kill map (Flashy: "I want to see the log like in the matches
- * page"). One that is not in your matches is fetched first, as "Add a log by
+ * matchups, kill map.
+ * One that is not in your matches is fetched first, as "Add a log by
  * hand" does -- it then joins the pool everyone is rated against, and stays
  * out of your match list. logs.tf is a small link beside it.
  */

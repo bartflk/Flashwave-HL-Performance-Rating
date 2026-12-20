@@ -1,4 +1,4 @@
-/* The round replay, take A (Flashy, 13 Dec 2026): the map fills the stage,
+/* The round replay, take A: the map fills the stage,
    everything else floats over it in dark boxes. No coloured edge stripes. */
 .rv { position: relative; width: 100%; overflow: hidden; border-radius: var(--radius); background: #0d0c0b; outline: none; user-select: none; color: var(--text); font-family: var(--font-text); }
 .rv:focus-visible { box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.6); }

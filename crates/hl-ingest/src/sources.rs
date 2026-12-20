@@ -58,7 +58,7 @@ pub struct Sources {
     trends: Throttled,
     /// drops.tf, by Icewind: logs.tf's logs, the JSON and the raw server
     /// logs, served about an hour after upload and without logs.tf's limits.
-    /// Asked first for both (Flashy, October 2026).
+    /// Asked first for both.
     drops: Throttled,
     logstf: Throttled,
     /// When logs.tf last turned us away, if it did within [`LOGSTF_REST`].
@@ -257,9 +257,8 @@ impl Sources {
         Ok((self.logstf_log(log_id).await?, "logs.tf"))
     }
 
-    /// One log's JSON for the sync (Flashy: "drops.tf is the main api that
-    /// should be called for logs. logs.tf is only to check if there is a
-    /// new log in the past 1 hour"): drops.tf, and logs.tf only for a log
+    /// One log's JSON for the sync:
+    /// drops.tf, and logs.tf only for a log
     /// under an hour old, which drops.tf has not mirrored yet. `None` when
     /// drops.tf has not got an older one: more.tf's copy, or the next sync.
     pub async fn sync_log_json(&self, log_id: i64, played_at: Option<i64>) -> Result<Option<(String, &'static str)>> {
@@ -339,7 +338,7 @@ impl Sources {
     }
 
     /// The newest log this player is in: one small request, for "is the game
-    /// I just played up yet" every few seconds after a match (ivg, Flashy).
+    /// I just played up yet" every few seconds after a match.
     /// logs.tf first, as the upload lands there; trends.tf, which lists it a
     /// minute or so later, while logs.tf is refusing us.
     pub async fn newest_log(&self, steamid64: &str) -> Result<Option<(i64, &'static str)>> {

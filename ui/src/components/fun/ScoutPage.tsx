@@ -14,7 +14,7 @@ import "../analysis/analysis.css";
 import "./fun.css";
 
 /**
- * The full scouting report (Flashy, 13 Dec 2026): the opponent's scrims and
+ * The full scouting report: the opponent's scrims and
  * officials since their season started, their demos read, and what they
  * show: their maps beside yours, where their Sniper holds, the ways their
  * Spy walks, every class's rollout, and each match to open in the replay.

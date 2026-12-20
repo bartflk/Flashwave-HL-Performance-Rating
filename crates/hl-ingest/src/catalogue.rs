@@ -1,4 +1,4 @@
-//! Player profiles (Q35, Flashy; PLAN §26): who everyone in the league is,
+//! Player profiles: who everyone in the league is,
 //! from the ETF2L officials the league job has downloaded and who played
 //! them.
 //!
@@ -16,7 +16,7 @@
 //! over. A player earns their team's medal by playing at least one official
 //! for it that season.
 //!
-//! **Which division a player is** (Flashy, ETF2L's own rule): in a season,
+//! **Which division a player is**: in a season,
 //! a division counts for them if they played at least [`MIN_FOR_DIVISION`]
 //! officials in it, or played in the Grand Final of the division one below
 //! (the finalists move up). Where both apply, the higher one. One merc game
@@ -81,8 +81,8 @@ pub struct Medal {
     pub how: String,
 }
 
-/// An event's MVP (Flashy: "whoever played the finals and did the best in
-/// the grand final", as HLTV names one). One per class for each Grand Final
+/// An event's MVP.
+/// One per class for each Grand Final
 /// -- the best player of the class on either finalist -- and one for the
 /// event, the best of the winning team's.
 #[derive(Debug, Clone, Serialize)]
@@ -120,8 +120,8 @@ pub struct Mvp {
 }
 
 /// Pseudo-officials at 1.00 that a season rating is pulled towards, so four
-/// good officials cannot beat eight nearly as good. Measured (Flashy's
-/// audit, 24 Oct 2026): one official varies by 0.19 around a Sniper's level
+/// good officials cannot beat eight nearly as good. Measured:
+/// one official varies by 0.19 around a Sniper's level
 /// and Snipers' levels differ by 0.11, so k = 0.19^2/0.11^2 = 3.0 (2.7 over
 /// every class); it was 2, chosen.
 pub const SHRINK_OFFICIALS: f64 = 3.0;
@@ -130,7 +130,7 @@ pub const SHRINK_OFFICIALS: f64 = 3.0;
 /// 0.90 0.075 less.
 pub const OPPONENT_SLOPE: f64 = 0.75;
 /// A team's strength is what it won, not how its players' logs rated
-/// (Flashy, S31 Low: the rating-based measure put a quarter-finalist at
+/// (the rating-based measure put a quarter-finalist at
 /// 1.16 and the finalist that beat them at 1.00). Each season's results --
 /// the share of rounds won in each official -- are fitted as a
 /// Bradley-Terry model, so beating strong teams counts for more than
@@ -157,7 +157,7 @@ pub const FINAL_WEIGHT: f64 = 2.0;
 pub const AWARD_MIN_OFFICIALS: usize = 4;
 /// ...and at least this share of the most officials anyone in the division
 /// played that season, so a long season asks for more than a short one
-/// (Flashy: S31 Low's best Sniper had 4 officials of a season where the
+/// (S31 Low's best Sniper had 4 officials of a season where the
 /// champions' Sniper played 7; Premiership plays fewer games than Low).
 pub const AWARD_SHARE_OF_SEASON: f64 = 0.6;
 
@@ -171,8 +171,8 @@ pub struct AwardRules {
     /// `(season, tier)`: divisions that had playoffs at all.
     pub has_playoffs: std::collections::HashSet<(i64, i64)>,
     /// `(season, tier, team)`: the division's medal teams -- gold, silver,
-    /// bronze. The best of a class comes from these (Flashy: "only grabbing
-    /// the snipers from the top 3 teams"); a division with no medals yet has
+    /// bronze. The best of a class comes from these;
+    /// a division with no medals yet has
     /// no best of a class yet.
     pub podium: std::collections::HashSet<(i64, i64, i64)>,
 }
@@ -216,8 +216,7 @@ pub const EVPS: usize = 5;
 pub const EVPS_SMALL: usize = 3;
 pub const EVPS_SMALL_BELOW_TEAMS: usize = 8;
 
-/// Season ratings closer than this are a tie (Flashy, S31 Low: "we are
-/// 1.09 both ... you look at the stats and see that I'm working harder"):
+/// Season ratings closer than this are a tie:
 /// the same to two decimals.
 pub const AWARD_TIE: f64 = 0.005;
 
@@ -291,8 +290,7 @@ pub fn shrunk(sum_weighted: f64, sum_weights: f64) -> f64 {
 }
 
 /// One official in a player's season: its logs weighed by minutes played,
-/// so a map uploaded as three logs counts as much as one uploaded whole
-/// (Flashy: Noe's 23 "maps" were 13 maps in 7 officials).
+/// so a map uploaded as three logs counts as much as one uploaded whole.
 #[derive(Debug, Clone, Default)]
 pub struct OfficialGame {
     pub score_minutes: f64,
@@ -436,8 +434,7 @@ impl SeasonLine {
 pub const MVP_FINAL_WEIGHT: f64 = 0.7;
 
 /// The playoff run counts in full only over this many maps; fewer count for
-/// less, the final for the rest (Flashy's MVP audit: two playoff maps at 1.57
-/// out-weighed a final 0.20 better).
+/// less, the final for the rest.
 pub const MVP_PLAYOFF_FULL_MAPS: usize = 4;
 
 /// An MVP's score: the final, and the playoff run before it in proportion to
@@ -562,7 +559,7 @@ pub struct Catalogue {
     /// `(season, team)` -> the time of the team's last decided match.
     season_end: HashMap<(i64, i64), i64>,
     /// Final -> log -> (account, colour): the side each player was on, read
-    /// where the roster does not say (Flashy: mercs can be MVP too).
+    /// where the roster does not say (mercs can be MVP too).
     final_colours: HashMap<i64, HashMap<i64, Vec<(u32, String)>>>,
     /// `(season, division)` -> ETF2L's own final placings, `(place, team)`,
     /// from the league table's `ach` once the season is over.
@@ -749,8 +746,8 @@ impl Catalogue {
 
     /// The division a medal is for, as ETF2L ran it: "Division 1" and
     /// "Division 2" each had their own final, so each has its own medals,
-    /// though today's ladder calls both High (Flashy's audit: the merged name
-    /// gave S25-S30 two golds a division). Groups of one division share it
+    /// though today's ladder calls both High.
+    /// Groups of one division share it
     /// ("Division 2A" and "2B" are Division 2, "Open B" is Open), and a
     /// division today's ladder knows is called by today's name. A final with
     /// no division of its own (Autumn 2023's Grand Final is a round of the
@@ -1010,8 +1007,7 @@ impl Catalogue {
             }
         }
         // No 3rd-place match: the two losing semi-finalists share third, as
-        // ETF2L gives it (Flashy's S34 Mid: lost the semi-final 3-6, and
-        // there was no match for third).
+        // ETF2L gives it.
         let mut semis: BTreeMap<(i64, String), Vec<(i64, String)>> = BTreeMap::new();
         // Semi-finals in a Playoffs competition, or -- in the seasons whose
         // playoffs were rounds of the season ("Top Tiers") -- in the season.
@@ -1164,7 +1160,7 @@ impl Catalogue {
     }
 
     /// Whether a game was played for the player's own team: awards count
-    /// only these (Flashy, S33 Low: three of a Sniper's eight officials were
+    /// only these (three of a Sniper's eight officials were
     /// as a merc for other teams). A merc who joined that team later in the
     /// season is one of its players, as for medals. A match whose lineups
     /// were never read keeps every game: nothing says otherwise.
@@ -1545,9 +1541,8 @@ impl Catalogue {
 
         // Best of each class. By division, not only tier: two divisions can
         // share a tier (S33's Fresh Meat and Freshest), and each has its own.
-        // On a medal team only, and not an EVP (Flashy, October 2026: "EVP
-        // can't be a player of the season because they already have an
-        // award") -- the class's next best medallist takes it.
+        // On a medal team only, and not an EVP
+        // -- the class's next best medallist takes it.
         let evps: std::collections::HashSet<(i64, i64, &str, u32)> =
             out.iter().filter(|m| m.kind == "evp").map(|m| (m.season, m.tier.unwrap_or(0), m.division.as_str(), m.account_id)).collect();
         let mut tables: HashMap<(i64, i64, &str, &str), Vec<&SeasonLine>> = HashMap::new();
@@ -1726,7 +1721,7 @@ impl Catalogue {
                 continue;
             }
             // A merc who joined the team later that season and was on its
-            // roster at the end is one of its players (Flashy: one official
+            // roster at the end is one of its players (one official
             // as a merc in week 1, on DD14's roster from the next day, and
             // DD14 won S36 High): only a merc who never joined is not.
             if !self.mercs.contains(&(*match_id, account)) || self.joined_after(account, m.season, team, m.time.unwrap_or(0)) {
@@ -1735,7 +1730,7 @@ impl Catalogue {
             let (division, tier) = self.division_of(m);
             let (f, a, won) = Self::result_for(m, team);
             // A tournament is their official, not their season; a preseason
-            // cup too (Flashy: "preseason cups under tournaments").
+            // cup too.
             if m.stage != "Cup" || m.comp_name.is_empty() {
                 let e = seasons.entry((m.season, team)).or_default();
                 *e.0.entry((division.clone(), tier)).or_default() += 1;
@@ -2099,8 +2094,8 @@ pub async fn season_medals(db: &Db, season: i64) -> Result<Vec<(String, Vec<(u8,
 /// Officials in a season, class and division before a player is ranked.
 /// Counted as officials, not logs: the owner's matches hold one combined log
 /// per official and the league sample one log per map.
-/// Officials needed to be ranked (Flashy and function: "3-4 sounds good";
-/// one official at 1.50 must not top a division). Everyone with fewer is
+/// Officials needed to be ranked.
+/// Everyone with fewer is
 /// still listed, greyed out and unranked.
 pub const MIN_RANK_GAMES: usize = 3;
 /// "Recent form": the games in this long before a player's newest.
@@ -2255,8 +2250,7 @@ impl Catalogue {
 
     /// Every player's division as played each season -- the one they played
     /// most league officials in, without the Grand Final's step up -- for
-    /// ranks: a season is ranked among the division it was played in
-    /// (Flashy: "just list the div of the season").
+    /// ranks: a season is ranked among the division it was played in.
     fn played_divisions(&self) -> HashMap<(u32, i64), (i64, String, i64)> {
         let mut count: HashMap<(u32, i64), HashMap<(i64, i64), u32>> = HashMap::new();
         for (match_id, roster) in &self.rosters {
@@ -2307,8 +2301,8 @@ impl Catalogue {
 /// sample's ratings map by map, and the owner's own officials only where the
 /// league holds none of that match for them. A combined log of the owner's
 /// used to stand in for the per-map logs it covers, so their own seasons
-/// counted one game per official where everyone else's counted each map
-/// (Flashy: S31 Low, 9 "maps" over 7 officials). For season tables, ranks
+/// counted one game per official where everyone else's counted each map.
+/// For season tables, ranks
 /// and awards.
 pub async fn rated_officials(db: &Db, account: Option<u32>) -> Result<Vec<hl_db::RatedGame>> {
     // A combined upload filed beside its own parts, and a second upload of
@@ -2669,7 +2663,7 @@ async fn sixes_divisions(db: &Db, played_at: i64, accounts: &[u32]) -> Result<Ma
     Ok(MatchDivisions { players: best.into_iter().map(|(a, (_, p))| (a, p)).collect(), tier_names })
 }
 
-// ---- Seasons and teams, for the Teams tab (Flashy's UX pass) ----------
+// ---- Seasons and teams, for the Teams tab ----------
 
 /// One season's tile: what it was, when, who won it, and how the owner did.
 #[derive(Debug, Clone, Serialize)]
@@ -2918,7 +2912,7 @@ pub async fn season_banner(db: &Db, sources: &Sources, season: i64, season_name:
     // First the Highlander posts of the season's own weeks, oldest first, so
     // the announcement's banner: ETF2L's search matches any of its words and
     // gives the newest first, so "Highlander Season 26" brought back fifty
-    // posts of S36 and S24 to S27 had none (Flashy, 31 Oct 2026). The search
+    // posts of S36 and S24 to S27 had none. The search
     // after, unless those weeks gave a picture naming the season; the better
     // picture kept.
     if let Some(span) = db.season_span(season, hl_core::GameFormat::Highlander).await? {
@@ -2948,8 +2942,8 @@ pub async fn season_banner(db: &Db, sources: &Sources, season: i64, season_name:
     Ok(found)
 }
 
-/// [`season_banner`] for an ETF2L 6v6 season (Flashy: the 6v6 tab's home
-/// "with a picture in there just like the etf2l highlander"): the 6v6 news
+/// [`season_banner`] for an ETF2L 6v6 season:
+/// the 6v6 news
 /// posts of the season's own weeks, then ETF2L's search for "6v6 Season N",
 /// a picture in a post whose title says 6v6 and names the season.
 pub async fn sixes_season_banner(db: &Db, sources: &Sources, season: i64, season_name: &str) -> Result<Option<String>> {
@@ -3402,7 +3396,7 @@ mod tests {
 
     #[test]
     fn a_near_tie_goes_to_the_output() {
-        // S31 Low as Flashy saw it: 1.088 against 1.086, both "1.09"; the
+        // S31 Low as it was reported: 1.088 against 1.086, both "1.09"; the
         // second held more kills and damage official after official.
         let line = |account: u32, rating: f64, kills: i64, dmg: i64| {
             let mut l = SeasonLine { account_id: account, ..Default::default() };
@@ -3499,7 +3493,7 @@ mod tests {
 
     #[test]
     fn the_class_award_asks_for_most_of_the_season_and_a_playoff_place() {
-        // S31 Low as Flashy saw it: the table's top Sniper played 4 of a
+        // S31 Low as it was reported: the table's top Sniper played 4 of a
         // season whose longest was 10; the champions' Sniper played 7.
         let line = |account: u32, team: i64, officials: i64| SeasonLine {
             season: 31,
@@ -3609,7 +3603,7 @@ mod tests {
 
     #[test]
     fn a_merc_who_joins_later_that_season_takes_the_medal() {
-        // Flashy's S36 High: one official as a merc in week 1 (time 1), on
+        // An S36 High player: one official as a merc in week 1 (time 1), on
         // the roster from time 2, and the team wins the final (time 3).
         // Account 501 mercs once too and never joins.
         let mut c = cat(vec![
@@ -3643,7 +3637,7 @@ mod tests {
 
     #[test]
     fn an_etf2l_page_gives_teams_title_and_bans() {
-        // The shape of api-v2's /player answer (Flashy's, October 2026).
+        // The shape of api-v2's /player answer.
         let json = r#"{"player":{"id":97913,"name":"Flashy","title":"Player","registered":1402247571,"bans":null,
             "teams":[{"id":35849,"name":"The 9 Stooges","tag":"9S","type":"Highlander Fun Team","country":"Croatia",
                       "steam":{"avatar":"https://etf2l.org/wp-content/uploads/avatars/657792a02e49d.png"}},

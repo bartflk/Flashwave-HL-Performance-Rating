@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { locale, t } from "../../lib/i18n";
 
 /**
- * How long until an official starts (Q74, Flashy): "in 2 d 4 h", "in 3 h
+ * How long until an official starts: "in 2 d 4 h", "in 3 h
  * 12 m", "in 14:32" ticking through the last hour, LIVE for three hours
  * after the start (the fixtures' own rule), then played. The local time
  * sits beside it in the lists; the full date is on hover.

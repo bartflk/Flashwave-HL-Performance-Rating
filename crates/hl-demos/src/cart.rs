@@ -1,4 +1,4 @@
-//! The cart in a numbers advantage (Q11, Flashy): time the attackers were
+//! The cart in a numbers advantage: time the attackers were
 //! up players and the payload sat still, and how much it moved after each
 //! fight they won.
 //!
@@ -78,8 +78,8 @@ impl Fight {
     }
 }
 
-/// A hold (Q12, Flashy: "when the cart gets stuck and you start killing or
-/// dying a lot at one spot"): the cart still for [`HOLD_S`] or more with a
+/// A hold:
+/// the cart still for [`HOLD_S`] or more with a
 /// fight in it. How many pushes the defence turned back, and whether it
 /// broke or held until the round ended.
 #[derive(Debug, Clone, Copy, PartialEq)]

@@ -95,8 +95,7 @@ function beginOf(l: LifeOnMap): [number, number] | undefined {
 const OVERLAP = 0.25;
 
 /** How much of each round's start the openings view takes: the whole of
- *  what is stored, or less with Until the first kill (Flashy: "remove those
- *  buttons all together, just have the untill the first kill"). */
+ *  what is stored, or less with Until the first kill. */
 const ROLLOUT_S = 40;
 
 /** One player's (or one side's) openings in the view, and how to draw them. */
@@ -157,8 +156,7 @@ export function LivesOnMapTab({ accountId, name, sixes = false }: { accountId: n
   const [hover, setHover] = useState<LifeOnMap | null>(null);
   // Whether the openings view stops each round at its first kill.
   const [toKill, setToKill] = useState(true);
-  // Someone to compare with, and their class (Flashy: "where both snipers
-  // rollout").
+  // Someone to compare with, and their class.
   // "opp": whoever played their class on the other team in the same rounds.
   const [vs, setVs] = useState<number | "opp" | null>(null);
   const [vsCls, setVsCls] = useState<string | null>(null);
@@ -272,8 +270,7 @@ export function LivesOnMapTab({ accountId, name, sixes = false }: { accountId: n
   const v = livesQ.data;
   return (
     <div className="lm">
-      {/* Every control in a labelled group, each option with its icon
-          (Flashy: "add some icons to differentiate what buttons do what"). */}
+      {/* Every control in a labelled group, each option with its icon. */}
       <div className="ctl-bar" ref={balanceWrap}>
         <CtlGroup label={t("Map")}>
           <select
@@ -492,8 +489,8 @@ export function LivesOnMapTab({ accountId, name, sixes = false }: { accountId: n
 }
 
 /**
- * One match's round openings (Flashy: "i want to see this per match on the
- * match page too"): RED's and BLU's players of one class, their first
+ * One match's round openings:
+ * RED's and BLU's players of one class, their first
  * seconds of each round, from the match's demos. The class follows the
  * player picked above, and the rounds the round picker.
  */
@@ -529,8 +526,8 @@ export function MatchOpenings({
   const [picked, setPicked] = useState<string | null>(null);
   const [toKill, setToKill] = useState(true);
   const all = useMemo(() => (q.data ?? []).filter((l) => rounds === null || (l.openingRound !== null && rounds.has(l.openingRound))), [q.data, rounds]);
-  // Each class with how many played it (Flashy: "the game has 2 snipers,
-  // not 4"): players, not lives.
+  // Each class with how many played it:
+  // players, not lives.
   const classes = useMemo(() => {
     const n = new Map<string, Set<number>>();
     for (const l of all) if (l.class) n.set(l.class, (n.get(l.class) ?? new Set()).add(l.accountId));
@@ -735,7 +732,7 @@ function Drawing({
       const [cx, cy] = at(q, rr);
       // The hex goes to whichever spent longer there, each against its own
       // longest; its colour runs from deep through the group's own to near
-      // white the longer it was (Flashy: "need more gradients"), as PGL's
+      // white the longer it was, as PGL's
       // "less time, more time". Only a spot both use often is outlined, so a
       // shared lane does not turn the whole map white.
       const share = n.map((count, g) => count / hexes.max[g]);
@@ -1067,8 +1064,8 @@ function hexesOf(groups: LifeOnMap[][], frame: { minX: number; maxY: number; w: 
   const rounds = groups.map((g) => g.length);
   // Time spent in each hex, a point being about a quarter of a second.
   const time = new Map<string, number[]>();
-  // The same past the first seconds out of spawn, for the main position
-  // (Flashy: "exclude the first few seconds out of spawn"): every rollout
+  // The same past the first seconds out of spawn, for the main position:
+  // every rollout
   // passes the spawn door, which is no one's position.
   const timeOut = new Map<string, number[]>();
   const seen = new Set<string>();
@@ -1130,13 +1127,13 @@ function hexesOf(groups: LifeOnMap[][], frame: { minX: number; maxY: number; w: 
     for (const [dq, dr] of AROUND) s += timeOut.get(`${q + dq},${r + dr}`)?.[g] ?? 0;
     return s;
   };
-  // The tiles where the routes begin (Flashy: "remove the first 3/5 tiles
-  // from spawn since they dont do anything"): every round starts there, so
+  // The tiles where the routes begin:
+  // every round starts there, so
   // they were the hottest on the map and dulled the rest. Not drawn, and not
   // the scale either.
   // Every tile within SPAWN_HIDE of where any route began, after the
-  // respawn (Flashy: "remove a bit more, it shows me being in spawn the
-  // most"): a spawn room and its doors, whatever its shape.
+  // respawn:
+  // a spawn room and its doors, whatever its shape.
   const begins = new Map<string, [number, number]>();
   for (const lives of groups)
     for (const l of lives) {
@@ -1146,8 +1143,7 @@ function hexesOf(groups: LifeOnMap[][], frame: { minX: number; maxY: number; w: 
       begins.set(`${q},${r}`, [b[0] - frame.minX, frame.maxY - b[1]]);
     }
   const start = new Set<string>();
-  // And the map's own spawn rooms, from its callouts (Flashy: "a preset
-  // hammer units area ... where it doesnt track those start positions"):
+  // And the map's own spawn rooms, from its callouts:
   // every zone named a spawn that a route begins in. A payload map's forward
   // spawns hold no round's start, so the rollout through them still shows.
   const used = spawnZones.filter((z) => [...begins.values()].some(([bx, by]) => inPolygon([bx + frame.minX, frame.maxY - by], z)));

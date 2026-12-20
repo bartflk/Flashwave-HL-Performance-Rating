@@ -1,8 +1,5 @@
 /**
- * What the app has read stays read (Flashy, 12 Dec 2026: "a lot of
- * re-loading on profile eventho there is nothing new to load, i would like
- * this to be cached and only added towards even after application
- * restart").
+ * What the app has read stays read.
  *
  * The data behind almost every page is the app's own database, and it only
  * changes when something writes to it: a sync, the startup re-rate, the

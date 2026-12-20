@@ -19,8 +19,7 @@ function hidden(): boolean {
 
 /**
  * A short primer for someone who has not played RGL's Highlander
- * (tf2esports has a guide for newcomers; Flashy: "keep working and iterating
- * on the rgl page ... i want a lot of the site features copied"). Written by
+ * (tf2esports has a guide for newcomers). Written by
  * hand: it asks nothing of RGL. The divisions come from the same ladder the
  * rest of the tab uses, so what it says about ETF2L is what the pages show.
  * Dismissed once, it stays gone for this viewer.

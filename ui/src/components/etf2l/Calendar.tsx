@@ -6,8 +6,8 @@ import { TeamAvatar } from "../teams/TeamsPage";
 import { clockTime, fullDate } from "./Countdown";
 
 /**
- * A week of officials as a calendar (Flashy: "is it a good idea to maybe
- * have a calendar style overview for the current week"): Monday to Sunday,
+ * A week of officials as a calendar:
+ * Monday to Sunday,
  * a column a day, the week's results and what is still to come together,
  * so the shape of the week reads at a glance. The arrows step a week.
  */

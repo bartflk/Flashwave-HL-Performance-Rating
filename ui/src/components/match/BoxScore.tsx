@@ -63,10 +63,9 @@ const f1 = (v: number) => v.toFixed(1);
 const f0 = (v: number) => v.toFixed(0);
 const thousands = (v: number) => v.toLocaleString();
 
-/** Every stat the log has (Flashy: "i want all the stats possible"): the
+/** Every stat the log has: the
  *  common ones on, the rest a tick away in Columns. Backstabs and
- *  airshots start off, the class card has them; accuracy shows (Flashy:
- *  "the accuracy can be on by default"). */
+ *  airshots start off, the class card has them; accuracy shows. */
 const COLS: Col[] = [
   { key: "k", label: "K", name: k("Kills"), group: k("Totals"), title: k("Kills"), value: (p) => p.kills },
   { key: "a", label: "A", name: k("Assists"), group: k("Totals"), title: k("Assists"), value: (p) => p.assists },
@@ -148,8 +147,8 @@ const COLS: Col[] = [
   },
 ];
 
-/** The table's order: logs.tf's for the stats it has (Flashy: "re-order
- *  the table a bit to be more like logs.tf"), then the extras, then ping,
+/** The table's order: logs.tf's for the stats it has,
+ *  then the extras, then ping,
  *  rating and impact last. The Columns list groups them as above. */
 const ORDER: Key[] = [
   "k", "a", "d", "da", "dapm", "kad", "kd", "dt", "dtpm", "hp", "bs", "hs", "as", "cap", "sg", "bld", "acc",
@@ -169,7 +168,7 @@ export function BoxScore({ d, reading }: { d: MatchDetail; reading?: ReactNode }
   const card = usePlayerCard();
   // The respawn column only where someone's caps cost one: KOTH and 5CP.
   // Ping from the match's demo, when there is one (Q83: it had a panel of
-  // its own; Flashy wanted it beside the rest of the numbers).
+  // its own; it sits beside the rest of the numbers).
   const demo = useQuery({ queryKey: ["demostats", d.logId], queryFn: () => api.getDemoStats(d.logId) });
   const pings = demo.data?.pings;
   // Impact from the server log, where there is one (the MVP research). 6v6's
@@ -351,9 +350,8 @@ export function BoxScore({ d, reading }: { d: MatchDetail; reading?: ReactNode }
 }
 
 /**
- * A player's classes, and on hover what each was (Flashy: "hide airshots
- * behind a hover over the soldier icon ... same for backstabs. Accuracy per
- * class also on hover like logs.tf"): time, K / D / A, damage and accuracy
+ * A player's classes, and on hover what each was:
+ * time, K / D / A, damage and accuracy
  * per class, airshots beside Soldier and Demoman, backstabs beside Spy. The
  * scoreboard keeps one column fewer for each.
  */

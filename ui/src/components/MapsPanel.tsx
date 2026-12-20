@@ -13,7 +13,7 @@ import { Loading } from "./Spinner";
 import { SortTh, useSort } from "../lib/sort";
 
 /**
- * Settings, Maps (Q31, Flashy): every map the app knows, where its top-down
+ * Settings, Maps: every map the app knows, where its top-down
  * image and callouts come from, and the way to put in your own image and
  * line it up. Built-in images are more.tf's renders; yours always win, and
  * Remove goes back to the built-in one.

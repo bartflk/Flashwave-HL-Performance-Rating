@@ -7,7 +7,7 @@
 # rule as a Highlander component a log did not record:
 #   round_impact      until 6v6's round-win table is measured on the league
 #                     sample's raw logs (300 rounds): then it counts, by itself
-#   space             Flashy's definition (question 17): going in first, high
+#   space             going in first, high
 #                     ground and forward positions, taking most of the damage
 #                     and attention. Measured now as the share of the team's
 #                     damage taken (the Medic's left out); going in first and
@@ -20,15 +20,15 @@
 # So until then the preview rates on the rest, against the other players in
 # your own stored 6v6 logs: a preview, not the 6v6 rating.
 
-# s1 (15 Nov 2026, Flashy chose option A): the role tables' measured components
+# s1: the role tables' measured components
 # fitted to who won on the logs.tf database's 63,959 6v6 officials (hl sixes-fit),
 # with guard rails -- round impact and the components logs cannot measure yet
 # keep their weight, and a death measure is capped at a quarter of the fitted
 # block (the losing side dies more; uncapped it rated the result, not the
 # play). Against who won: team 88.8% -> 89.9%, every role up (docs/sixes.md).
 #
-# s2 (15 Nov 2026): boSe.'s review, taken as he wrote it (Flashy: "these are
-# points from b0se, implement them"), on the plan's proposed tables:
+# s2 (15 Nov 2026): boSe.'s review, taken as he wrote it,
+# on the plan's proposed tables:
 #   pocket: "rated less on their kills and more on their DPM ... penalized
 #     less for dying, since they will probably be the first one dying in case
 #     of a repush" -- kills 14 -> 10, DPM 8 -> 12, über forces 4 -> 6,

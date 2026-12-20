@@ -67,8 +67,8 @@ struct Done {
     fetched: usize,
     failed: usize,
     stats: IndexStats,
-    /// What every step of the sync did, for the card (Flashy: "make the
-    /// sync toast be more descriptive"); `None` for a rebuild.
+    /// What every step of the sync did, for the card;
+    /// `None` for a rebuild.
     report: Option<SyncReport>,
 }
 
@@ -139,8 +139,8 @@ pub async fn set_logs_dump_index(state: State<'_, AppState>, path: String) -> Cm
     Ok(hl_ingest::old_seasons::status(&state.db).await?)
 }
 
-/// Add one season from before the league sample's window (Flashy, for
-/// Clark): ETF2L's results and who played, each match's logs found in the
+/// Add one season from before the league sample's window:
+/// ETF2L's results and who played, each match's logs found in the
 /// dump's index, then downloaded and rated, telling the window each step.
 #[tauri::command]
 pub async fn import_old_season(app: AppHandle, state: State<'_, AppState>, season: i64) -> CmdResult<OldSeasonAdded> {
@@ -168,8 +168,7 @@ pub struct OldSeasonAdded {
 }
 
 /// Settings > League data: catch up with ETF2L's officials now, as far as
-/// it goes, telling the window each step (Flashy: "someone could also
-/// manually update the snapshot for themselves").
+/// it goes, telling the window each step.
 #[tauri::command]
 pub async fn update_league(app: AppHandle, state: State<'_, AppState>) -> CmdResult<hl_ingest::league_sample::CatchUp> {
     let _guard = BusyGuard::acquire(&state.busy).ok_or_else(|| CmdError::new("busy", "A sync is running; it updates the league too."))?;
@@ -194,7 +193,7 @@ pub async fn sync_start(app: AppHandle, state: State<'_, AppState>, full: bool) 
     let sources = state.sources.clone();
     let db_path = state.db_path.clone();
     let weights_path = state.db_path.with_file_name("weights.toml");
-    // Cancel (Flashy): the button fires this, and the work below is dropped
+    // Cancel: the button fires this, and the work below is dropped
     // at its next await. A log is stored in one transaction, so a match
     // half-written rolls back; what landed before stays, and the next sync
     // carries on from there.
@@ -306,7 +305,7 @@ pub async fn sync_start(app: AppHandle, state: State<'_, AppState>, full: bool) 
                 }
             }
 
-            // Combined logs whose parts nobody listed (Flashy: the S36 High
+            // Combined logs whose parts nobody listed (the S36 High
             // final, one 116-minute upload): the parts found on logs.tf, a
             // few logs a sync, each searched once.
             stage("Finding combined logs' parts");
@@ -388,7 +387,7 @@ pub async fn sync_start(app: AppHandle, state: State<'_, AppState>, full: bool) 
                 }
             }
 
-            // The league's newest officials (Flashy): everyone's logs of the
+            // The league's newest officials: everyone's logs of the
             // officials played since the last sync, so the season tables,
             // medals and MVPs keep up between releases. Capped, so a sync
             // never becomes a whole download: what is left waits for the
@@ -781,8 +780,8 @@ pub struct ModelShift {
     pub games: Vec<hl_db::GameShift>,
 }
 
-/// The owner's games under the model before this one and this one (Flashy:
-/// "more features tacked on some of the data"). Older ratings are kept when
+/// The owner's games under the model before this one and this one.
+/// Older ratings are kept when
 /// the model changes, so this costs one query. `None` when there is no older
 /// model to compare with.
 #[tauri::command]
@@ -968,7 +967,7 @@ pub struct NewLogs {
 
 /// Asked once when the app opens: one small request for your recent logs,
 /// and how many in a format you play are new. The window then syncs only
-/// when there is something to sync (Flashy). It counted Highlander's alone
+/// when there is something to sync. It counted Highlander's alone
 /// until 0.14.1: new 6v6 games never started a sync (Depruu).
 #[tauri::command]
 pub async fn check_new_logs(state: State<'_, AppState>) -> CmdResult<Option<NewLogs>> {
@@ -1090,7 +1089,7 @@ pub struct ProfileResponse {
     pub profile: Option<hl_rating::Profile>,
     /// Kills in context against the players you face, under the same filters.
     pub fights: Option<hl_ingest::seasons::FightsCard>,
-    /// What your demos say about your aim under the same filters (PLAN §14),
+    /// What your demos say about your aim under the same filters,
     /// and over everything read, to compare against.
     pub aim: Option<hl_db::AimTotals>,
     pub life: Option<hl_db::LifeTotals>,
@@ -1131,7 +1130,7 @@ pub async fn get_profile(
         ),
         None => (None, None, None),
     };
-    // The same filters, over what the demos say (PLAN §14).
+    // The same filters, over what the demos say.
     let class_name = chosen.map(|c| c.as_str());
     let scope = hl_db::AimFilter {
         me: me.account_id(),
@@ -1155,8 +1154,8 @@ pub async fn get_profile(
     })
 }
 
-/// [`ProfileResponse`] for 6v6 (Flashy: "please bring them up to
-/// standard"): `classes` holds the roles played, the profile is the same
+/// [`ProfileResponse`] for 6v6:
+/// `classes` holds the roles played, the profile is the same
 /// summary by role, and fights in context, aim and lives in the role, as
 /// Highlander's in a class (the parity pass; your own page only).
 #[derive(Serialize)]
@@ -1244,8 +1243,7 @@ pub async fn get_activity(since: Option<u64>, limit: Option<usize>) -> CmdResult
     })
 }
 
-/// Every active ETF2L ban, for the "Banned" tag beside names (Flashy: "we
-/// need to add etf2l bans and have them applied if they have them active").
+/// Every active ETF2L ban, for the "Banned" tag beside names.
 /// Answers from what is stored at once; a list over a day old is read again
 /// in the background, one pass at a time.
 #[tauri::command]
@@ -1275,8 +1273,8 @@ pub(crate) fn refreshed(app: &AppHandle, what: &str) {
     let _ = app.emit(EV_REFRESHED, what);
 }
 
-/// Which of your matches were RGL matches, for their RGL context (Flashy
-/// chose "B now": context, not officials). Answers from what is stored at
+/// Which of your matches were RGL matches, for their RGL context.
+/// Answers from what is stored at
 /// once; over a day old, worked out again in the background, one pass at a
 /// time, as gently as every RGL read.
 #[tauri::command]
@@ -1384,7 +1382,7 @@ pub async fn list_backups(state: State<'_, AppState>) -> CmdResult<Backups> {
     })
 }
 
-/// The database, its copies and what else lies beside them (Flashy: a
+/// The database, its copies and what else lies beside them (a
 /// tester's folder had reached 14 GB, and nothing in the app said so).
 #[tauri::command]
 pub async fn get_storage_overview(state: State<'_, AppState>) -> CmdResult<hl_ingest::backup::Overview> {
@@ -1554,7 +1552,7 @@ pub async fn get_match_analysis(
     Ok(hl_ingest::analysis::load(&state.db, log_id, me).await?)
 }
 
-/// What the demo says about one player's aim in one match (PLAN §14): every
+/// What the demo says about one player's aim in one match: every
 /// kill it could answer for, and the averages over them. Empty without a demo.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -1668,7 +1666,7 @@ pub async fn fetch_part(state: State<'_, AppState>, part_id: i64) -> CmdResult<O
     Ok(hl_ingest::parts::fetch(&state.db, &state.sources, part_id, me, &weights).await?)
 }
 
-/// Where you walked in one match, one route per life (PLAN §14). Empty
+/// Where you walked in one match, one route per life. Empty
 /// without a demo for it.
 /// Every sentry, dispenser and teleporter a match's demos saw (Emiel).
 #[tauri::command]
@@ -1746,7 +1744,7 @@ pub async fn rawlog_stats(state: State<'_, AppState>) -> CmdResult<hl_db::Rawlog
 }
 
 /// The tournaments the owner played, with the stretch of the match list
-/// each heads (Flashy: tournament dividers in the match list).
+/// each heads (tournament dividers in the match list).
 #[tauri::command]
 pub async fn my_tournaments(state: State<'_, AppState>) -> CmdResult<Vec<hl_ingest::tournaments::Tournament>> {
     Ok(hl_ingest::tournaments::mine(&state.db).await?)
@@ -1790,7 +1788,7 @@ pub async fn scan_demos(app: AppHandle, state: State<'_, AppState>) -> CmdResult
     Ok(summary)
 }
 
-/// Your other demo folders (Flashy): an archive, demoreviews.
+/// Your other demo folders: an archive, demoreviews.
 #[tauri::command]
 pub async fn get_demo_folders(state: State<'_, AppState>) -> CmdResult<Vec<String>> {
     Ok(hl_ingest::extra_demo_dirs(&state.db).await?)
@@ -2204,7 +2202,7 @@ pub async fn get_team(state: State<'_, AppState>, team_id: i64) -> CmdResult<Opt
     Ok(hl_ingest::leagues::team(&state.db, team_id).await?)
 }
 
-/// A demo dropped on a match page, linked to that match (Flashy). Checked
+/// A demo dropped on a match page, linked to that match. Checked
 /// against the log first: its map, its players, and its kills lining up.
 #[tauri::command]
 pub async fn link_demo(state: State<'_, AppState>, log_id: i64, path: String) -> CmdResult<hl_ingest::demo_import::DemoLinked> {
@@ -2285,9 +2283,7 @@ pub async fn get_combined_ledger(state: State<'_, AppState>, log_id: i64) -> Cmd
 }
 
 /// Read ETF2L's seasons again now -- results, tables and their placings --
-/// so a final played today shows its medals without a whole sync (Flashy:
-/// "teams and players with medals to be updated with this, like a
-/// refresh").
+/// so a final played today shows its medals without a whole sync.
 #[tauri::command]
 pub async fn refresh_etf2l(state: State<'_, AppState>) -> CmdResult<hl_ingest::leagues::FetchSummary> {
     let _guard = BusyGuard::acquire(&state.busy).ok_or_else(|| CmdError::new("busy", "A sync is running; it reads ETF2L too."))?;
@@ -2303,7 +2299,7 @@ pub async fn find_parts(state: State<'_, AppState>, log_id: i64) -> CmdResult<hl
 }
 
 /// Look for a match's demo on demos.tf again, for one uploaded after the
-/// log was read (Flashy). Nothing found is not an error: `matched` is 0.
+/// log was read. Nothing found is not an error: `matched` is 0.
 #[tauri::command]
 pub async fn refresh_demostf(state: State<'_, AppState>, log_id: i64) -> CmdResult<hl_ingest::demostf::Found> {
     let _guard = BusyGuard::acquire(&state.busy).ok_or_else(|| CmdError::new("busy", "A sync is running; look again when it has finished."))?;
@@ -2311,7 +2307,7 @@ pub async fn refresh_demostf(state: State<'_, AppState>, log_id: i64) -> CmdResu
     Ok(hl_ingest::demostf::index_one(&state.db, &state.sources, me, log_id).await?)
 }
 
-/// Q63 (Flashy): set a match's kind by hand -- `official`, `scrim` or
+/// Q63: set a match's kind by hand -- `official`, `scrim` or
 /// `pug` -- or give it back to the app with `None`. Kept through syncs.
 #[tauri::command]
 pub async fn set_match_kind(state: State<'_, AppState>, log_id: i64, kind: Option<String>) -> CmdResult<bool> {
@@ -2330,8 +2326,7 @@ pub async fn lives_on_map(state: State<'_, AppState>, account_id: u32, map: Stri
     Ok(hl_ingest::lives::on_map(&state.db, account_id, &map, format.as_deref() == Some("sixes")).await?)
 }
 
-/// Who else has routes on a map, to compare a player's round openings with
-/// (Flashy: "where both snipers rollout").
+/// Who else has routes on a map, to compare a player's round openings with.
 #[tauri::command]
 pub async fn lives_players(state: State<'_, AppState>, account_id: u32, map: String, format: Option<String>) -> CmdResult<Vec<hl_ingest::lives::MapPlayer>> {
     Ok(hl_ingest::lives::players_on_map(&state.db, &map, account_id, format.as_deref() == Some("sixes")).await?)
@@ -2367,8 +2362,7 @@ pub async fn find_stv_parts(state: State<'_, AppState>, log_id: i64) -> CmdResul
     Ok(hl_ingest::stv_parts::find(&state.db, &state.sources, me, log_id).await?)
 }
 
-/// Every match whose SourceTV on this machine leaves rounds out (Flashy: "a
-/// possibility to check for missing demos").
+/// Every match whose SourceTV on this machine leaves rounds out.
 #[tauri::command]
 pub async fn missing_stv_parts(state: State<'_, AppState>) -> CmdResult<Vec<hl_ingest::stv_parts::Gappy>> {
     Ok(hl_ingest::stv_parts::gappy(&state.db).await?)
@@ -2643,7 +2637,7 @@ pub async fn get_fixtures(state: State<'_, AppState>) -> CmdResult<Vec<hl_ingest
     Ok(hl_ingest::fixtures::upcoming(&state.db, &state.sources).await?)
 }
 
-/// RGL's NA Highlander seasons, for the RGL tab (PLAN §30).
+/// RGL's NA Highlander seasons, for the RGL tab.
 #[tauri::command]
 pub async fn get_rgl_seasons(state: State<'_, AppState>) -> CmdResult<Vec<hl_ingest::rgl::RglSeasonItem>> {
     Ok(hl_ingest::rgl::seasons(&state.sources).await?)

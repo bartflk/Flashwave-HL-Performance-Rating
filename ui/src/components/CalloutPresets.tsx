@@ -9,7 +9,7 @@ import { toast } from "../lib/toast";
 import { Loading } from "./Spinner";
 
 /**
- * Callout presets (Q32, Flashy): one map's callouts as a file to pass round
+ * Callout presets: one map's callouts as a file to pass round
  * on Discord, and the way back in. Import checks the file first and says
  * what it will replace; the replaced copy is kept for one Undo.
  */

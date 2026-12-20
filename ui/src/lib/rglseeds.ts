@@ -18,8 +18,8 @@ export function isOut(t: RglTeam): boolean {
 }
 
 /**
- * A division's teams in the order the list shows them (Flashy, 16 Nov 2026:
- * "dead teams take up a seed slot and throw the order out of whack"): the
+ * A division's teams in the order the list shows them:
+ * the
  * teams still playing first, by RGL's seed or final place, their seeds
  * numbered again 1, 2, 3 over themselves; then the teams that dropped out,
  * unseeded; then the free-agent slot. RGL's own seeds count the dropped

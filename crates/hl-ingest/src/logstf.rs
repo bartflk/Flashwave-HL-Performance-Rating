@@ -1,5 +1,5 @@
-//! The logs.tf summary shipped in the app (Flashy: "build the bundled logs.tf
-//! summary"): every Highlander player in thirteen years of logs.tf -- the
+//! The logs.tf summary shipped in the app:
+//! every Highlander player in thirteen years of logs.tf -- the
 //! names they went by, their careers by class in the competitive pool
 //! (officials and other team games) and the pickup pool (TF2Center lobbies
 //! and pugs), and a rating a year for the regulars.
@@ -259,8 +259,8 @@ pub struct LineupRating {
     pub on_class: bool,
 }
 
-/// Each player's competitive career rating, for a lineup's strength (Q78,
-/// Flashy: "build the opponent strength on match pages"): on the class they
+/// Each player's competitive career rating, for a lineup's strength:
+/// on the class they
 /// played if they have 20+ competitive games on it, else on their most played
 /// class, else unknown -- never a stand-in 1.00.
 pub fn lineup(players: &[(u32, Option<String>)]) -> Vec<LineupRating> {

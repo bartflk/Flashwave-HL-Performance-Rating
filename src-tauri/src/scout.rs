@@ -1,4 +1,4 @@
-//! The full scouting report (Flashy, 13 Dec 2026).
+//! The full scouting report.
 //!
 //! `scout_plan` finds the opponent's scrims and officials this season and
 //! their demos (progress on `scout://plan`); `scout_start` imports them in

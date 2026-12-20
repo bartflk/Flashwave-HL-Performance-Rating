@@ -1,8 +1,8 @@
 import { t } from "../../lib/i18n";
 
 /**
- * The rest of "how is it decided" (Q80, Flashy: people keep asking how the
- * MVPs and everything else are decided): the MVPs, medals, ranks, opponent
+ * The rest of "how is it decided":
+ * the MVPs, medals, ranks, opponent
  * strength and the logs.tf career, each with the rules the code uses, the
  * numbers in them as the code has them (`catalogue.rs`: SHRINK_MAPS 4,
  * PLAYOFF_WEIGHT 1.5, FINAL_WEIGHT 2, SEASON_MVP_WEIGHTS 0.5/0.35/0.15,

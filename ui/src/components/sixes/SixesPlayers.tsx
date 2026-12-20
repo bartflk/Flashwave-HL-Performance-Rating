@@ -18,8 +18,8 @@ const short = (role: string) => roleLabel(role)?.short ?? classLabel(classOf(rol
  * The 6v6 Players board (the 6v6 plan, P7): the best average preview
  * ratings in each role and off-class, three games or more, over everyone
  * rated -- the players in your 6v6 logs, and the league sample once it is
- * downloading. A name, or a search above the board (Flashy: "the player
- * lookup isn't finished yet and its just a list"), opens the player's full
+ * downloading. A name, or a search above the board,
+ * opens the player's full
  * 6v6 profile: the Highlander profile's page, by role.
  */
 export function SixesPlayers({ onOpenMatch }: { onOpenMatch: (logId: number) => void }) {

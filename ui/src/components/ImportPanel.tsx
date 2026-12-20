@@ -32,7 +32,7 @@ export function ImportPanel() {
   const [got, setGot] = useState<Imported | null>(null);
   const syncing = useSyncStatus().state === "running";
 
-  // Still being tried, and given up (Q77, Flashy): a log deleted from
+  // Still being tried, and given up: a log deleted from
   // logs.tf, or out of tries, is no longer asked for and waits out of the way.
   const rows = (failed.data ?? []).filter((r) => !r.givenUp);
   const givenUp = (failed.data ?? []).filter((r) => r.givenUp);

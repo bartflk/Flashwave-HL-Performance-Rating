@@ -56,9 +56,8 @@ export function StatTip({ k: key, entry, children, inline }: { k?: GlossaryKey; 
 }
 
 /**
- * A section's explanation behind its help mark (Flashy: "most of the
- * descriptions can be removed, and if it's really needed, put them into the
- * questionmark icon instead"): the mark alone beside a heading, the text on
+ * A section's explanation behind its help mark:
+ * the mark alone beside a heading, the text on
  * hover or focus. A click on it never folds the section it sits in.
  */
 export function Help({ children, title, label }: { children: ReactNode; title?: string; label?: string }) {

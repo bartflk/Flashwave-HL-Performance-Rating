@@ -6,7 +6,7 @@ import { tip } from "../../lib/glossary";
 
 /**
  * What your demos say about your aim, over whatever the profile is filtered
- * to (PLAN §14). Each figure sits against the same figure over every demo
+ * to. Each figure sits against the same figure over every demo
  * read, so a season or a kind of game can be compared with your usual play.
  *
  * Only matches with a demo on this machine count, so the sample is smaller

@@ -144,8 +144,7 @@ export function MatchPage({ logId, onBack }: { logId: number; onBack: () => void
               reading={
                 q.data.parts.length > 0 || looksCombined(q.data) ? (
                   // One cluster on the header's right: which log is read,
-                  // and finding more of them (Flashy: "the buttons are just
-                  // missplaced").
+                  // and finding more of them.
                   <div className="box-tools">
                     {q.data.parts.length > 0 && (
                       <PartPicker
@@ -223,9 +222,8 @@ function looksCombined(d: MatchDetail): boolean {
 }
 
 /**
- * Find the logs a combined log was built from (Flashy: "this log doesn't
- * list the other logs ... i want this system expanded ... so it can detect
- * combined games"): logs.tf's logs with the same players whose every round
+ * Find the logs a combined log was built from:
+ * logs.tf's logs with the same players whose every round
  * is one of this log's, fetched and folded in.
  */
 function FindParts({ d }: { d: MatchDetail }) {
@@ -304,7 +302,7 @@ function PartPicker(props: {
         <span className="an-label">{t("Reading")}</span>
         <select value={part ?? ""} onChange={(e) => onPick(e.target.value === "" ? null : Number(e.target.value))}>
           <option value="">{tx("The whole match · {parts} logs combined", { parts: d.parts.length })}</option>
-          {/* By map (Flashy: "a per-map setting instead of per log"): each
+          {/* By map: each
               map's whole-map log first -- a combine of its games uploaded
               beside them, or its only log -- then its games or parts. */}
           {ledger && ledger.maps.length > 0

@@ -1,4 +1,4 @@
-/* The fun features (PLAN.md Q88-Q103): records, goals, achievements,
+/* The fun features: records, goals, achievements,
    rivals, the map pool, Wrapped, highlights, the round replay, scouting,
    the team of the week, Compare, the coach line and share cards. Built
    from the app's own pieces: panels, the segmented control (km-seg), chips
@@ -322,10 +322,10 @@ button.fn-tile:hover:not(:disabled) { border-color: var(--tone); background: rgb
 .fn-wrapped-banner-wrap .fn-wrapped-banner { padding-right: 56px; }
 .fn-wrapped-banner-x { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
 
-/* Wrapped, stylised (Flashy: "use them in the 2026 wrapped ... look more
-   stylized"): a TF2 map screenshot behind every card under a dark scrim
+/* Wrapped, stylised:
+   a TF2 map screenshot behind every card under a dark scrim
    (left for the text, a bottom fade, a glow of the card's colour top right),
-   the kicker as a pill. No stripes or coloured edge lines (Flashy). */
+   the kicker as a pill. No stripes or coloured edge lines. */
 .fn-slide { isolation: isolate; background: var(--panel); }
 .fn-slide-bg { position: absolute; inset: -12px; z-index: -2; background-size: cover; background-position: center; filter: blur(2px) saturate(1.15); opacity: 0.55; transform: scale(1.04); animation: fn-pan 18s ease-in-out infinite alternate; }
 @keyframes fn-pan { from { transform: scale(1.04) translateX(0); } to { transform: scale(1.1) translateX(-14px); } }
@@ -349,7 +349,7 @@ button.fn-best { min-height: 0; padding: 0; background: none; border: 0; box-sha
 button.fn-best:hover:not(:disabled) { background: none; }
 button.fn-best:hover .fn-slide-title { color: var(--tone); }
 
-/* The replay's players: a name on hover (Flashy). */
+/* The replay's players: a name on hover. */
 .fn-canvas-wrap { position: relative; align-self: center; width: fit-content; max-width: 100%; }
 .fn-canvas-wrap .fn-canvas { max-width: none; }
 .fn-canvas.on-player { cursor: default; }
@@ -362,14 +362,14 @@ button.fn-best:hover .fn-slide-title { color: var(--tone); }
 .fn-tip.team-blu { border-color: #3d8ee6; }
 .fn-tip-you { padding: 0 6px; border-radius: 4px; background: #fff; color: #111; font: 700 var(--fs-micro) var(--font-display); letter-spacing: var(--ls-caps); text-transform: uppercase; }
 
-/* The replay as big as the panel (Flashy: "a lot of dead space"), and the
+/* The replay as big as the panel, and the
    whole screen when asked. */
 .fn-canvas-wrap { width: 100%; max-width: none; }
 .fn-canvas-wrap .fn-canvas { display: block; margin: 0 auto; }
 .fn-stagewrap:fullscreen { background: var(--bg); padding: 16px 20px; box-sizing: border-box; justify-content: center; }
 .fn-full { min-width: var(--ctl-h); padding: 0; }
 
-/* The full scouting report (Flashy, 13 Dec 2026). The import takes the
+/* The full scouting report. The import takes the
    whole window: a box in the middle, one bar, one line of what it is on. */
 .fn-scout-import { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--gutter); background: rgba(8, 7, 6, 0.86); backdrop-filter: blur(6px); }
 .fn-scout-import-box { width: min(640px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 28px 32px; border-radius: 16px; border: 1px solid var(--border); background: var(--panel); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }

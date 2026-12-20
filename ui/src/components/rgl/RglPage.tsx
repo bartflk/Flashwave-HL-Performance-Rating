@@ -25,8 +25,8 @@ import { RglStrip } from "./RglStrip";
 import { Rankings } from "./Rankings";
 
 /**
- * The RGL tab (PLAN §30), in the ETF2L tab's frame (Flashy: "i do want to
- * follow the template of the etf2l page"): a menu, breadcrumbs, a search,
+ * The RGL tab, in the ETF2L tab's frame:
+ * a menu, breadcrumbs, a search,
  * and the mouse's back button stepping back within the tab. What RGL's API
  * answers by id is here -- seasons, a team's roster, results and other
  * seasons, a player's career by SteamID or name, your own RGL card -- read
@@ -63,9 +63,7 @@ function seen(): boolean {
 }
 
 /**
- * Said once, the first time the tab is opened (Flashy: "put a disclaimer rgl
- * tab is in development, a modal/dialog when you first click it, transparent
- * darker background so it focuses you").
+ * Said once, the first time the tab is opened.
  */
 function InDevelopment() {
   const [open, setOpen] = useState(() => !seen());

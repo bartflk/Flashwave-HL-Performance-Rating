@@ -1,4 +1,4 @@
-//! Career numbers from trends.tf (Q37, Flashy; PLAN §26).
+//! Career numbers from trends.tf.
 //!
 //! trends.tf's player page holds what the app cannot work out without every
 //! log a player ever played: their W-L and winrate in ETF2L Highlander
@@ -25,7 +25,7 @@ const KEEP_QUIET_S: i64 = 7 * 24 * 3600;
 
 /// The page read: Highlander, ETF2L only -- trends.tf counts a log as a
 /// league game when it is linked to a league match, so scrims and pugs are
-/// left out (Flashy: "only official matches, scrims do not count").
+/// left out.
 pub fn page_url(steamid64: &str) -> String {
     crate::http::url(&format!("https://trends.tf/player/{steamid64}/"), [("format", "highlander"), ("league", "etf2l")])
 }

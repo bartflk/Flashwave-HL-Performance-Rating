@@ -6,8 +6,8 @@ import { t } from "../lib/i18n";
 const ROWS = 4;
 
 /**
- * What a sync is reading right now, as it reads it (Flashy: "a waterfall
- * 3/4 lines high that fades out"): the newest lines of the activity feed,
+ * What a sync is reading right now, as it reads it:
+ * the newest lines of the activity feed,
  * oldest at the top and fading. Debug lines and the database's slow-query
  * notes stay in Settings › Activity log.
  */

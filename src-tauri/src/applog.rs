@@ -3,8 +3,7 @@
 //! A release build has no console (`windows_subsystem = "windows"`), and
 //! every `tracing::warn!` the backend writes went to that console: a tester
 //! whose raw logs, demos.tf links or ratings failed had nothing to send, and
-//! the Problems page only ever saw what the window itself caught (Flashy:
-//! "if there should be ... at least some debug options").
+//! the Problems page only ever saw what the window itself caught.
 //!
 //! So the same lines go to a file as well. Each start moves the last run's
 //! file to `.1` (and `.1` to `.2`), so the run that went wrong is still there

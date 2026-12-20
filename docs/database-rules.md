@@ -85,9 +85,9 @@ September 2026:
 - **Shared, the two builds fight.** A dev build adds migrations the installed
   version has never heard of; the installed app then fails to open the file
   and moves it aside as broken, which looks exactly like losing everything.
-- **A packaged host redirects new files.** The Claude desktop app is an MSIX
-  package, and anything it launches has new files under AppData silently
-  written to `%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\...`
+- **A packaged host redirects new files.** An app installed as an MSIX
+  package gives anything it launches new files under AppData silently
+  written to `%LOCALAPPDATA%\Packages\<app>\LocalCache\Roaming\...`
   instead. The database file stayed put, but its `-wal` (the latest
   changes), its lock and the `lang` folder went to the private copy, where
   Explorer and the installed app never see them. Processes started from

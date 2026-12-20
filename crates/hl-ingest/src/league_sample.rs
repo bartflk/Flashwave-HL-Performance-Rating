@@ -1,4 +1,4 @@
-//! The league sample (Flashy, September 2026): ETF2L Highlander officials
+//! The league sample: ETF2L Highlander officials
 //! from every division, so ratings can be read against the league instead
 //! of only the owner's matches, and a player can be told which division the
 //! people they play against come from.
@@ -28,8 +28,8 @@ use hl_db::{Db, LeagueLogRow};
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-/// Matches wanted from each division. It began at 300; Flashy wants every
-/// official, and no division has played this many in six years, so it is
+/// Matches wanted from each division. It began at 300; it is now every
+/// official, and no division has played this many in six years, so this is
 /// "all of them" with a guard.
 pub const MATCHES_PER_TIER: usize = 5_000;
 /// Taken from the last three years first...
@@ -156,8 +156,7 @@ pub async fn select(db: &Db) -> Result<(usize, usize)> {
     // tier -> match -> (played_at, logs, maps)
     let mut by_tier: BTreeMap<i64, HashMap<i64, (i64, Vec<i64>, HashSet<String>)>> = BTreeMap::new();
     // Grand Finals always, whatever the caps below: they are what the gold
-    // medals and the MVPs are read from (Flashy: "check all the grand
-    // finals and download any that are missing").
+    // medals and the MVPs are read from.
     let mut finals: Vec<i64> = Vec::new();
     for c in candidates.iter().filter(|c| played_map(&c.map) && (c.duration_s < 0 || c.duration_s >= MIN_DURATION_S) && c.played_at >= t - MAX_YEARS * YEAR_S) {
         // Today's ladder by the division's name first: "Division 2" is
@@ -335,8 +334,8 @@ async fn log_step(db: &Db, sources: &Sources, resting: bool, doing: &mut (impl F
             Err(e) => return Ok(Some(Step::Failed { what: format!("drops.tf: {e:#}") })),
         }
         // An official is hours old at least: drops.tf has it or it is lost,
-        // and logs.tf is not asked (Flashy: "drops.tf is the main api that
-        // should be called for logs"). An attempt is counted, so a log
+        // and logs.tf is not asked.
+        // An attempt is counted, so a log
         // drops.tf lacks does not hold up the rest.
         let _ = resting;
         db.league_json_failed(log_id).await?;
@@ -440,7 +439,7 @@ pub async fn step(db: &Db, sources: &Sources, mut doing: impl FnMut(&str) + Send
 
     if !sources.logstf_resting() {
         // An official trends.tf linked nothing to: look on logs.tf itself
-        // (Flashy: S36 Premiership's Snipers went unranked for want of them).
+        // (S36 Premiership's Snipers went unranked for want of them).
         let since = now() - MAX_YEARS * YEAR_S;
         if let Some(&(match_id, time, a, b)) = db.league_matches_without_logs(since, now() - SEARCH_AFTER_S, 1).await?.first() {
             doing(&format!("Looking on logs.tf for the logs of ETF2L match {match_id}"));
@@ -628,9 +627,8 @@ pub struct CatchUp {
     pub done: bool,
 }
 
-/// Bring the league sample up to date with ETF2L's latest officials
-/// (Flashy: "update this league sample data every time you sync ... but
-/// also someone could manually update the snapshot for themselves"): the
+/// Bring the league sample up to date with ETF2L's latest officials:
+/// the
 /// same steps as the developer's background download, until it is caught
 /// up or `max_steps` / `max_s` run out. On an install that imported the
 /// built-in snapshot only what is newer than it is fetched (the snapshot's

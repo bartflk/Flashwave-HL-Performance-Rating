@@ -19,7 +19,7 @@ import { tip } from "../../lib/glossary";
 const HITSCAN = new Set(["sniper", "scout", "heavy", "engineer", "spy"]);
 
 /**
- * One player's aim, read from the match's own demo (PLAN §14, Q16b).
+ * One player's aim, read from the match's own demo.
  *
  * The log says who they killed; the demo says where they were looking a
  * second before, how far the view travelled, and how far away the victim

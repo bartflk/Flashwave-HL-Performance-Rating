@@ -20,8 +20,8 @@ function about(l: RglLink): string {
 }
 
 /**
- * An RGL match among your matches: its badge in the match list (Flashy chose
- * "B now": RGL context, not counted as an official). A click opens the RGL
+ * An RGL match among your matches: its badge in the match list.
+ * A click opens the RGL
  * match page.
  */
 export function RglLinkTag({ logId }: { logId: number }) {

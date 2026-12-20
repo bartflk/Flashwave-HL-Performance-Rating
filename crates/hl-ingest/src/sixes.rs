@@ -1,5 +1,5 @@
-//! ETF2L 6v6, a first look (prototype; Flashy: "make a prototype for etf2l
-//! 6v6"). The app is Highlander's; this reads only the current 6v6 season's
+//! ETF2L 6v6, a first look.
+//! The app is Highlander's; this reads only the current 6v6 season's
 //! tables, so the ETF2L tab can show the other format beside it while the
 //! plan for 6v6 everywhere (docs: the 6v6 artifact) is decided.
 //!

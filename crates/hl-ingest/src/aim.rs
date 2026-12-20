@@ -1,4 +1,4 @@
-//! Aim in one match, read from its demo (PLAN §14, Q16b).
+//! Aim in one match, read from its demo.
 //!
 //! The demo knows the shot exactly: it carries its own kill events, stamped
 //! with the tick. The log knows what the kill was: the victim's class, the
@@ -187,8 +187,7 @@ pub async fn for_log_with(db: &Db, log_id: i64, me: SteamId, progress: &mut (dyn
     let mut jobs: Vec<(&hl_db::LinkedDemo, Scope, bool)> = Vec::new();
     // The rounds an STV covers, by where each round began: the server splits
     // its recording into parts, and a part that is not on this machine leaves
-    // its rounds to the owner's own recording (Flashy: "why does it say 3/9
-    // rounds"; a koth match whose one STV part held rounds 4 to 6).
+    // its rounds to the owner's own recording.
     let stv_rounds: HashSet<i64> = match offset {
         Some(o) => crate::stv_parts::covered_rounds(&rounds, &stvs.iter().filter_map(|s| Some((s.start_utc? - o as f64, s.playback_s))).collect::<Vec<_>>()),
         None => HashSet::new(),

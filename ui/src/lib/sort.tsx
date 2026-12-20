@@ -3,8 +3,7 @@ import { StatTip } from "../components/StatTip";
 import type { Entry, GlossaryKey } from "./glossary";
 
 /**
- * Every table sorts by its columns (Q79, Flashy: "all the tables in the app
- * to be clickable where you can sort by per columns").
+ * Every table sorts by its columns.
  *
  * A table names its columns and how to read each from a row; `useSort`
  * keeps the choice -- per table, across visits -- and hands back the rows in

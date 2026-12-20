@@ -446,8 +446,7 @@ pub struct PlayerDeep {
     pub too_few: Vec<(String, usize)>,
 }
 
-/// What a class's numbers were made from, and what is missing and why
-/// (Flashy: "a way to see what is missing and why").
+/// What a class's numbers were made from, and what is missing and why.
 #[derive(Debug, Clone, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Coverage {
@@ -536,8 +535,8 @@ fn attributes_of(class: &str) -> Vec<(&'static str, Vec<&'static Def>)> {
         "scout" => v.push(("objective", vec![&CAPS])),
         _ => v.push(("support", vec![&A30])),
     }
-    // Sentry busting, placed among everyone on the class (Flashy: "who is
-    // the top percentile in sentry kills per game per class"). Not for the
+    // Sentry busting, placed among everyone on the class.
+    // Not for the
     // Engineer, whose buildings are the ones being destroyed, nor the Medic.
     if class != "engineer" && class != "medic" {
         v.push(("sentry_busting", vec![&SENTRIES, &BUILDINGS]));
@@ -588,8 +587,8 @@ fn verdict(p: f64) -> &'static str {
 /// A player's numbers on every class they have [`MIN_POPULATION_MAPS`] on,
 /// each placed among everyone else's on that class.
 ///
-/// Officials only by default (Flashy: "can this be for officials by
-/// default"): the people they are placed among are almost all officials, so
+/// Officials only by default:
+/// the people they are placed among are almost all officials, so
 /// their own scrims and pugs would not compare like with like. `progress`
 /// hears each step: `(what, done, total)`.
 pub async fn player_deep(db: &Db, account: u32, officials_only: bool, mut progress: impl FnMut(&str, usize, usize)) -> Result<PlayerDeep> {

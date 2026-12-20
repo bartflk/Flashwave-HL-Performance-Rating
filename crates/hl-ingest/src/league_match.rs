@@ -1,5 +1,5 @@
-//! One ETF2L official, for the ETF2L tab's match page (Q74, Flashy; PLAN
-//! §27): its score and maps, who played with the class and rating they had
+//! One ETF2L official, for the ETF2L tab's match page:
+//! its score and maps, who played with the class and rating they had
 //! in it, the two teams' earlier meetings, and its logs.
 //!
 //! Everything comes from the database: the season's results and match pages

@@ -1,5 +1,4 @@
-//! The fun features (PLAN.md Q88-Q103, Flashy 12 Dec 2026: "these are all
-//! actually crazy great. go ahead and implement them").
+//! The fun features.
 //!
 //! The owner's games, duels and teammates are handed to the UI nearly raw:
 //! records, streaks, goals, achievements and Wrapped are worked out there,

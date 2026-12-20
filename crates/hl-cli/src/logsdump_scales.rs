@@ -1,10 +1,8 @@
 //! `hl logsdump-scales`: the damage per minute and accuracy scales from the
-//! whole logs.tf database (Flashy: "build the acc/dpm to compare to more than
-//! just the games we have right now? like the 120 gb database").
+//! whole logs.tf database.
 //!
-//! One pass over the dump, the Highlander logs of the last five years only
-//! (Flashy chose five: damage has crept up, and a 2015 Sniper is another
-//! game), each game uploaded twice counted once and combined logs left out,
+//! One pass over the dump, the Highlander logs of the last five years only,
+//! each game uploaded twice counted once and combined logs left out,
 //! as the index `hl logsdump` wrote decided. Every main-class line of 5
 //! minutes or more is a game on its class, and on its map where the log was
 //! one map; weighed as the app weighs its own -- an official 1, a scrim or

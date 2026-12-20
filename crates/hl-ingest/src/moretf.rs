@@ -1,4 +1,4 @@
-//! more.tf as a stand-in for logs.tf (Flashy, September 2026).
+//! more.tf as a stand-in for logs.tf.
 //!
 //! logs.tf turns an address away for a while after too many requests, and a
 //! game just played then does not show up. more.tf keeps its own parse of

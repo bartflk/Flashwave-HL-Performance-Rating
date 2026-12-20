@@ -239,8 +239,7 @@ export function OwnMapPool({ sixes, who }: { sixes: boolean; who: string }) {
   const mine = useMemo(() => (q.data ?? []).filter((g) => g.sixes === sixes), [q.data, sixes]);
   const known = useMemo(() => knownMaps(mine, pools), [mine, pools]);
   const poolKeys = useMemo(() => new Set(pools.map(mapKey)), [pools]);
-  // A variant or a short name counts as the map it means (Flashy: "a
-  // matching system to what maps it should be applied to").
+  // A variant or a short name counts as the map it means.
   const resolve = useMemo(() => (m: string | null) => matchMap(m, known), [known]);
   if (!q.data || mine.length === 0) return null;
   const scoped = mine.filter((g) => scope === "all" || g.kind === "official" || g.kind === "scrim");

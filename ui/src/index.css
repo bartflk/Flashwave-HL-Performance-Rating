@@ -405,7 +405,7 @@ option:disabled {
 }
 
 /* A text box with no type is a text box too: the Players lookup had none
-   and showed the browser's own white field (Flashy). */
+   and showed the browser's own white field. */
 input[type="text"],
 input[type="search"],
 input:where(:not([type])) {
@@ -536,7 +536,7 @@ th .stip-card { font-weight: 400; }
    an icon on every option. */
 /* A row of labelled control groups (the kill map's, Lives on a map's): the
    labels on one line, every control one height (--ctl-h), so a row reads as a
-   row (Flashy: "the buttons on the lives on map are very out of order"). */
+   row. */
 .ctl-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 24px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in srgb, var(--bg) 45%, var(--panel)); }
 .ctl-bar + .ctl-bar { margin-top: 8px; }
 .ctl-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -555,8 +555,8 @@ th .stip-card { font-weight: 400; }
 .ctl-select select { max-width: 280px; }
 .ctl-end { margin-left: auto; }
 
-/* ---- The theme's map (Flashy: "can you put images like this into the app
-   per theme"). `--backdrop` and `data-backdrop` come from lib/theme.ts. ---- */
+/* ---- The theme's map.
+   `--backdrop` and `data-backdrop` come from lib/theme.ts. ---- */
 .backdrop { display: none; }
 html[data-backdrop="headers"] .has-backdrop { position: relative; isolation: isolate; overflow: hidden; }
 html[data-backdrop="headers"] .backdrop {
@@ -586,17 +586,16 @@ html[data-backdrop="sides"] body {
   background-attachment: fixed;
 }
 
-/* ---- One control height, app-wide (Flashy: "every link, button and text
-   has to have its place and be styled correctly"). Measured before: plain
+/* ---- One control height, app-wide.
+   Measured before: plain
    buttons at 31, 37 and 41 px, dropdowns at 39, chips at 41. Now every
    button that wears the base look -- no class of its own, the main
    (primary) button, the chip -- every dropdown and every text box is one
    height, its label centred. Buttons styled as links, rows, tabs or icons
    carry classes of their own and keep their sizes. The hover and dropdown
    colours follow the theme (they were Gravel's browns on every theme). ---- */
-/* Depth for everything clickable (Flashy: "a lot of clickable things don't
-   really have a border or a shadow, you can't really tell you can click
-   these"): a lit top edge and a shadow under it, more on hover, pressed in
+/* Depth for everything clickable:
+   a lit top edge and a shadow under it, more on hover, pressed in
    on a click. Flat link-style buttons clear it. */
 :root {
   --ctl-h: 36px; --ctl-radius: 8px;
@@ -643,8 +642,7 @@ button:hover:not(:disabled) {
 }
 /* A chip that is switched on (With STV, Import while open): lit like the
    picked class beside it. It had no look of its own, so on and off were the
-   same button (Flashy: "when you select them they dont have a active css
-   element"). */
+   same button. */
 button.km-chip.on,
 button.km-chip.on:hover:not(:disabled) {
   color: var(--text);
@@ -769,9 +767,8 @@ input:where(:not([type])) {
 .tc-facts b { color: var(--text-hi); font-weight: 700; font-variant-numeric: tabular-nums; }
 .tc-note { color: var(--muted); font-size: var(--fs-xs); line-height: var(--lh-snug); }
 
-/* Content that waited on a request or a sum fades in instead of popping
-   (Flashy, 12 Dec 2026: "use some light fade into existance so it doesnt
-   look jarring"). A page, a panel's parts and a tab's body each fade when
+/* Content that waited on a request or a sum fades in instead of popping.
+   A page, a panel's parts and a tab's body each fade when
    they are put on screen; numbers updated in place do not. The waiting line
    itself shows only after a quarter of a second, so a quick answer never
    flashes a spinner first. :where() keeps this below any element's own

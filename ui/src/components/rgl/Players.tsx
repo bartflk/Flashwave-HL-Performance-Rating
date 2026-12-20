@@ -323,8 +323,7 @@ function Cabinet({ more, onTeam }: { more: ReturnType<typeof useMore>; onTeam: (
 type RglTab = "overview" | "depth" | "teams" | "achievements" | "yours" | "lives";
 
 /**
- * An RGL player's page, laid out as the app's own player pages (Flashy:
- * "do that for rgl as well later, i want to keep consistency on the UI"):
+ * An RGL player's page, laid out as the app's own player pages:
  * the same header -- backdrop, names they went by, class, team and seasons,
  * medals, every site that has them, a rating card -- and the same tabs as
  * an ETF2L player's: Overview, In depth, Teams, Achievements, In your

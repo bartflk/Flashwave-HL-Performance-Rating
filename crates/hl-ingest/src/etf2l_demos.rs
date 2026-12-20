@@ -1,4 +1,4 @@
-//! ETF2L's own demos (Q48, Flashy; PLAN §27): the SourceTV demos players
+//! ETF2L's own demos: the SourceTV demos players
 //! upload to a match page on etf2l.org, for the matches demos.tf has none of.
 //!
 //! A match's page (`/matches/{id}`, already stored for every official in

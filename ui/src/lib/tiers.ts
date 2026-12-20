@@ -5,17 +5,16 @@ import type { StatScales } from "../api/types";
 import { cvdOn } from "./cvd";
 
 /**
- * Colours for how a number stands on its class (Flashy: "a colour-coded
- * damage per minute, kind of like osu has colours for difficulties"): osu!'s
+ * Colours for how a number stands on its class:
+ * osu!'s
  * difficulty spectrum, blue through yellow and red to navy, then black,
  * laid over the percentiles of the class's games -- black for the top 1%.
  * Red to green is the default. The scale comes from the games held, officials counting fully
  * and scrims and pugs less (stat_scale.rs).
  */
 
-/** osu!'s difficulty spectrum as its site draws it now, by star rating
- *  (Flashy, 31 Oct 2026: "the osu colours are more like this", over the
- *  muted ones of before): blue, cyan, green, yellow, orange, red, pink,
+/** osu!'s difficulty spectrum as its site draws it now, by star rating:
+ * blue, cyan, green, yellow, orange, red, pink,
  *  purple, indigo, navy, black. */
 const OSU: [number, string][] = [
   [0.1, "#4290fb"],
@@ -43,8 +42,8 @@ function starsOf(pct: number): number {
 }
 
 /**
- * Which colours the numbers wear (Flashy: "an option to have a red to green
- * scale instead"): osu!'s pills, red-to-green text over a faint bar like
+ * Which colours the numbers wear:
+ * osu!'s pills, red-to-green text over a faint bar like
  * Leetify's, or none. A preference about this screen, kept in localStorage
  * like the theme.
  */
@@ -53,8 +52,7 @@ const PALETTE_KEY = "hl.statColours";
 let palette: Palette = (() => {
   try {
     const v = localStorage.getItem(PALETTE_KEY);
-    // Red to green unless osu!'s were chosen (Flashy: "make the red to
-    // green the default").
+    // Red to green unless osu!'s were chosen.
     return v === "osu" || v === "off" ? v : "redgreen";
   } catch {
     return "redgreen";
@@ -160,8 +158,8 @@ export function tierText(bg: string, pct: number): string {
 /**
  * A stat's colour and where it stands, or null where the class has no scale.
  * With a map, among the class's games on that map where it has a scale of
- * its own (Flashy: "300 dpm on steel on sniper is crazy vs 300 dpm on
- * koth_product"), else among all the class's games.
+ * its own,
+ * else among all the class's games.
  */
 export type Tier = NonNullable<ReturnType<typeof tierOf>>;
 
@@ -184,8 +182,7 @@ export function tierOf(scales: StatScales | undefined, cls: string | null | unde
     bg,
     fg: tierText(bg, pct),
     map: byMap ? map! : null,
-    // What the scale was measured on, for the hover card (Flashy: "out of
-    // how many games, how many players").
+    // What the scale was measured on, for the hover card.
     stat,
     cuts,
     pcts: scales.percentiles,

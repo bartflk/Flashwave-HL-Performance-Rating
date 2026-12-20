@@ -10,7 +10,7 @@ import "../analysis/analysis.css";
 import "./fun.css";
 
 /**
- * Q96, then take A (Flashy, 13 Dec 2026): any round of the STV played back
+ * Q96, then take A: any round of the STV played back
  * from above, with health, buildings, hits, heal beams, the points, a
  * scoreboard, a free camera and review mode. The demo without TF2 open.
  */

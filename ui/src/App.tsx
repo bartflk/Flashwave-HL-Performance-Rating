@@ -56,7 +56,7 @@ const TABS: Array<[Tab, string]> = [
   ["profile", "Profile"],
   // Teams and Players, as one tab laid out like etf2l.org (Q74).
   ["etf2l", "ETF2L"],
-  // NA Highlander, a first page so far (PLAN §30).
+  // NA Highlander, a first page so far.
   ["rgl", "RGL"],
 ];
 
@@ -110,7 +110,7 @@ export default function App() {
 
   const go = nav.go;
 
-  // Scroll, per place (Flashy audit UI-8): a match opens at its top and Back
+  // Scroll, per place: a match opens at its top and Back
   // lands where the list was left. The page itself scrolls, and hiding a
   // page clamps scrollY before an effect can read it, so the last position
   // comes from the scroll events, which only fire a frame later.
@@ -142,12 +142,12 @@ export default function App() {
   useEffect(() => {
     if (!ready) return;
     void lookForNewLogs();
-    // ETF2L's results and final standings, once a day (Flashy). After the
+    // ETF2L's results and final standings, once a day. After the
     // look for new logs: a sync it starts reads ETF2L itself, and asks again
     // when it ends.
     const id = window.setTimeout(() => {
       void checkEtf2lDaily(qc);
-      // Backups piling up, or the app's folder over 5 GB (Flashy).
+      // Backups piling up, or the app's folder over 5 GB.
       void checkStorage();
     }, 8_000);
     return () => window.clearTimeout(id);

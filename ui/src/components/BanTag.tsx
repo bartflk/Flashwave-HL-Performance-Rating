@@ -20,8 +20,8 @@ function byAccount(rows: EtfBan[]): Map<number, EtfBan> {
 
 /**
  * "Banned until …" beside a name with an active ETF2L ban, the reason on
- * hover (Flashy: "have them applied if they have them active" -- a badge
- * everywhere, nothing taken out of ratings or awards). Nothing otherwise.
+ * hover.
+ * Nothing otherwise.
  */
 export function BanTag({ accountId, short = false }: { accountId: number | null | undefined; short?: boolean }) {
   const bans = useBans();
